@@ -33,6 +33,9 @@ def pin(value):
 def setup(tmp_path, monkeypatch):
     for name in (
         "ACCESS_ASSISTANT",
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "GEMINI_REASONING",
         "TWILIO_TRIAL",
         "ESITAI_GGUF",
         "ESITAI_MODEL_URL",
@@ -355,6 +358,57 @@ def test_two_option_voice_prompts_follow_the_student_profile(monkeypatch):
     retry = call("talk", 3, "3").text
     assert "bir veya iki tuşla" in retry and "ya da C" not in retry
     assert "Doğru" in call("talk", 4, "2").text
+
+
+def test_gemini_sms_and_signed_voice_do_not_send_call_metadata(monkeypatch):
+    import io
+    import urllib.request
+
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    requests = []
+
+    def model(request, timeout):
+        requests.append(request)
+        message = {"content": "Doğru, payı güzel buldun!"}
+        return io.BytesIO(json.dumps({"choices": [{"message": message}]}).encode())
+
+    monkeypatch.setattr(urllib.request, "urlopen", model)
+    assert send("BASLA").json()["accepted"]
+    assert send("A", mid="2").json()["accepted"]
+    assert "payi güzel buldun" in sync()["events"][-1]["text"]
+    call()
+    call("ready", 1, "1")
+    call("pin", 2, "1234")
+    answer = call("talk", 3, "1")
+    assert "payı güzel buldun" in answer.text
+    assert call("talk", 3, "1").text == answer.text
+    assert len(requests) == 2
+    for request in requests:
+        assert (
+            request.full_url
+            == "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+        )
+        assert request.get_header("Authorization") == "Bearer test-key"
+        assert json.loads(request.data)["model"] == "gemini-3.5-flash-lite"
+        for private in [number, "CA123", "1234", "test-key"]:
+            assert private not in request.data.decode()
+
+
+def test_empty_gemini_response_keeps_voice_lesson_open(monkeypatch):
+    import io
+    import urllib.request
+
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda *args, **kwargs: io.BytesIO(b'{"choices":[]}')
+    )
+    call()
+    call("ready", 1, "1")
+    call("pin", 2, "1234")
+    answer = call("talk", 3, "1")
+    assert "Doğru" in answer.text and "Gather" in answer.text
 
 
 def test_stop_while_sms_is_preparing(monkeypatch):

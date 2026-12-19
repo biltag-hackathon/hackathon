@@ -41,6 +41,21 @@ npm run mobile -- --localhost --port 8086
 
 [Web önizlemesi](http://127.0.0.1:3100) · [FastAPI şeması](http://127.0.0.1:8100/docs). Geliştirme için web’de `npm run web` kullanılabilir. Mobilde Expo Go 58 ile Metro terminalinde `i` tuşuna basın. Android emülatöründe mobil ortam dosyasındaki yerel adresi `http://10.0.2.2:54321` yapın. Ayar değişince Metro’yu yeniden başlatın.
 
+### Yapay zekâ: Gemini API
+
+Yetişkin geliştiriciler genel asistanı, SMS ve telefon diyaloglarını sabit örneklerle sınamak için `.env.example` dosyasını `backend/.env.gemini` olarak kopyalayıp `GEMINI_API_KEY` alanını doldurabilir. Dosyayı yalnızca kullanıcı okuyabilmeli (`chmod 600 backend/.env.gemini`). `npm run gemini:demo` bu ayarları yalnızca test sürecine yükler. Üç Gemini isteği yapar ve modelin yanıtı kullanıldığında bunu her kanal için bildirir. Gerçek arama başlatmaz, SMS göndermez ve pilot listesini okumaz. Varsayılan model `gemini-3.5-flash-lite`, düşünme seviyesi `minimal`.
+
+[Google’ın kullanım şartları](https://ai.google.dev/gemini-api/terms) 18 yaş altına yönelik veya bu yaş grubunun erişmesi muhtemel uygulamalarda Gemini API kullanımına izin vermiyor. Ücretsiz hizmete kişisel veya gizli veri göndermeyin. Kök `.env` dosyasındaki veya ortak ortam değişkenlerindeki anahtarı servisler otomatik okur. Öğrencilere açık servislerde bu anahtarı tanımlamayın.
+
+| Servis | Gemini’nin yaptığı | Anahtar yoksa veya Gemini hata verirse |
+|---|---|---|
+| `backend` genel asistan (`/v1/assistants/general`) | Kontrol edilmiş örnek anlatıma sadık kalarak düzeye göre anlatır. Uygulama etiketi model olur. | Hazır içerik |
+| `backend` SMS modu | Anlatımlar ve serbest sorular, tek satır ve en fazla 300 karakter. Testler ve puanlama kurallı kalır. | Hazır içerik ve yardım metni |
+| `sms-telefon-asistani` | SMS ve telefon geri bildirimleri | Yedek cevaplar |
+| `ai/rag` | Ödev soruları, özetler ve cevaplar | LLM’siz mod |
+
+Model etkinse mesaj içeriği sağlayıcıya iletilir. `pytest` ile çalışan birim testleri `.env` dosyasını okumaz. Gemma’ya dönmek için `ESITAI_MODEL_URL` veya `ESITAI_LLM_URL` verin.
+
 ## Ortak ders ve kayıt modeli
 
 - [Ortak paket](packages/shared/src/index.ts) dersleri, yanıt kontrolünü, puanlamayı ve tekrar gönderim kurallarını taşır.
@@ -225,7 +240,7 @@ TXT, MD, yazılan notlar, önizleme ve testler cihazda işlenir. PDF, PPTX ve DO
 
 ## Eğitim erişim asistanı
 
-Öğrenci hesabında **Asistan → SMS ve telefon** ekranını açın. İlk çevrimiçi eşitleme, hesaba ait geçmişi ve SMS kartlarını doğrulamak için gereken açık anahtarı indirir. **SMS provası → SMS’i doğrula** ile imzalı bir kartı açın. **Telefon provası** ile müsaitlik, soru, ipucu ve yanıt adımlarını deneyin. Provalar sunucuyu kullanır. Operatöre mesaj veya çağrı gitmez. İzzet’in modeli bağlanana kadar [access_reply](backend/access.py) kesirler için hazırlanmış üç konudan seviyeye göre içerik seçer.
+Öğrenci hesabında **Asistan → SMS ve telefon** ekranını açın. İlk çevrimiçi eşitleme, hesaba ait geçmişi ve SMS kartlarını doğrulamak için gereken açık anahtarı indirir. **SMS provası → SMS’i doğrula** ile imzalı bir kartı açın. **Telefon provası** ile müsaitlik, soru, ipucu ve yanıt adımlarını deneyin. Provalar sunucuyu kullanır. Operatöre mesaj veya çağrı gitmez. Model kapalıyken [access_reply](backend/access.py) kesirler için hazırlanmış üç konudan seviyeye göre içerik seçer.
 
 | Mod | Öğrencinin kullanabildikleri |
 |---|---|
@@ -424,8 +439,8 @@ Yerel Supabase, API ve web önizlemesi gerekir. Testler örnek öğrenci ve öğ
 | Kapsam | Nasıl çalıştırılır | Son yerel sonuç |
 |---|---|---|
 | Mobil ve web tip denetimi | `npm run check` | Geçti |
-| Ortak hesaplamalar ve eşitleme | `npm test` | 55 geçti |
-| FastAPI, içerik, SMS ve arama benzetimleri | `npm run test:api` | 28 geçti |
+| Ortak hesaplamalar ve eşitleme | `npm test` | 58 geçti |
+| FastAPI, içerik, SMS ve arama benzetimleri | `npm run test:api` | 34 geçti |
 | Yetki ve veri akışları | Aşağıdaki ilk döngü | 9 komut geçti |
 | Chrome, öğrenci ve öğretmen | Aşağıdaki ikinci döngü | 19 komut geçti |
 

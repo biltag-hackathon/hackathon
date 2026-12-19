@@ -11,6 +11,8 @@ Görevler: 10.18 → 10.2 → 10.4 / 10.5 / 10.3 → 10.19 → 15.15. Model: Gem
 | `degerlendirme/istemler.py` | Sistem istemleri (SMS / ses) ve soru bağlam paketi. Eğitim ve değerlendirme aynı istemi kullanır. |
 | `degerlendirme/puanla.py` | Otomatik puanlama kuralları. |
 | `degerlendirme/baseline.py` | Modeli diyaloglarda çalıştırıp puanlar. Arka uçlar: `referans`, `llamacpp`, `openai` (vLLM/llama-server), `hf` (+LoRA). |
+| `colab/esitai_gpu_deneme.ipynb` | Colab T4'te bütün asistanı (Ollama + Whisper + EMA) çalıştırıp canlı SMS sohbeti ve telefon simülasyonu, GPU süreleri. |
+| `calistir.sh` | Tek komutla model sunucusu + asistan; `deneme` ile uçtan uca SMS/telefon denemesi. |
 | `egitim/esitai_lora_colab.ipynb` | 10.19 Colab defteri: Unsloth ile Gemma 4 E4B QLoRA, önce/sonra değerlendirme, Drive'a kaydetme (LoRA, 16-bit, GGUF). |
 | `egitim/veri_hazirla.py` | Diyalogları eğitim sohbetine çevirir (değerlendirmeyle aynı istem + bağlam paketi). |
 | `asistan/` | 10.2 SMS asistanı: `sms_asistani.py` (akış), `on_kontrol.py` (doğru/yanlış kararı), `guvenlik.py` (çıktı süzgeci + yedek cevaplar), `oturum.py`, `model_istemci.py`, `servis.py` (FastAPI). |
@@ -114,12 +116,38 @@ ESITAI_GGUF=modeller/gemma-4-E4B-it-Q4_K_M.gguf ESITAI_WHISPER=deepdml/faster-wh
 
 **TK ile bağlantı:** Twilio numarasının Voice webhook'u `https://<sunucu>/telefon/twiml?ogrenci_ref=<opak-kimlik>` olur. Gerekli ortam değişkenleri `ESITAI_GENEL_ADRES`, `ESITAI_TELEFON_ANAHTARI` ve `TWILIO_AUTH_TOKEN`; ayrıntılar `asistan/telefon_servis.py` başında.
 
+## Tek komutla çalıştırma (Taha için)
+
+```bash
+cd sms-telefon-asistani
+./calistir.sh            # model sunucusu (:8080) + asistan servisi (:8000)
+./calistir.sh deneme     # aynısı + SMS ve telefon senaryolarını uçtan uca çalıştırır, süreleri yazar
+```
+
+Betik gerekirse paketleri (`requirements.txt`), E4B Q4_K_M GGUF'u ve Whisper turbo'yu `modeller/` altına indirir. Sonra OpenAI uyumlu model sunucusunu açar ve asistanı ona bağlar. GPU'da `ESITAI_MOTOR=vllm` ile vLLM kullanılır, LoRA için `ESITAI_LORA=<Colab'ın lora/ klasörü>` verilir. CPU'da ince ayarlı model için `ESITAI_GGUF=<Colab'ın gguf dosyası>` verilir. **Musa'nın verisiyle ince ayar bitince yalnızca bu değişken değişir, kod aynı kalır.** Temel'in RAG'ı için `ESITAI_RAG_URL` kullanılır. Deneme çıktıları `ciktilar/` altına yazılır: `sms_deneme.txt`, `telefon_deneme.txt` ve asistanın sesi `arama.wav`.
+
+**Uçtan uca deneme (2026-12-19, temel E4B, ince ayarsız, CPU 4 çekirdek, llama.cpp sunucusu):**
+- **SMS:** 4 senaryoda 17 mesaj gönderildi (doğru giden, yanlış + ipucu, serbest soru + ödev, ortak telefon). Komutlar ve başlangıç anında döndü. Modelin yazdığı cevaplar 9–16 sn sürdü. Ortalama 4,4 sn oldu. Süzgeç, doğru cevaba "yanlış" diyen 1 model cevabını yakalayıp yedeğe çevirdi. Model sunucusu düşünce servis durmadı, yedek cevaplarla devam etti (bu da denendi).
+- **Telefon:** Öğrenci sesleri TTS ile üretildi: "evet müsaitim", yanlış cevap "on iki bölü üç", doğru cevap "on ikide üç", "yeter kapatalım". Whisper dördünü de doğru yazdı (güven 0,94–0,99). Arama kuralına uygun kapandı ve öğrenme kaydına Y03 yazıldı. Öğrencinin sözü bitince asistanın ilk sesi komutlarda ~5 sn, model cevaplarında 13–21 sn sürdü. CPU'da Whisper ~5 sn, model ~4 token/sn. **Gerçek telefonda GPU şart:** GPU'da Whisper turbo ~0,2 sn, E4B ~0,5 sn sürer, toplamda ~1–2 sn hedeflenir.
+- Görülen model hataları ince ayarın hedefi: "Ben Sen EşitAI" gibi dil kaymaları, yanlış cevabı yanlış yorumlama ("O bir bölü 3 mü?").
+
+## Colab GPU'da canlı deneme
+
+`colab/esitai_gpu_deneme.ipynb` bütün asistanı Colab'ın T4 GPU'sunda çalıştırır:
+- model Ollama ile (`gemma4:e4b` ya da Drive'daki ince ayarlı GGUF),
+- Whisper turbo,
+- EMA Lightning.
+
+Defterde hazır SMS senaryoları, **canlı SMS sohbeti** (sen yazarsın, asistan cevaplar) ve telefon araması simülasyonu var. Simülasyon her turun süresini ölçer ve asistanın sesini dinletir. İstersen kendi ses kaydını da yükleyebilirsin.
+
+Colab'ı dışarıdan istek alan bir sunucu (tünel + Twilio/SMS webhook'u) olarak kullanmıyoruz. Colab kuralları internete açık web servisi çalıştırmayı yasaklıyor. Ücretsiz sürümde defter arayüzünü atlayıp dışarıdan kullanmak da yasak ve oturum uyarısız kapatılabiliyor. Gerçek pilot sunucusu için GPU'lu bir makinede `ESITAI_MOTOR=vllm ./calistir.sh` çalıştırılır, örneğin Cloud Run GPU ya da kiralık bir GPU. Bu, Taha'nın 1.6 maliyet işine bağlı.
+
 ## Temel'in RAG'ı ve TK ile bağlantı (ödev, bağlam, sınıf)
 
 `asistan/baglam.py` iki servisi birbirine bağlar. Temel'in RAG'ı ödevi bulup özetler, SMS/sesli cevabı bu asistan yazar.
 
 - **Ödevler:** SMS'te `ODEV` komutu `GET {ESITAI_RAG_URL}/odevler?sinif_id=..&sadece_aktif=true` çağırır ve `sms_ozet`'leri (en çok 3) gönderir. Telefonda öğrenci "evet" deyince ilk sorudan önce en çok 2 ödevin `sesli_ozet`'i okunur. Ortak telefonda ödev okunmaz.
-- **Bağlam:** Oturum ya da arama başında **bir kez** `POST /rag/baglam` çağrılır. Gelen `ornek_sorular` (Musa 1.9 biçimi) asistanın soru biçimine çevrilir ve yerel soru bankasının önüne konur. Görsel gerektiren, çoktan seçmeli olmayan ya da 160 karakteri aşan sorular atlanır.
+- **Bağlam:** Oturum ya da arama başında **bir kez** `POST /rag/baglam` çağrılır. Gelen `ornek_sorular` (Musa 1.9 biçimi) asistanın soru biçimine çevrilir ve yerel soru bankasının önüne konur. Görsel gerektiren ya da çoktan seçmeli olmayan sorular atlanır. Soru + şıklar 160 karakteri aşarsa SMS'te Musa'nın kısa `soru_sms` metni kullanılır; o da sığmıyorsa ya da tam metin telefonda okunamayacak kadar uzunsa (>250) soru SMS/telefonda kullanılmaz, uygulamada (Temel'in tarafında) kalır. Musa'nın 1.9 v0.3 verisinde 2.496 sorunun 2.105'i uygun; atlananlar Matematik.ai sınav tipi uzun sorular.
 - **Sınıf bilgisi (TK'den):** Asistan numaradan sınıf bulmaz. TK ya `POST /asistan/sms` gövdesine `"ogrenci": {"sinif_id": "5A", "sinif_duzeyi": 5, "ilgi_alani": "futbol"}` ekler, ya da Twilio URL'sine `&sinif_id=5A&sinif_duzeyi=5&ilgi_alani=futbol` koyar. Pilot için `ESITAI_OGRENCI_ESLEME=eslesme.json` dosyası da olur (anahtar: numara özeti ya da `ogrenci_ref`). Sınıf bilinmiyorsa ödev yerine "öğretmenine sorabilirsin" denir. Yerel sorular `sinif <= sinif_duzeyi` ile süzülür.
 - **RAG kapalıysa** (URL yok, zaman aşımı, hata) asistan durmaz, yerel soru bankasıyla devam eder (`ESITAI_RAG_ZAMAN_ASIMI`, varsayılan 5 sn).
 - **Yanılgı kodları:** Bizim kısa yanlış türleri Musa'nın 1.9 kodlarına eşlenir (`asistan/yanilgi.py`): pay-payda-karisik→Y03, parca-parca→Y04, tek-tarafi-bolme→Y06, buyuk-payda-buyuk→Y01, pay-payda-toplama→Y02, diger→Y00. Öğrenme kaydına Y kodu yazılır. Musa'nın v1 bankasında 51 yanlış seçenek hâlâ `diger`; bunların Y kodu Musa'yla netleşmeli.

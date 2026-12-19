@@ -1,0 +1,104 @@
+{
+ "surum": "0.1",
+ "uretim": "Sentetik demo verisi; gerçek öğrenci yok.",
+ "arac": "veri/araclar/demo_uret.py",
+ "ogrenciler": [
+  {
+   "kod": "OGR-01",
+   "sinif": 3,
+   "ilgi_alani": "ciftlik",
+   "cihaz": "Cihaz yok",
+   "kanal": "kitapcik",
+   "cevap_yazimi": "cevabı yazar",
+   "aciklama": "Evinde cihaz yok, basılı kitapçıkla çalışıyor. Pay ile paydayı karıştırıyor.",
+   "profildeki_yanilgilar": [
+    "Y03"
+   ]
+  },
+  {
+   "kod": "OGR-02",
+   "sinif": 4,
+   "ilgi_alani": "futbol",
+   "cihaz": "Tuşlu telefon",
+   "kanal": "sms",
+   "cevap_yazimi": "cevabı yazar",
+   "aciklama": "Tuşlu telefonu var, yalnızca SMS. Kesirleri toplarken payları ve paydaları ayrı topluyor.",
+   "profildeki_yanilgilar": [
+    "Y02"
+   ]
+  },
+  {
+   "kod": "OGR-03",
+   "sinif": 5,
+   "ilgi_alani": "muzik",
+   "cihaz": "Akıllı telefon, internet yok",
+   "kanal": "uygulama",
+   "cevap_yazimi": "şık işaretler",
+   "aciklama": "Akıllı telefonu var ama internet yok; uygulama ve SMS ile çalışıyor. Genişletmeyi yalnızca paya uyguluyor.",
+   "profildeki_yanilgilar": [
+    "Y06"
+   ]
+  },
+  {
+   "kod": "OGR-04",
+   "sinif": 5,
+   "ilgi_alani": "pazar",
+   "cihaz": "Akıllı telefon, internet yok",
+   "kanal": "uygulama",
+   "cevap_yazimi": "şık işaretler",
+   "aciklama": "Konuyu kavramış öğrenci. Sistem ileri seviye çalışma önermeli.",
+   "profildeki_yanilgilar": []
+  },
+  {
+   "kod": "OGR-05",
+   "sinif": 6,
+   "ilgi_alani": "ciftlik",
+   "cihaz": "Yalnızca telefon hattı",
+   "kanal": "telefon",
+   "cevap_yazimi": "cevabı yazar",
+   "aciklama": "Evde yalnızca telefon hattı var; sesli görüşmeyle çalışıyor. Ondalık basamakları karıştırıyor, denk kesirde eksiği var. Son testte ilerliyor ama basamak yanılgısı sürüyor: sistem çalışmaya devam önermeli.",
+   "profildeki_yanilgilar": [
+    "Y21",
+    "Y06"
+   ]
+  },
+  {
+   "kod": "OGR-06",
+   "sinif": 7,
+   "ilgi_alani": "pazar",
+   "cihaz": "Akıllı telefon, internet yok",
+   "kanal": "uygulama",
+   "cevap_yazimi": "cevabı yazar",
+   "aciklama": "Oranı farka bakarak kuruyor ve işaret kuralında hata yapıyor.",
+   "profildeki_yanilgilar": [
+    "Y28",
+    "Y27"
+   ]
+  },
+  {
+   "kod": "OGR-07",
+   "sinif": 4,
+   "ilgi_alani": "muzik",
+   "cihaz": "Cihaz yok",
+   "kanal": "kitapcik",
+   "cevap_yazimi": "şık işaretler",
+   "aciklama": "Genel olarak zorlanıyor, ön koşullarda eksik var. Kâğıdında okuma sorunları var: boş soru, iki şık işaretleme.",
+   "profildeki_yanilgilar": [
+    "Y03",
+    "Y01"
+   ]
+  },
+  {
+   "kod": "OGR-08",
+   "sinif": 8,
+   "ilgi_alani": "futbol",
+   "cihaz": "Akıllı telefon, internet yok",
+   "kanal": "uygulama",
+   "cevap_yazimi": "şık işaretler",
+   "aciklama": "Kökün içindeki her sayıyı irrasyonel sanıyor.",
+   "profildeki_yanilgilar": [
+    "Y34"
+   ]
+  }
+ ]
+}

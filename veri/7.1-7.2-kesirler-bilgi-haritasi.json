@@ -1,0 +1,1013 @@
+{
+  "surum": "0.3",
+  "konu": "Kesirler, 1–8. sınıf (rasyonel sayılar, oran-orantı ve olasılık uygulamaları dahil)",
+  "olusturma": "2026-12-19",
+  "kaynak_programlar": {
+    "ilkokul": "https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf",
+    "ortaokul": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf"
+  },
+  "aciklama": "Düğümler MEB Maarif öğrenme çıktılarıdır. kapsam=kesir: kesir konusunun kendisi; kapsam=on_kosul: kesir dışı ama gerekli ön koşul; kapsam=uygulama: kesirlerin kullanıldığı başka konu (olasılık). Kenarlar 'on_kosul -> konu' yönündedir. tur=program: programın temel kabullerinde yazıyor; tur=cikarim: konu sırasından veya kavram ilişkisinden çıkarıldı, öğretmen kontrolü önerilir.",
+  "dugumler": [
+    {
+      "id": "MAT.2.1.7",
+      "sinif": 2,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Bütün, yarım ve çeyrek arasındaki ilişkiyi çözümleyebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf",
+      "tanilama_sorusu": "Bir pizzanın yarısı kaç çeyrektir?",
+      "cevap": "2",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.3.1.9",
+      "sinif": 3,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Bütün, yarım ve çeyreğin kesirle gösterimi için modellerden yararlanabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf",
+      "tanilama_sorusu": "Bir bütünün çeyreği kesirle nasıl yazılır?",
+      "cevap": "1/4",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.3.1.10",
+      "sinif": 3,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Bir bütünü eş parçalar oluşturacak şekilde birim kesir olarak çözümleyebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf",
+      "tanilama_sorusu": "Bir çubuk 5 eş parçaya bölündü. Bir parça kesirle nasıl yazılır?",
+      "cevap": "1/5",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.3.1.11",
+      "sinif": 3,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Bir kesrin payı ile paydası arasındaki ilişkiyi çözümleyebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf",
+      "tanilama_sorusu": "3/8 kesrinde bütün kaç eş parçaya bölünmüştür?",
+      "cevap": "8",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.4.1.6",
+      "sinif": 4,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Basit, bileşik ve tam sayılı kesirleri kullanmak için matematiksel temsillerden yararlanabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf",
+      "tanilama_sorusu": "7/4 kesrini tam sayılı kesir olarak yazın.",
+      "cevap": "1 tam 3/4",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.4.1.7",
+      "sinif": 4,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Denk kesirleri kullanmak için matematiksel temsillerden yararlanabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf",
+      "tanilama_sorusu": "1/2 kesrine denk olan ve paydası 6 olan kesir nedir?",
+      "cevap": "3/6",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.4.1.8",
+      "sinif": 4,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Birim kesirlerin büyüklük küçüklük ilişkilerini çözümleyebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf",
+      "tanilama_sorusu": "1/3 mü büyüktür, 1/5 mi?",
+      "cevap": "1/3",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.4.1.9",
+      "sinif": 4,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Paydaları eşit olan kesirlerin büyüklük küçüklük ilişkilerini çözümleyebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf",
+      "tanilama_sorusu": "3/7 mi büyüktür, 5/7 mi?",
+      "cevap": "5/7",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.4.1.10",
+      "sinif": 4,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Bir çokluğun basit kesir kadarını ve basit kesir kadarı verilen çokluğun tamamını çözümleyebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf",
+      "tanilama_sorusu": "24 öğrencinin 1/4'ü kaç öğrencidir?",
+      "cevap": "6",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.4.1.11",
+      "sinif": 4,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Paydaları eşit kesirlerle toplama ve çıkarma işlemini yapılandırabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf",
+      "tanilama_sorusu": "2/9 + 5/9 kaçtır?",
+      "cevap": "7/9",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.4.1.12",
+      "sinif": 4,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Paydaları eşit kesirlerle toplama ve çıkarma işlemi gerektiren günlük yaşam problemlerini çözebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ilkokul-matematik-dersi_20260902_111356_122.pdf",
+      "tanilama_sorusu": "Ali pastanın 2/8'ini, Ayşe 3/8'ini yedi. İkisi pastanın ne kadarını yedi?",
+      "cevap": "5/8",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.5.1.2",
+      "sinif": 5,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Doğal sayılar ve işlemler içeren gerçek yaşam problemlerini çözebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "Bir kırtasiye günde 125 defter satıyor. 6 günde kaç defter satar?",
+      "cevap": "750",
+      "kapsam": "on_kosul"
+    },
+    {
+      "id": "MAT.5.1.3",
+      "sinif": 5,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Gerçek yaşam durumlarına karşılık gelen kesirleri farklı biçimlerde temsil edebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "12 şutun 3'ü gol oldu. Bunu sadeleştirilmiş kesir ve yüzde olarak yazın.",
+      "cevap": "1/4 ve %25",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.5.1.4",
+      "sinif": 5,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Farklı gösterimlerle ifade edilen kesirlerin karşılaştırılmasına yönelik çıkarım yapabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "0,3 mü büyüktür, 1/4 mü?",
+      "cevap": "0,3",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.5.2.2",
+      "sinif": 5,
+      "tema": "İşlemlerle Cebirsel Düşünme ve Değişimler",
+      "baslik": "Karşılaştığı günlük hayat ya da matematiksel durumlarda işlem önceliğini yorumlayabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "6 + 4 × 5 işleminin sonucu kaçtır?",
+      "cevap": "26",
+      "kapsam": "on_kosul"
+    },
+    {
+      "id": "MAT.5.6.1",
+      "sinif": 5,
+      "tema": "Olasılık",
+      "baslik": "Herhangi bir olayın olasılığının 0 (imkânsız) ile 1 (kesin) arasında (0 ve 1 dâhil) olduğunu (olasılık spektrumu) yorumlayabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "Torbada 3 kırmızı ve 5 mavi top var. Kırmızı top çekme olasılığı kaçtır?",
+      "cevap": "3/8",
+      "kapsam": "uygulama"
+    },
+    {
+      "id": "MAT.6.1.1",
+      "sinif": 6,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Bir doğal sayının çarpan ve katlarına yönelik muhakeme yapabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "18'in çarpanlarını yazın.",
+      "cevap": "1, 2, 3, 6, 9, 18",
+      "kapsam": "on_kosul"
+    },
+    {
+      "id": "MAT.6.1.2",
+      "sinif": 6,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Bir doğal sayının 2, 3, 4, 5, 6, 9 ve 10 ile tam bölünebilme kriterlerine ilişkin çıkarım yapabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "4236 sayısı 3 ile tam bölünür mü?",
+      "cevap": "Evet (rakamları toplamı 15)",
+      "kapsam": "on_kosul"
+    },
+    {
+      "id": "MAT.6.1.3",
+      "sinif": 6,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Bir doğal sayının asal olma durumunu ve asal çarpanlarını çözümleyebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "60 sayısının asal çarpanları nelerdir?",
+      "cevap": "2, 3, 5",
+      "kapsam": "on_kosul"
+    },
+    {
+      "id": "MAT.6.1.4",
+      "sinif": 6,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Ortak kat ve ortak böleni yorumlayabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "12 ile 18'in en büyük ortak böleni kaçtır?",
+      "cevap": "6",
+      "kapsam": "on_kosul"
+    },
+    {
+      "id": "MAT.6.1.5",
+      "sinif": 6,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Ondalık gösterimlerin basamak değerlerini kesirlerden yararlanarak yorumlayabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "0,37'yi paydası 10 ve 100 olan kesirlerin toplamı olarak yazın.",
+      "cevap": "3/10 + 7/100",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.6.1.6",
+      "sinif": 6,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Kesir ve bölme işlemi arasındaki ilişkiye yönelik tümevarımsal akıl yürütebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "3/4 kesrinin ondalık gösterimi nedir?",
+      "cevap": "0,75",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.6.1.7",
+      "sinif": 6,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Kesir, ondalık ve yüzde gösterimleri ile ilgili dört işlem gerektiren problemleri çözebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "200 TL'nin %15'i kaç TL'dir?",
+      "cevap": "30",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.7.1.1",
+      "sinif": 7,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Gerçek yaşam ya da matematiksel durumlarda doğal sayı, tam sayı ve rasyonel sayıları yorumlayabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "-3/4 sayısı sayı doğrusunda hangi iki tam sayı arasındadır?",
+      "cevap": "-1 ile 0",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.7.1.2",
+      "sinif": 7,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Gerçek yaşam durumlarında rasyonel sayıların ondalık gösterimlerini yansıtabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "2/3 kesrinin ondalık gösterimi nedir?",
+      "cevap": "0,666... (devirli)",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.7.1.3",
+      "sinif": 7,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Rasyonel sayıların karşılaştırma ve sıralama ilişkilerini yorumlayabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "-2/3 mü büyüktür, -3/4 mü?",
+      "cevap": "-2/3",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.7.1.4",
+      "sinif": 7,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Rasyonel sayılar ve işlemler içeren gerçek yaşam problemlerini çözebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "(-1/2) + 3/4 işleminin sonucu kaçtır?",
+      "cevap": "1/4",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.7.1.5",
+      "sinif": 7,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Gerçek yaşam durumları üzerinden oran ilişkileri hakkında muhakeme yapabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "12 kız ve 18 erkek öğrencinin olduğu sınıfta kızların erkeklere oranı kaçtır?",
+      "cevap": "2/3",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.7.1.6",
+      "sinif": 7,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Gerçek yaşam durumları üzerinden orantılı durumları yorumlayabilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "Bir musluk 2 dakikada 7 L, 4 dakikada 14 L su akıtıyor. Akan su süre ile orantılı mıdır?",
+      "cevap": "Evet (dakikada 3,5 L)",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.7.1.7",
+      "sinif": 7,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Gerçek yaşam durumları üzerinden doğru orantılı durumlara ilişkin problemleri çözebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "4 kalem 36 TL ise 7 kalem kaç TL'dir?",
+      "cevap": "63",
+      "kapsam": "kesir"
+    },
+    {
+      "id": "MAT.7.7.1",
+      "sinif": 7,
+      "tema": "Olasılık",
+      "baslik": "Bir olayın ve tümleyeninin olasılığına ilişkin tümevarımsal akıl yürütebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "Bir olayın olma olasılığı 3/8 ise olmama olasılığı kaçtır?",
+      "cevap": "5/8",
+      "kapsam": "uygulama"
+    },
+    {
+      "id": "MAT.8.1.3",
+      "sinif": 8,
+      "tema": "Sayılar ve Nicelikler",
+      "baslik": "Sayıların rasyonel ya da irrasyonelliğini değerlendirebilme",
+      "kaynak": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf",
+      "tanilama_sorusu": "√16 ve √7 sayılarından hangisi irrasyoneldir?",
+      "cevap": "√7",
+      "kapsam": "kesir"
+    }
+  ],
+  "kenarlar": [
+    {
+      "on_kosul": "MAT.2.1.7",
+      "konu": "MAT.3.1.9",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 3. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.2.1.7",
+      "konu": "MAT.3.1.10",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 3. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.2.1.7",
+      "konu": "MAT.3.1.11",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 3. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.9",
+      "konu": "MAT.4.1.6",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.9",
+      "konu": "MAT.4.1.7",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.9",
+      "konu": "MAT.4.1.8",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.9",
+      "konu": "MAT.4.1.9",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.9",
+      "konu": "MAT.4.1.10",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.9",
+      "konu": "MAT.4.1.11",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.10",
+      "konu": "MAT.4.1.6",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.10",
+      "konu": "MAT.4.1.7",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.10",
+      "konu": "MAT.4.1.8",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.10",
+      "konu": "MAT.4.1.9",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.10",
+      "konu": "MAT.4.1.10",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.10",
+      "konu": "MAT.4.1.11",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.11",
+      "konu": "MAT.4.1.6",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.11",
+      "konu": "MAT.4.1.7",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.11",
+      "konu": "MAT.4.1.8",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.11",
+      "konu": "MAT.4.1.9",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.11",
+      "konu": "MAT.4.1.10",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.3.1.11",
+      "konu": "MAT.4.1.11",
+      "tur": "program",
+      "dayanak": "İlkokul programı, 4. sınıf kesir teması temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.11",
+      "konu": "MAT.4.1.12",
+      "tur": "cikarim",
+      "dayanak": "Problem çözme kazanımı aynı temadaki işlem kazanımına dayanır",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.4.1.6",
+      "konu": "MAT.5.1.3",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 5. sınıf Sayılar ve Nicelikler (2) temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.6",
+      "konu": "MAT.5.1.4",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 5. sınıf Sayılar ve Nicelikler (2) temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.7",
+      "konu": "MAT.5.1.3",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 5. sınıf Sayılar ve Nicelikler (2) temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.7",
+      "konu": "MAT.5.1.4",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 5. sınıf Sayılar ve Nicelikler (2) temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.8",
+      "konu": "MAT.5.1.3",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 5. sınıf Sayılar ve Nicelikler (2) temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.8",
+      "konu": "MAT.5.1.4",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 5. sınıf Sayılar ve Nicelikler (2) temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.9",
+      "konu": "MAT.5.1.3",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 5. sınıf Sayılar ve Nicelikler (2) temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.9",
+      "konu": "MAT.5.1.4",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 5. sınıf Sayılar ve Nicelikler (2) temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.3",
+      "konu": "MAT.5.1.4",
+      "tur": "cikarim",
+      "dayanak": "Karşılaştırma, farklı gösterimleri temsil etmeye dayanır",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.5.1.2",
+      "konu": "MAT.6.1.1",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf çarpanlar ve katlar temel kabulleri (doğal sayılarla dört işlem ve problemler)",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.1",
+      "konu": "MAT.6.1.4",
+      "tur": "cikarim",
+      "dayanak": "Ortak bölen, çarpan kavramına dayanır",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.5.1.2",
+      "konu": "MAT.6.1.5",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.2",
+      "konu": "MAT.6.1.6",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.2",
+      "konu": "MAT.6.1.7",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.7",
+      "konu": "MAT.6.1.5",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.7",
+      "konu": "MAT.6.1.6",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.7",
+      "konu": "MAT.6.1.7",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.8",
+      "konu": "MAT.6.1.5",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.8",
+      "konu": "MAT.6.1.6",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.8",
+      "konu": "MAT.6.1.7",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.11",
+      "konu": "MAT.6.1.5",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.11",
+      "konu": "MAT.6.1.6",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.11",
+      "konu": "MAT.6.1.7",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.3",
+      "konu": "MAT.6.1.5",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.3",
+      "konu": "MAT.6.1.6",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.3",
+      "konu": "MAT.6.1.7",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.4",
+      "konu": "MAT.6.1.5",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.4",
+      "konu": "MAT.6.1.6",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.4",
+      "konu": "MAT.6.1.7",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf kesirlerle işlemler temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.2",
+      "konu": "MAT.6.1.2",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf çarpanlar ve katlar temel kabulleri (doğal sayılarla çarpma, bölme ve dört işlem problemleri)",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.2",
+      "konu": "MAT.6.1.3",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 6. sınıf çarpanlar ve katlar temel kabulleri (doğal sayılarla çarpma, bölme ve dört işlem problemleri)",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.1",
+      "konu": "MAT.6.1.2",
+      "tur": "cikarim",
+      "dayanak": "Bölünebilme kuralları, çarpan ve kat kavramına dayanır",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.6.1.2",
+      "konu": "MAT.6.1.3",
+      "tur": "cikarim",
+      "dayanak": "Asal çarpanlara ayırmada bölünebilme kuralları kullanılır",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.6.1.3",
+      "konu": "MAT.6.1.4",
+      "tur": "cikarim",
+      "dayanak": "Ortak kat ve ortak bölen asal çarpanlarla bulunur",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.6.1.4",
+      "konu": "MAT.6.1.7",
+      "tur": "cikarim",
+      "dayanak": "Paydaları farklı kesirlerle toplama ve çıkarmada paydalar ortak katta eşitlenir",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.5.1.2",
+      "konu": "MAT.5.2.2",
+      "tur": "cikarim",
+      "dayanak": "İşlem önceliği, doğal sayılarla dört işleme dayanır (5. sınıf 2. tema temel kabulleri 4. sınıf işlemlerini anar)",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.5.1.3",
+      "konu": "MAT.5.6.1",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 5. sınıf olasılık temel kabulleri (sayıları yüzde, kesir ya da ondalık gösterimle temsil)",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.6.1",
+      "konu": "MAT.7.7.1",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf olasılık temel kabulleri (olasılığın 0 ile 1 arasında olması)",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.3",
+      "konu": "MAT.7.7.1",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf olasılık temel kabulleri (olasılık değerlerini kesir, ondalık veya yüzde olarak temsil)",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.11",
+      "konu": "MAT.7.7.1",
+      "tur": "cikarim",
+      "dayanak": "Tümleyen olasılığı (1 - p), paydaları eşit kesirlerle çıkarmaya dayanır",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.5.1.2",
+      "konu": "MAT.7.1.1",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.5",
+      "konu": "MAT.7.1.1",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.6",
+      "konu": "MAT.7.1.1",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.7",
+      "konu": "MAT.7.1.1",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.2",
+      "konu": "MAT.7.1.2",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.5",
+      "konu": "MAT.7.1.2",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.6",
+      "konu": "MAT.7.1.2",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.7",
+      "konu": "MAT.7.1.2",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.2",
+      "konu": "MAT.7.1.3",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.5",
+      "konu": "MAT.7.1.3",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.6",
+      "konu": "MAT.7.1.3",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.7",
+      "konu": "MAT.7.1.3",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.2",
+      "konu": "MAT.7.1.4",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.5",
+      "konu": "MAT.7.1.4",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.6",
+      "konu": "MAT.7.1.4",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.7",
+      "konu": "MAT.7.1.4",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf rasyonel sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.7.1.1",
+      "konu": "MAT.7.1.2",
+      "tur": "cikarim",
+      "dayanak": "Aynı temada önce rasyonel sayı kavramı ve sayı doğrusu gelir",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.7.1.1",
+      "konu": "MAT.7.1.3",
+      "tur": "cikarim",
+      "dayanak": "Aynı temada önce rasyonel sayı kavramı ve sayı doğrusu gelir",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.7.1.1",
+      "konu": "MAT.7.1.4",
+      "tur": "cikarim",
+      "dayanak": "Aynı temada önce rasyonel sayı kavramı ve sayı doğrusu gelir",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.5.2.2",
+      "konu": "MAT.7.1.4",
+      "tur": "cikarim",
+      "dayanak": "Çok adımlı rasyonel sayı işlemleri işlem önceliğine dayanır",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.5.1.3",
+      "konu": "MAT.7.1.5",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf oran ve orantı temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.4",
+      "konu": "MAT.7.1.5",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf oran ve orantı temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.1",
+      "konu": "MAT.7.1.5",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf oran ve orantı temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.3",
+      "konu": "MAT.7.1.6",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf oran ve orantı temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.4",
+      "konu": "MAT.7.1.6",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf oran ve orantı temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.1",
+      "konu": "MAT.7.1.6",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf oran ve orantı temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.3",
+      "konu": "MAT.7.1.7",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf oran ve orantı temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.5.1.4",
+      "konu": "MAT.7.1.7",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf oran ve orantı temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.6.1.1",
+      "konu": "MAT.7.1.7",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 7. sınıf oran ve orantı temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.4.1.7",
+      "konu": "MAT.7.1.5",
+      "tur": "cikarim",
+      "dayanak": "Denk oran, denk kesir fikrine dayanır",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.7.1.5",
+      "konu": "MAT.7.1.6",
+      "tur": "cikarim",
+      "dayanak": "Orantı, iki oranın eşitliğidir",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.7.1.6",
+      "konu": "MAT.7.1.7",
+      "tur": "cikarim",
+      "dayanak": "Doğru orantı problemleri orantılı durumları tanımaya dayanır",
+      "onay": "ogretmen_onayi_bekliyor"
+    },
+    {
+      "on_kosul": "MAT.7.1.1",
+      "konu": "MAT.8.1.3",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 8. sınıf gerçek sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.7.1.2",
+      "konu": "MAT.8.1.3",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 8. sınıf gerçek sayılar temel kabulleri",
+      "onay": "programda"
+    },
+    {
+      "on_kosul": "MAT.7.1.4",
+      "konu": "MAT.8.1.3",
+      "tur": "program",
+      "dayanak": "Ortaokul programı, 8. sınıf gerçek sayılar temel kabulleri",
+      "onay": "programda"
+    }
+  ]
+}

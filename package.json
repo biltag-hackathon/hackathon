@@ -14,6 +14,7 @@
     "test": "tsx --test packages/shared/*.test.ts",
     "test:web": "node tests/offline.mjs",
     "api": "cd backend && uv run uvicorn main:app --host 127.0.0.1 --port 8100",
+    "gemini:demo": "cd backend && uv run --env-file .env.gemini python gemini_demo.py",
     "channels:api": "cd backend && uv run --env-file .env.channels uvicorn main:app --host 127.0.0.1 --port 8100",
     "channels:init": "cd backend && uv run python channel_setup.py init",
     "channels:pilot": "cd backend && uv run --env-file .env.channels python channel_setup.py pilot",

@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
+import llm
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
@@ -269,7 +270,22 @@ def normalize(value):
     )
 
 
-def access_reply(topic, command, level, sequence):
+SMS_TEACHER = (
+    "Sen EşitAI'nin SMS ile ders veren 5. sınıf matematik öğretmenisin. Türkçe, sade yaz. "
+    "Cevabın tek satır ve en fazla 300 karakter olsun. Markdown ve emoji kullanma. "
+    "Kişisel bilgi isteme, tıbbi teşhis koyma. Ders dışı sorularda kibarca kesirlere dön."
+)
+LEVELS = ["temel", "pekiştirme", "ileri"]
+NAMES = {"parts": "pay ve payda", "equal": "denk kesirler", "compare": "kesirleri karşılaştırma"}
+HELP = "Kesirler için PAYDA, DENK, KARŞILAŞTIR veya SORU yaz. Yanıt için A, B ya da C gönder. Otomatik SMS için DUR yaz."
+
+
+def model_lesson(prompt, fallback):
+    text = llm.ask(SMS_TEACHER, prompt, max_tokens=600)
+    return llm.one_line(text, 300) if text else fallback
+
+
+def access_reply(topic, command, level, sequence, message=""):
     """Provider boundary for İzzet. No phone number or student identity is passed."""
     if "soru" in command or "test" in command:
         pos = sequence % len(QUESTIONS[topic])
@@ -294,11 +310,28 @@ def access_reply(topic, command, level, sequence):
             if any(word in command for word in ("ornek", "anlamadim", "farkli"))
             else "explain"
         )
-        return {"kind": "lesson", "text": CONTENT[topic][action][level]}
-    return {
-        "kind": "lesson",
-        "text": "Kesirler için PAYDA, DENK, KARŞILAŞTIR veya SORU yaz. Yanıt için A, B ya da C gönder. Otomatik SMS için DUR yaz.",
-    }
+        sample = CONTENT[topic][action][level]
+        return {
+            "kind": "lesson",
+            "text": model_lesson(
+                f"Konu: {NAMES[topic]}. Düzey: {LEVELS[level]}. Öğrencinin mesajı: {message or command}. "
+                f"Doğruluğu kontrol edilmiş anlatım: {sample} Buna sadık kalarak "
+                + ("başka bir örnekle " if action == "alternate" else "")
+                + "kısaca anlat.",
+                sample,
+            ),
+        }
+    # Free questions go to the model; commands keep working without it.
+    if llm.enabled() and len(command) > 3:
+        return {
+            "kind": "lesson",
+            "text": model_lesson(
+                f"Konu: {NAMES[topic]}. Düzey: {LEVELS[level]}. Öğrencinin sorusu: {message or command}. "
+                "Kısaca yanıtla, sonunda SORU yazarak test isteyebileceğini söyle.",
+                HELP,
+            ),
+        }
+    return {"kind": "lesson", "text": HELP}
 
 
 def exchange(db, owner, key, prompt, channel, topic=None):
@@ -349,7 +382,7 @@ def exchange(db, owner, key, prompt, channel, topic=None):
         level = (
             0 if count < 2 or success * 2 < count else (2 if success == count else 1)
         )
-        result = access_reply(topic, command, level, count)
+        result = access_reply(topic, command, level, count, prompt.strip()[:500])
     row = dict(
         id=key, topic=topic, channel=channel, time=int(time.time() * 1000), **result
     )

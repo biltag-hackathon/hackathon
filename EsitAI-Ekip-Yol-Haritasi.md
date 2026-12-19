@@ -63,10 +63,10 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 | 1.4 | Hackathon MVP kapsamını belirleme | TK | Devam ediyor | İlk demo üç ders, dokuz soru ve iki yönlü puan eşitlemeyi kapsıyor. Nihai sunum kapsamı açık. |
 | 1.5 | Kullanılacak teknolojileri araştırma | TK | Tamamlandı | [Onaylanan teknoloji kararları](EsitAI-Proje.md#10-teknoloji-kararları-ve-paralel-geliştirme) |
 | 1.6 | Ücretsiz servisleri ve maliyetleri değerlendirme | TK | Devam ediyor | Cloud Run ve GPU maliyetini ölç. SIM tarifesini, otomatik SMS koşullarını ve Twilio deneme sınırlarını kontrol et. |
-| 1.7 | İki asistan için Türkçe veri kaynaklarını, lisansları ve kullanım izinlerini listeleme | Musa | Bekliyor | — |
-| 1.8 | Kısa SMS ve telefon konuşması örneklerini bulma, kişisel verileri ayıklama | Musa | Bekliyor | — |
-| 1.9 | Sınıf ve kazanıma göre ders, soru, çözüm ve yanlış cevap örnekleri toplama | Musa | Bekliyor | — |
-| 1.10 | Tekrarları ayıklama, eğitim, doğrulama ve test kümelerini ayırıp sürümleme | Musa | Bekliyor | — |
+| 1.7 | İki asistan için Türkçe veri kaynaklarını, lisansları ve kullanım izinlerini listeleme | Musa | Devam ediyor | [Kaynak listesi](veri/1.7-kaynaklar.md): 40 kaynak, bağlantılar ve örnek satırlar kontrol edildi. İzzet ve Temel'in incelemesi bekleniyor. |
+| 1.8 | Kısa SMS ve telefon konuşması örneklerini bulma, kişisel verileri ayıklama | Musa | Devam ediyor | İzzet'in veri isteğine göre [veri/v1](veri/v1/SURUM.md) hazırlandı: 80 soruluk soru bankası, diyalog denetleme ve bölme aracı, ses kayıt listesi. SMS ve ses diyalogları başka kaynaktan bekleniyor. Gerçek SMS örnekleri KVKK gereği kullanılmadı. |
+| 1.9 | Sınıf ve kazanıma göre ders, soru, çözüm ve yanlış cevap örnekleri toplama | Musa | Devam ediyor | [Kesirler verisi](veri/1.9-ders-soru-ornekleri.md) v0.3, 2–8. sınıf: 2.496 soru (1.999 şablon, 497 Matematik.ai), hepsi çözümlü ve ipuçlu, 2.048'i açık uçlu da sorulabilir. 270 anlatım (30 kazanım × 9 biçim: 4 ilgi alanı, 3 seviye, SMS, telefon), 2–8. sınıf ön-son tanılama testleri, eğitim/doğrulama/test ayrımı, 38 yanılgı kodu. Cevaplar bağımsız kontrolle doğrulandı. JSONL biçiminde. |
+| 1.10 | Tekrarları ayıklama, eğitim, doğrulama ve test kümelerini ayırıp sürümleme | Musa | Devam ediyor | [v1 hazırlama aracı](veri/araclar/v1_hazirla.py): diyalogları denetler, cekirdek_id'ye göre %80/%10/%10 böler (test yalnızca özgün kayıtlar, her durumdan en az 2), [SURUM.md](veri/v1/SURUM.md) yazar. Diyaloglar gelince çalıştırılacak. |
 
 <a id="asama-2"></a>
 
@@ -152,8 +152,8 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 7.1 | Müfredat ve konu ilişkileri | Musa | Devam ediyor | Kesirler pilotunda [altı beceri](packages/shared/src/knowledge.ts) ve üç ders ilişkilendirildi. Tam müfredat eşlemesi ve doğrulaması Musa’da. |
-| 7.2 | Ön koşul bilgilerini belirleme | Musa | Devam ediyor | Ortak bölen, bölme, pay ve payda gibi ön koşullar pilotta tanımlandı. Müfredat genelinde doğrulama bekleniyor. |
+| 7.1 | Müfredat ve konu ilişkileri | Musa | Devam ediyor | [Kesirler bilgi haritası](veri/7.1-7.2-bilgi-haritasi.md) v0.3: 1–8. sınıf programları tarandı; 2–8. sınıf 32 öğrenme çıktısı (24 kesir, 6 ön koşul, 2 olasılık uygulaması), [JSON](veri/7.1-7.2-kesirler-bilgi-haritasi.json). Diğer temalar sırada. Uygulamadaki pilot: kesirlerde [altı beceri](packages/shared/src/knowledge.ts) ve üç ders ilişkilendirildi. |
+| 7.2 | Ön koşul bilgilerini belirleme | Musa | Devam ediyor | Kesirler için 97 ön koşul ilişkisi, 81'i programın temel kabullerinden. Kalan 16 çıkarım için [öğretmen onay listesi](veri/7.1-7.2-ogretmen-kontrol-listesi.md) hazır. [Bilgi haritası](veri/7.1-7.2-bilgi-haritasi.md#72--ön-koşullar) Uygulamadaki pilotta ortak bölen, bölme, pay ve payda gibi ön koşullar tanımlı. |
 | 7.3 | Öğrenme eksikliklerini tespit etme | Temel | Devam ediyor | Ders, asistan ve harita cevaplarıyla cihazda dört durum hesaplanıyor. Tam kapsam ve model değerlendirmesi açık. |
 | 7.4 | Kök neden analizi | Temel | Devam ediyor | Yanlış cevap sonrası olası ön koşullar ayrı sorularla kontrol ediliyor. Kural tabanlı pilot, model bekleniyor. |
 | 7.5 | Kavram yanılgılarını belirleme | Temel | Devam ediyor | Seçeneğe özel geri bildirimler olası yanılgıları gösteriyor. Açık uçlu değerlendirme ve model doğrulaması bekleniyor. |
@@ -195,8 +195,8 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
 | 10.1 | Android SMS geçidi ile çift yönlü mesajlaşma | TK | Devam ediyor | [Geçit kurulumu](README.md#android-sms-geçidi). İmza, tekrar kontrolü, aynı SIM ve teslim bildirimi test edildi. Fiziksel SIM denemesi kaldı. |
-| 10.2 | SMS üzerinden yapay zekâ ile iletişim | İzzet | Devam ediyor | Serbest SMS İzzet’in diyalog koduna bağlı. İmzalı kartlar ve izin iptali yerelde sınandı. Eğitimli model ve gerçek SMS denemesi bekleniyor. |
-| 10.3 | Telefon görüşmesinde yapay zekânın sesli diyalog akışı ve bağlam takibi | İzzet | Devam ediyor | PIN sonrasında İzzet’in diyalog kodu soru bankası, ipucu ve tekrarla sınandı. Deneme hesabında geri arama kapalı. Model ve canlı ses testi bekleniyor. |
+| 10.2 | SMS üzerinden yapay zekâ ile iletişim | İzzet | Devam ediyor | Serbest SMS İzzet’in diyalog koduna bağlı. İmzalı kartlar ve izin iptali yerelde sınandı. Gemini denemesi yalnızca yetişkin ekip için kurgusal verilerle ayrıldı. Gerçek SMS denemesi bekleniyor. |
+| 10.3 | Telefon görüşmesinde yapay zekânın sesli diyalog akışı ve bağlam takibi | İzzet | Devam ediyor | PIN sonrasında İzzet’in diyalog kodu soru bankası, ipucu ve tekrarla sınandı. Deneme hesabında geri arama kapalı. Gemini için sahte yanıt ve hata durumları sınandı. Canlı ses testi bekleniyor. |
 | 10.4 | Konuşmayı metne dönüştürme | İzzet | Devam ediyor | Twilio Gather ile Türkçe konuşma ve tuş girdileri bağlı. Gerçek hat testi kaldı. |
 | 10.5 | Metni sese dönüştürme | İzzet | Devam ediyor | Twilio Say ve uygulamada sesli okuma var. Telefon ses kalitesi henüz ölçülmedi. |
 | 10.6 | Twilio Voice ile izinli ve planlı arama prototipi | TK | Devam ediyor | İzinli numara, PIN ve planlı arama adaptörü yerel testten geçti. Doğrulanmış +90 hatla canlı deneme kaldı. |
@@ -284,7 +284,7 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 15.1 | Fonksiyonel testler | TK | Tamamlandı | 55 ortak kod testi, 28 API testi, 9 yerel Supabase ve 19 web senaryosu geçti. [Tekrar çalıştırma](README.md#test-ve-optimizasyon). |
+| 15.1 | Fonksiyonel testler | TK | Tamamlandı | 58 ortak kod testi, 34 API testi, 9 yerel Supabase ve 19 web senaryosu geçti. [Tekrar çalıştırma](README.md#test-ve-optimizasyon). |
 | 15.2 | Yapay zekâ doğruluk testleri | TK | Devam ediyor | Hazır yanıtların konu, seviye ve yöntem seçimi doğrulandı. Model doğruluğu için iki eğitilmiş sürüm ve cevap anahtarı bekleniyor. |
 | 15.3 | Erişilebilirlik testleri | TK | Devam ediyor | [61 görünüm](tests/web-screens.mjs) için axe, 16 genişlikte yerleşim ve düğme kontrolleri, web klavye ve iOS iki dil testi geçti. Android ve iOS’ta büyük yazı kontrol edildi. Kullanıcı ve fiziksel cihaz testleri kaldı. |
 | 15.4 | Güvenlik testleri | TK | Devam ediyor | Yerel rol, üyelik, paylaşım, geri çekme, imzalı kart ve webhook kontrolleri geçti. Canlı ortam yapılandırması ayrıca sınanacak. |

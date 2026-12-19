@@ -1,0 +1,8 @@
+# SMS + telefon asistanı (CPU). GPU'da model için ayrıca: vllm
+fastapi
+uvicorn[standard]
+numpy
+huggingface_hub
+llama-cpp-python[server]
+faster-whisper
+ema-lightning
