@@ -16,6 +16,7 @@ import {
   roles,
   type Profile,
 } from "@esitai/shared/src/account";
+import { signupFlagKey } from "./personalize";
 
 export const client =
   typeof window === "undefined"
@@ -119,9 +120,14 @@ function AccountDialog({
       ) : (
         <form
           noValidate
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            void form.submit();
+            const signedUpStudent = await form.submit();
+            if (signedUpStudent) {
+              try {
+                sessionStorage.setItem(signupFlagKey, "1");
+              } catch {}
+            }
           }}
         >
           <h2 id="accountTitle">{title}</h2>

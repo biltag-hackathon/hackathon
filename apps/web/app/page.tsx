@@ -35,9 +35,25 @@ import { Access, useStudentAccess } from "./access";
 
 import { learnerStore } from "./device-store";
 import { useLearning } from "@esitai/shared/src/use-learning";
+import {
+  defaults as learningDefaults,
+  exampleFor,
+  type Preferences,
+} from "@esitai/shared/src/learning";
 import { useStudy } from "@esitai/shared/src/use-study";
 import { studyLesson } from "@esitai/shared/src/reader";
 import { ReaderSettings, Guide, speaker, AccessWelcome } from "./reader";
+import {
+  ActiveContextStrip,
+  PersonalOnboarding,
+  usePersonalContext,
+} from "./personalize";
+import {
+  OptionSignBadge,
+  SignHomeBanner,
+  SignLessonPanel,
+  VisualFeedbackCue,
+} from "./sign-panel";
 
 import { Courses } from "./courses";
 import { Account, client } from "./account";
@@ -122,6 +138,18 @@ function Student({
   );
   const model = useLearning(client, profile, learnerStore);
   const prefs = model.record.settings;
+  const personal = usePersonalContext(profile?.id ?? null);
+  const effectivePrefs: Preferences | null =
+    prefs ??
+    (personal.context.interests.length || personal.context.grade
+      ? {
+          ...learningDefaults,
+          grade: personal.context.grade ?? 5,
+          goal: personal.context.goal,
+          minutes: personal.context.minutes,
+          interests: personal.context.interests,
+        }
+      : null);
   const m = useStudy(s, model, speaker);
   const { r, t, l: lesson } = m;
   const large = r.large;
@@ -165,7 +193,7 @@ function Student({
   useEffect(() => {
     if (q && choice !== undefined) feedback.current?.focus();
   }, [q, choice]);
-  const shelf = useLibrary(s, prefs, () => window.scrollTo(0, 0));
+  const shelf = useLibrary(s, effectivePrefs, () => window.scrollTo(0, 0));
   const [picking, setPicking] = useState(false);
   // The fraction pilot belongs to 5th grade; other grades see their courses.
   const fractions = teacher || shelf.grade === undefined || shelf.grade === 5;
@@ -204,6 +232,7 @@ function Student({
         r.contrast ? "contrast" : "",
         r.readable ? "easy" : "",
         r.targets ? "targets" : "",
+        r.sign ? "signMode" : "",
       ].join(" ")}
     >
       <a className="skipLink" href="#icerik">
@@ -273,7 +302,11 @@ function Student({
             </strong>
           </div>
           <div className="flex items-center readerActions">
-            <ReaderSettings m={m} />
+            <ReaderSettings
+              m={m}
+              activeNeeds={personal.context.needs}
+              onSelectNeeds={(needs) => personal.applyNeeds(needs, m)}
+            />
             <button
               className="size"
               title="Büyük yazı"
@@ -300,7 +333,7 @@ function Student({
           ) : screen === "optical" ? (
             <Optical back={toHome} />
           ) : screen === "library" ? (
-            <Library s={s} m={shelf} />
+            <Library s={s} m={shelf} reader={r} />
           ) : screen === "games" ? (
             <Games s={s} reader={r} />
           ) : screen === "lab" ? (
@@ -329,6 +362,13 @@ function Student({
               model={model}
               scores={s.scores}
               study={open}
+              readerModel={m}
+              personalContext={personal.context}
+              onSelectNeeds={(needs) => personal.applyNeeds(needs, m)}
+              onOpenWizard={() => {
+                go("home");
+                personal.openWizard();
+              }}
             />
           ) : screen === "panel" && profile && teacher ? (
             <TeacherPanel
@@ -384,24 +424,58 @@ function Student({
                       : "Bu cihazda"}
                 </span>
               </div>
-              {home && <AccessWelcome m={m} />}
-              {home && !teacher && (shelf.grade === undefined || picking) && (
-                <GradePicker
-                  current={shelf.grade}
-                  choose={(n) => {
-                    shelf.setGrade(n);
-                    setPicking(false);
-                  }}
-                  cancel={picking ? () => setPicking(false) : undefined}
+              {home && !teacher && personal.wizardOpen ? (
+                <PersonalOnboarding
+                  name={name}
+                  initial={personal.context}
+                  study={m}
+                  model={model}
+                  setGrade={shelf.setGrade}
+                  onSave={personal.persist}
+                  onClose={personal.closeWizard}
                 />
+              ) : (
+                <>
+                  {home && !teacher && personal.context.completed ? (
+                    <ActiveContextStrip
+                      context={personal.context}
+                      onEdit={personal.openWizard}
+                    />
+                  ) : (
+                    home && (
+                      <AccessWelcome
+                        m={m}
+                        activeNeeds={personal.context.needs}
+                        onSelectNeeds={(needs) => personal.applyNeeds(needs, m)}
+                        onPersonalize={!teacher ? personal.openWizard : undefined}
+                      />
+                    )
+                  )}
+                  {home && !teacher && r.sign && (
+                    <SignHomeBanner onEdit={personal.openWizard} />
+                  )}
+                </>
               )}
+              {home &&
+                !teacher &&
+                !personal.wizardOpen &&
+                (shelf.grade === undefined || picking) && (
+                  <GradePicker
+                    current={shelf.grade}
+                    choose={(n) => {
+                      shelf.setGrade(n);
+                      setPicking(false);
+                    }}
+                    cancel={picking ? () => setPicking(false) : undefined}
+                  />
+                )}
               {(home || progress) && (
                 <Overview
                   s={s}
                   shelf={shelf}
                   teacher={teacher}
                   reader={r}
-                  prefs={prefs}
+                  prefs={effectivePrefs}
                   onlyStats={progress}
                   learner={!!profile && !teacher}
                 />
@@ -616,6 +690,21 @@ function Student({
                         : m.score}
                   </h1>
                   <Guide m={m} answer={s.answer} />
+                  {r.sign && (
+                    <SignLessonPanel
+                      lines={m.lines}
+                      en={m.en}
+                      lessonIndex={screen === "lesson" ? s.index : undefined}
+                      quizState={
+                        q
+                          ? {
+                              answered: choice !== undefined,
+                              correct: choice === correct,
+                            }
+                          : undefined
+                      }
+                    />
+                  )}
                   {screen === "lesson" ? (
                     <>
                       {r.focus && (
@@ -644,7 +733,13 @@ function Student({
                           </figcaption>
                         </figure>
                       )}
-                      {m.example && <p>{lesson.example}</p>}
+                      {m.example && (
+                        <p>
+                          {r.language === "en"
+                            ? lesson.example
+                            : exampleFor(s.index, effectivePrefs)}
+                        </p>
+                      )}
                       <div className="readerNext">
                         {m.step > 0 && (
                           <button onClick={m.back}>
@@ -682,7 +777,11 @@ function Student({
                           onClick={() => s.answer(i)}
                         >
                           <span>{"ABC"[i]}</span>
+                          {r.sign && <OptionSignBadge index={i} />}
                           {o}
+                          {r.targets && (
+                            <kbd className="keyHint">Alt+{i + 1}</kbd>
+                          )}
                           {choice !== undefined && correct === i && (
                             <Check aria-label={t("Doğru", "Correct")} />
                           )}
@@ -693,6 +792,12 @@ function Student({
                       ))}
                       {choice !== undefined && (
                         <div role="status" tabIndex={-1} ref={feedback}>
+                          {r.sign && (
+                            <VisualFeedbackCue
+                              correct={choice === correct}
+                              en={m.en}
+                            />
+                          )}
                           <p>
                             <strong>{m.answer}</strong> {m.why}
                           </p>

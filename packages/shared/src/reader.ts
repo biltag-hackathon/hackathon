@@ -11,6 +11,7 @@ export const controls = {
   targets: ["Büyük düğmeler", "Large buttons"],
   descriptions: ["Görsel betimleme", "Image descriptions"],
   captions: ["Altyazı", "Captions"],
+  sign: ["İşaret dili ve görsel destek", "Sign language & visual cues"],
   slow: ["Yavaş anlatım", "Slower speech"],
 };
 export type Flag = keyof typeof controls;
@@ -26,6 +27,7 @@ export const defaults: Reader = {
   targets: false,
   descriptions: false,
   captions: true,
+  sign: false,
   slow: false,
   language: "tr",
 };

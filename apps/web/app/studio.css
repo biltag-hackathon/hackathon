@@ -2,11 +2,13 @@
 .studio {
   --ink: #162141;
   --pine: #03685f;
-  --rule: #dfe5f1;
+  --rule: #dce4f0;
   --rail: 224px;
-  --lift: 0 6px 18px -8px #182d6120, 0 2px 4px #27356705;
+  --lift: 0 8px 24px -10px #182d6124, 0 2px 6px #27356708;
   min-height: 100dvh;
-  background: linear-gradient(165deg, #ebeffb, #f6f8fc 48%, #f1f7fa);
+  background:
+    radial-gradient(circle at 92% 6%, #d9f3ec99, transparent 34%),
+    linear-gradient(165deg, #ecf0fc 0%, #f7f9fd 48%, #f1f7fa 100%);
   color: var(--ink);
 }
 .studio main.shell {
@@ -33,8 +35,12 @@
   letter-spacing: -0.055em;
 }
 .studio .accountButton {
-  background: #066e62;
+  background: linear-gradient(180deg, #097c6f, #056157);
   border-radius: 14px;
+  box-shadow: 0 4px 12px -4px #05615759;
+}
+.studio .accountButton:hover {
+  background: linear-gradient(180deg, #076b60, #044f47);
 }
 .studio .readerActions {
   gap: 9px;
@@ -43,7 +49,7 @@
   border-radius: 14px;
 }
 .studio .line {
-  margin: 19px 0 15px;
+  margin: 14px 0 12px;
   font-size: 0.93em;
   gap: 8px;
   flex-wrap: wrap;
@@ -54,6 +60,16 @@
 .studio .status {
   font-size: max(0.875rem, 0.86em);
   line-height: 1.45;
+  background: #e9f6f2;
+  color: #055e55;
+  border: 1px solid #cce7df;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+.studio .status.saveError {
+  background: #fff1eb;
+  color: #9b341a;
+  border-color: #f0c2b2;
 }
 .studio .line:has(button) {
   margin: 12px 0;
@@ -67,14 +83,15 @@
   }
   .studio header {
     background: #fff;
+    box-shadow: 0 2px 14px -8px #182d611c;
   }
   .studio .shell {
     width: min(1216px, 93%);
   }
   .studio .bar,
   .studio.large .bar {
-    min-height: 87px;
-    padding: 12px 0;
+    min-height: 76px;
+    padding: 10px 0;
     display: flex;
     gap: 12px;
     flex-wrap: nowrap;
@@ -91,25 +108,26 @@
   }
   .studio .bar .brand {
     top: 0;
-    height: 88px;
+    height: 76px;
     justify-content: flex-start;
-    padding-left: 27px;
-    border-bottom: 1px solid #ffffff19;
+    padding-left: 25px;
+    border-bottom: 1px solid #ffffff1a;
   }
   .studio .brand span {
     color: #6be5c5;
   }
   .studio .bar nav.flex {
-    top: 88px;
-    height: calc(100dvh - 88px);
+    top: 76px;
+    height: calc(100dvh - 76px);
     display: flex;
     flex-flow: column nowrap;
     align-items: stretch;
     justify-content: flex-start;
-    gap: 7px;
-    padding: 25px 15px 20px;
+    gap: 6px;
+    padding: 20px 14px 20px;
     overflow-y: auto;
-    background: linear-gradient(166deg, #171e43 20%, #22285b 61%, #1a3c65);
+    background: linear-gradient(166deg, #161d42 18%, #202759 60%, #193b64);
+    box-shadow: inset -1px 0 0 #ffffff14;
   }
   .studio .bar nav.flex:before {
     content: "MENÜ";
@@ -121,24 +139,26 @@
   }
   .studio .bar nav.flex button {
     background: transparent;
-    color: #cde0eb;
+    color: #d0e2ee;
     justify-content: flex-start;
     gap: 13px;
-    min-height: 50px;
+    min-height: 48px;
     flex: 0 0 auto;
-    padding: 11px 15px;
+    padding: 10px 14px;
+    border-radius: 14px;
     font-size: 0.96em;
     letter-spacing: -0.01em;
-    transition: background 0.17s;
+    transition: background 0.17s, color 0.17s;
   }
   .studio .bar nav.flex button svg {
     flex: none;
-    width: 21px;
-    height: 21px;
+    width: 20px;
+    height: 20px;
   }
   .studio .bar nav.flex button[aria-current] {
-    background: #c8f5ea;
-    color: #094f47;
+    background: linear-gradient(95deg, #c6f5e9, #dffaf3);
+    color: #084b43;
+    box-shadow: 0 4px 12px -4px #062b2640;
   }
   .studio .bar nav.flex button[aria-current]:after {
     content: "";
@@ -297,11 +317,13 @@
   display: flex;
   align-items: center;
   isolation: isolate;
-  padding: 32px 5%;
+  padding: 28px 4.5%;
   border-radius: 24px;
+  border: 1px solid #ffffff1a;
   background:
-    radial-gradient(ellipse at 85% 50%, #3d8ab2, transparent 56%),
-    linear-gradient(113deg, #1a214e 4%, #32388d 68%, #225c90);
+    radial-gradient(ellipse at 86% 42%, #3fa4c9a8, transparent 58%),
+    radial-gradient(circle at 12% 92%, #4e46a870, transparent 52%),
+    linear-gradient(118deg, #161d46 2%, #2b3384 62%, #1d5d8f 100%);
 }
 .studio .studioHero:before {
   background-image: radial-gradient(#fff6 1px, transparent 1px);
@@ -309,17 +331,24 @@
   mask-image: linear-gradient(90deg, transparent 14%, black);
 }
 .studio .studioHero > div {
-  width: 50%;
+  width: 52%;
   display: flex;
   align-items: flex-start;
   flex-direction: column;
-  gap: 15px;
+  gap: 13px;
 }
 .studio .studioHero .eyebrow {
   font-size: max(0.875rem, 0.74em);
-  line-height: 1.45;
-  letter-spacing: 0.11em;
-  padding: 0;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #ffffff18;
+  border: 1px solid #ffffff26;
+  color: #c7f7e4;
+}
+.studio .studioHero .eyebrow:before {
+  display: none;
 }
 .studio .studioHero h1 {
   font-size: clamp(1.88em, 3vw, 2.95em);
@@ -369,15 +398,15 @@
   min-width: 0;
 }
 .overviewStats {
-  padding: 20px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 12px;
 }
 .studio .overviewStats h2 {
-  font-size: 1.1em;
+  font-size: 1.08em;
   margin: 0;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 .meterRow,
 .statsLine,
@@ -438,12 +467,17 @@
 }
 .overviewStats > button {
   border-top: 1px solid var(--rule);
-  padding-top: 9px;
+  padding: 9px 10px 6px;
+  border-radius: 12px;
   min-height: 44px;
   justify-content: space-between;
   color: var(--pine);
-  font-size: 0.88em;
+  font-size: 0.9em;
   margin-top: auto;
+  transition: background 0.16s;
+}
+.overviewStats > button:hover {
+  background: #f1faf6;
 }
 .discoverTitle h2,
 .studio .heading h2 {
@@ -1303,12 +1337,15 @@
   font-weight: 800;
 }
 .studio:not(.contrast) .studioHero {
-  box-shadow: 0 10px 24px -12px #26328977;
+  box-shadow: 0 14px 32px -14px #1f2a7882;
 }
 .studio:not(.contrast) .studioHero .primary {
-  background: #ffda74;
-  color: #1c2444;
-  box-shadow: 0 4px 18px #0a12392e;
+  background: linear-gradient(180deg, #ffe082, #ffc94d);
+  color: #162141;
+  box-shadow: 0 6px 18px -4px #0a123952;
+}
+.studio:not(.contrast) .studioHero .primary:hover {
+  background: linear-gradient(180deg, #ffe9a3, #ffd56e);
 }
 .studio .overviewStats,
 .studio .mixPanel {
@@ -1448,28 +1485,53 @@
       .mixEntry
     ):hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 23px -9px #2228643d;
+    box-shadow: 0 12px 26px -10px #1b28663d;
+    border-color: #a6d5ca;
+  }
+  .studio .discoverGrid button svg {
+    transition: transform 0.2s;
+  }
+  .studio .discoverGrid button:hover svg {
+    transform: translateX(3px);
   }
 }
 
 /* Grade → course → unit library */
 .gradePicker {
-  margin: 0 0 22px;
-  padding: 22px;
-  background: #f1faf7;
-  border: 1px solid #b9dcd2;
-  border-radius: 20px;
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #f5fcf9, #eef7fb);
+  border: 1px solid #c6e2da;
+  border-radius: 18px;
+  box-shadow: var(--lift);
+}
+.gradeHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 10px;
 }
 .gradePicker h2 {
-  margin: 0 0 4px;
-  font-size: 1.3em;
+  margin: 0;
+  font-size: 1.12em;
+  letter-spacing: -0.025em;
 }
 .gradePicker p {
-  margin: 0 0 14px;
-  color: #3f5a6b;
+  margin: 0;
+  font-size: 0.92em;
+  color: #3d5868;
 }
 .gradePicker .filters {
   margin-bottom: 0;
+  gap: 7px;
+}
+.gradePicker .filters button {
+  min-height: 44px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  border-color: #bfd6d2;
+  background: #ffffffeb;
 }
 .gradeFilters {
   margin-bottom: 10px;
@@ -1549,79 +1611,124 @@
 }
 
 /* Görünür, yazılı erişilebilirlik düğmesi */
-.size.a11yButton {
+.studio .readerActions .size.a11yButton {
   width: auto;
-  padding: 0 14px 0 10px;
+  min-width: 44px;
+  padding: 0 15px 0 11px;
   gap: 8px;
   border-radius: 999px;
-  background: #ffcb5a;
-  border-color: #e9b23f;
-  color: #142e3b;
+  background: linear-gradient(180deg, #ffd670, #ffbf44);
+  border: 1px solid #e3a730;
+  color: #162141;
+  box-shadow: 0 3px 10px -4px #c7841166;
+  white-space: nowrap;
 }
-.size.a11yButton:hover,
-.size.a11yButton:focus-visible {
-  background: #ffdc8a;
-  color: #142e3b;
+.studio .readerActions .size.a11yButton:hover,
+.studio .readerActions .size.a11yButton:focus-visible {
+  background: linear-gradient(180deg, #ffe294, #ffce66);
+  color: #162141;
 }
-@media (max-width: 640px) {
-  .a11yLabel {
+.studio.targets .readerActions .size.a11yButton {
+  width: auto;
+  min-width: 50px;
+  height: 50px;
+}
+@media (max-width: 740px) {
+  .studio .a11yLabel {
     display: none;
   }
-  .size.a11yButton {
+  .studio .readerActions .size.a11yButton {
     padding: 0;
     width: 44px;
     min-width: 44px;
+  }
+  .studio.targets .readerActions .size.a11yButton {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+  }
+}
+@media (max-width: 860px) {
+  .studio.large .a11yLabel {
+    display: none;
+  }
+  .studio.large .readerActions .size.a11yButton {
+    padding: 0;
+    width: 44px;
+    min-width: 44px;
+  }
+  .studio.large.targets .readerActions .size.a11yButton {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
   }
 }
 
 /* İlk girişte çıkan erişilebilirlik önerisi */
 .accessWelcome {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 16px;
-  align-items: start;
-  margin: 0 0 20px;
-  padding: 20px;
-  border: 2px solid #ffcb5a;
-  border-radius: 20px;
-  background: #fff8e6;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px 14px;
+  align-items: center;
+  margin: 0 0 12px;
+  padding: 13px 16px;
+  border: 1px solid #efc970;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fffbf0 0%, #fff3d4 100%);
+  box-shadow: var(--lift);
 }
 .accessIcon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #ffcb5a;
-  color: #142e3b;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffd670, #ffbe42);
+  color: #162141;
+  flex: none;
 }
 .accessIcon svg {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
+}
+.accessBody {
+  min-width: 0;
+}
+.accessHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-bottom: 9px;
 }
 .accessWelcome h2 {
-  margin: 0 0 4px;
-  font-size: 1.2em;
+  margin: 0;
+  font-size: 1.08em;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 .accessWelcome p {
-  margin: 0 0 14px;
-  color: #3b4f5c;
+  margin: 0;
+  font-size: 0.9em;
+  color: #364b5c;
 }
 .accessQuick {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 .accessQuick button {
   min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid #d8c48e;
+  padding: 0 11px;
+  border: 1px solid #dbc48a;
   border-radius: 999px;
   background: white;
-  color: #142e3b;
+  color: #162141;
+  font-size: max(0.875rem, 0.86em);
+}
+.accessQuick button:hover {
+  border-color: var(--pine);
 }
 .accessQuick button[aria-pressed="true"] {
   background: var(--pine);
@@ -1633,22 +1740,87 @@
 }
 .accessQuick .accessMore {
   border-style: dashed;
-  background: transparent;
+  background: #ffffff99;
 }
 .accessClose {
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 16px;
   border-radius: 12px;
-  background: #142e3b;
+  background: #18274a;
   color: white;
+  align-self: start;
 }
-@media (max-width: 640px) {
+.accessClose:hover {
+  background: #233766;
+}
+@media (max-width: 720px) {
   .accessWelcome {
     grid-template-columns: 1fr;
+    align-items: start;
   }
   .accessIcon {
     display: none;
   }
+}
+
+/* Yüksek kontrast ve büyük hedef destekleri */
+.studio.contrast .accountButton {
+  background: #000;
+  color: white;
+  border: 2px solid #000;
+  box-shadow: none;
+}
+.studio.contrast .readerActions .size.a11yButton {
+  background: #ffeb66;
+  color: #000;
+  border: 2px solid #000;
+  box-shadow: none;
+}
+.studio.contrast .status {
+  background: white;
+  color: #000;
+  border: 2px solid #000;
+}
+.studio.contrast :is(.accessWelcome, .gradePicker, .rToday) {
+  background: white;
+  color: #000;
+  border: 2px solid #000;
+  box-shadow: none;
+}
+.studio.contrast :is(.accessWelcome p, .gradePicker p) {
+  color: #000;
+}
+.studio.contrast .accessIcon {
+  background: #ffeb66;
+  color: #000;
+  border: 2px solid #000;
+}
+.studio.contrast :is(.accessQuick button, .gradePicker .filters button, .rToday li) {
+  background: white;
+  color: #000;
+  border: 2px solid #000;
+}
+.studio.contrast
+  :is(
+    .accessQuick button[aria-pressed="true"],
+    .gradePicker .filters button[aria-pressed="true"]
+  ) {
+  background: #000;
+  color: #ffeb66;
+  border: 2px solid #000;
+}
+.studio.contrast :is(.accessClose, .rTodayTag, .rToday li button) {
+  background: #000;
+  color: white;
+  border: 2px solid #000;
+}
+.studio.contrast .studioHero .eyebrow {
+  background: white;
+  color: #000;
+  border-color: white;
+}
+.studio.targets :is(.accessWelcome, .gradePicker, .rToday) button {
+  min-height: 54px;
 }
 
 /* Masaüstü menüsü: öğrenme bölümleri üstte, diğerleri "Daha fazla" altında */
@@ -1678,81 +1850,92 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
-  margin-top: 16px;
+  gap: 10px 12px;
+  margin-top: 12px;
 }
 .heroExtras span {
   font-weight: 750;
-  color: #d9e4ff;
+  font-size: 0.9em;
+  color: #e4ecff;
+  background: #ffffff14;
+  border: 1px solid #ffffff24;
+  padding: 6px 12px;
+  border-radius: 999px;
 }
 .heroExtras button {
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 15px;
   border: 1px solid #ffffff59;
   border-radius: 14px;
-  background: #ffffff14;
+  background: #ffffff1a;
   color: white;
 }
 .heroExtras button:hover {
-  background: #ffffff2b;
+  background: #ffffff2e;
 }
 .studio.contrast .heroExtras span,
 .studio.contrast .heroExtras button {
   color: inherit;
   border-color: currentColor;
+  background: transparent;
 }
 
 /* Öğretmen paneli: bugün dikkat edilmesi gerekenler */
 .rToday {
   margin: 0 0 18px;
-  padding: 20px;
-  border: 2px solid #ffcb5a;
+  padding: 18px 20px;
+  border: 1px solid #efc970;
   border-radius: 20px;
-  background: #fff8e6;
+  background: linear-gradient(135deg, #fffbf0 0%, #fff4d6 100%);
+  box-shadow: var(--lift);
 }
 .rToday h2 {
   margin: 0 0 12px;
-  font-size: 1.15em;
+  font-size: 1.12em;
   font-weight: 800;
 }
 .rToday ul {
   display: grid;
-  gap: 10px;
+  gap: 9px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .rToday li {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-radius: 14px;
   background: white;
-  border: 1px solid #efe1b8;
+  border: 1px solid #ece0bc;
+  overflow-wrap: anywhere;
 }
 .rToday li p {
   margin: 0;
+  min-width: 0;
 }
 .rTodayTag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-width: 96px;
-  padding: 6px 10px;
+  padding: 6px 11px;
   border-radius: 999px;
-  background: #142e3b;
+  background: #18274a;
   color: white;
   font-weight: 800;
 }
 .rToday li button {
   min-height: 44px;
-  padding: 0 14px;
+  padding: 8px 14px;
   border-radius: 12px;
   background: var(--pine);
   color: white;
-  white-space: nowrap;
+}
+.rToday li button:hover {
+  background: #04524a;
 }
 .rTodayCalm {
   display: flex;
@@ -1769,5 +1952,821 @@
   .rToday li {
     grid-template-columns: 1fr;
     justify-items: start;
+  }
+}
+
+
+/* Disleksi / Kolay okuma: sıcak krem okuma zemini */
+.studio.easy:not(.contrast) {
+  background: linear-gradient(165deg, #fbf4e4 0%, #fcf8ee 55%, #f7f1e2 100%);
+}
+.studio.easy:not(.contrast)
+  :is(.overviewStats, .study, .card, .onboardCard, .supportPanel, .signBanner) {
+  background: #fffdf7;
+  border-color: #e4d8bd;
+}
+.studio.easy .study p,
+.studio.easy .study li {
+  letter-spacing: 0.025em;
+  word-spacing: 0.08em;
+}
+
+/* Hızlı erişilebilirlik şeridinde kişisel kurulum çağrısı */
+.accessQuick .accessSetup {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: white;
+}
+.accessQuick .accessSetup:hover {
+  background: #04524a;
+}
+
+/* Erişilebilirlik penceresinde tek tık destek profilleri */
+.readerPresets {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: #f5f9fc;
+}
+.readerPresets legend {
+  font-weight: 800;
+  font-size: 0.92em;
+  padding: 0 6px;
+}
+.readerPresetGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+}
+.readerPresetGrid button {
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid #c3d4e0;
+  background: white;
+  color: var(--ink);
+  font-size: max(0.875rem, 0.88em);
+}
+.readerPresetGrid button[aria-pressed="true"] {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: white;
+}
+
+/* Kayıt sonrası & kişisel öğrenme ortamı kurulum sihirbazı */
+.onboardCard {
+  margin: 0 0 20px;
+  padding: 22px 24px;
+  border-radius: 22px;
+  background: white;
+  border: 1px solid #cbd9e8;
+  box-shadow: 0 14px 36px -16px #182d6138;
+  overflow-wrap: anywhere;
+}
+.onboardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.onboardTop > div {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.onboardEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #e6f6f1;
+  color: #055e55;
+  font-size: max(0.875rem, 0.78em);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.onboardTop h2 {
+  margin: 10px 0 4px;
+  font-size: clamp(1.25em, 2.2vw, 1.55em);
+  letter-spacing: -0.03em;
+}
+.onboardSub {
+  margin: 0;
+  color: #465d70;
+  font-size: 0.95em;
+}
+.onboardSkip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: #f5f8fb;
+  color: #3a5064;
+  font-size: 0.9em;
+}
+.onboardProgress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0 18px;
+}
+.onboardProgress i {
+  height: 6px;
+  border-radius: 999px;
+  background: #e1e8f2;
+}
+.onboardProgress i.on {
+  background: linear-gradient(90deg, #067a6c, #245796);
+}
+.needGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+  gap: 12px;
+}
+.needCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 8px;
+  padding: 15px 16px;
+  border-radius: 17px;
+  border: 1.5px solid #d5e0ec;
+  background: #fafcff;
+  color: var(--ink);
+  transition: border-color 0.16s, background 0.16s, transform 0.16s;
+}
+.needCard:hover {
+  border-color: var(--pine);
+  background: white;
+}
+.needCard[aria-pressed="true"] {
+  border-color: var(--pine);
+  background: #ecf9f5;
+  box-shadow: 0 6px 18px -10px #03685f66;
+}
+.needCardHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.needCardHead strong {
+  font-size: 1em;
+  line-height: 1.3;
+  flex: 1;
+}
+.needIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #e5f3ef;
+  color: var(--pine);
+  flex: none;
+}
+.needCard[aria-pressed="true"] .needIcon,
+.supportChoice[aria-pressed="true"] .needIcon {
+  background: var(--pine);
+  color: white;
+}
+.needCheck {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--pine);
+  color: white;
+  flex: none;
+}
+.needCard p {
+  margin: 0;
+  font-size: 0.88em;
+  font-weight: 560;
+  color: #465d70;
+  line-height: 1.48;
+}
+.needTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.needTags span {
+  font-size: max(0.875rem, 0.78em);
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #edf3f9;
+  color: #27445c;
+}
+.needCard[aria-pressed="true"] .needTags span {
+  background: #d3f1e7;
+  color: #064b43;
+}
+.onboardSection {
+  display: grid;
+  gap: 16px;
+}
+.onboardField {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+.onboardField legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+  font-size: 0.98em;
+  margin-bottom: 10px;
+}
+.onboardPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.onboardPills button {
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 13px;
+  border: 1px solid #c6d5e3;
+  background: white;
+  color: var(--ink);
+  font-size: 0.93em;
+}
+.onboardPills button[aria-pressed="true"] {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: white;
+}
+.onboardTextLabel {
+  display: grid;
+  gap: 7px;
+  font-weight: 800;
+  font-size: 0.94em;
+}
+.onboardTextLabel input {
+  padding: 10px 14px;
+  border-radius: 13px;
+  border: 1px solid #b8cad9;
+  background: white;
+  color: var(--ink);
+  font-weight: 600;
+  width: 100%;
+  min-width: 0;
+}
+.onboardSummary {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #f2faf7;
+  border: 1px solid #c2e2d7;
+}
+.onboardSummary h3 {
+  margin: 0 0 8px;
+  font-size: 1.05em;
+}
+.onboardSummary ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: #274457;
+}
+.onboardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+.onboardNote {
+  font-size: max(0.875rem, 0.86em);
+  color: #50667a;
+}
+.onboardBack {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 13px;
+  border: 1px solid #c6d5e3;
+  background: white;
+  color: var(--ink);
+}
+.onboardNext {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #097c6f, #056157);
+  color: white;
+  margin-left: auto;
+}
+.onboardNext:hover {
+  background: linear-gradient(180deg, #076b60, #044f47);
+}
+
+/* Ana sayfada aktif kişisel ortam özeti */
+.contextStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin: 0 0 12px;
+  padding: 10px 15px;
+  border-radius: 16px;
+  background: white;
+  border: 1px solid #d2e2ed;
+  box-shadow: var(--lift);
+}
+.contextTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.contextLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 0.9em;
+  color: #233859;
+}
+.contextChip {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: max(0.875rem, 0.84em);
+  font-weight: 750;
+  background: #edf3f9;
+  color: #264059;
+}
+.contextChip.isSupport {
+  background: #e2f5ef;
+  color: #05584f;
+}
+.contextChip.isHobby {
+  background: #fff3d6;
+  color: #6b4600;
+}
+.contextEditBtn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #bfd3e0;
+  background: #f7fafd;
+  color: var(--ink);
+  font-size: 0.9em;
+}
+
+/* Profilim sayfası: anlık destek profili paneli */
+.supportPanel {
+  margin: 0 0 20px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: white;
+  border: 1px solid var(--rule);
+  box-shadow: var(--lift);
+}
+.supportPanelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.supportKicker {
+  display: inline-block;
+  font-size: max(0.875rem, 0.75em);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--pine);
+}
+.supportPanelHead h2 {
+  margin: 4px 0;
+  font-size: 1.25em;
+}
+.supportPanelHead p {
+  margin: 0;
+  color: #465d70;
+  font-size: 0.93em;
+}
+.supportWizardBtn {
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 13px;
+  background: #e6f5f0;
+  color: #05584f;
+  border: 1px solid #bce0d4;
+}
+.supportGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  gap: 10px;
+}
+.supportChoice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 11px;
+  padding: 13px 14px;
+  border-radius: 15px;
+  border: 1.5px solid #d5e0ec;
+  background: #fafcff;
+  color: var(--ink);
+}
+.supportChoice[aria-pressed="true"] {
+  border-color: var(--pine);
+  background: #eaf8f4;
+}
+.supportChoiceBody {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.supportChoiceBody strong {
+  font-size: 0.96em;
+  line-height: 1.3;
+}
+.supportChoiceBody small {
+  font-weight: 560;
+  color: #486073;
+  line-height: 1.42;
+}
+
+/* İşitme desteği: TİD el işaretleri şeridi, sözlük ve canlı altyazı */
+.signBanner {
+  margin: 0 0 14px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #eef6ff 0%, #e7f8f3 100%);
+  border: 1.5px solid #96d2c3;
+  box-shadow: var(--lift);
+}
+.signBannerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+.signBadgeIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--pine);
+  color: white;
+  flex: none;
+}
+.signBannerText {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.signBannerText h2 {
+  margin: 0 0 2px;
+  font-size: 1.06em;
+}
+.signBannerText p {
+  margin: 0;
+  font-size: 0.9em;
+  color: #365063;
+}
+.signBannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.signActionMain {
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 12px;
+  background: #18274a;
+  color: white;
+}
+.signActionSub {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid #b8cfd8;
+  color: var(--ink);
+}
+.signGlossary {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #c3dfd7;
+  display: grid;
+  gap: 12px;
+}
+.signFocusCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: white;
+  border: 1px solid #c6ddd8;
+}
+.signFocusCard img {
+  width: 76px;
+  height: 76px;
+  flex: none;
+}
+.signFocusCard h3 {
+  margin: 4px 0 3px;
+  font-size: 1.12em;
+}
+.signFocusCard p {
+  margin: 0;
+  color: #3c5468;
+}
+.signGrid,
+.signCueCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 9px;
+}
+.signCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 10px 8px;
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1.5px solid #d0e1e8;
+  background: white;
+  color: var(--ink);
+  text-align: center;
+}
+.signCard img {
+  width: 58px;
+  height: 58px;
+}
+.signCard strong {
+  font-size: max(0.875rem, 0.84em);
+  line-height: 1.25;
+}
+.signCard[aria-pressed="true"] {
+  border-color: var(--pine);
+  background: #e7f7f2;
+  box-shadow: 0 4px 12px -6px #03685f88;
+}
+.signPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e3f5ef;
+  color: #05584f;
+  font-size: max(0.875rem, 0.76em);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+/* Ders ve test içi canlı altyazı + el işareti paneli */
+.signLesson {
+  margin: 16px 0 20px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #f3f8fc;
+  border: 1.5px solid #b7d3e3;
+  display: grid;
+  gap: 14px;
+}
+.signCaptionBox {
+  padding: 14px 16px;
+  border-radius: 15px;
+  background: #14213d;
+  color: #ffffff;
+  display: grid;
+  gap: 10px;
+}
+.signCaptionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.signCaptionBox .signPill {
+  background: #ffcb5a;
+  color: #14213d;
+}
+.signCaptionControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.signCaptionControls button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 11px;
+  border-radius: 11px;
+  background: #ffffff1f;
+  border: 1px solid #ffffff38;
+  color: white;
+}
+.signCaptionControls button:disabled {
+  opacity: 0.45;
+}
+.signCaptionControls .signPlayBtn {
+  background: #ffcb5a;
+  color: #14213d;
+  border-color: #ffcb5a;
+  padding: 0 14px;
+}
+.signCaptionText {
+  margin: 0 !important;
+  font-size: 1.15em !important;
+  line-height: 1.55 !important;
+  font-weight: 700;
+  color: #ffffff;
+}
+.signProgress {
+  height: 6px;
+  border-radius: 999px;
+  background: #ffffff29;
+  overflow: hidden;
+}
+.signProgress i {
+  display: block;
+  height: 100%;
+  background: #6be5c5;
+  transition: width 0.25s;
+}
+.signCueHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+.signCueHead strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+}
+.signMotionNote {
+  font-size: max(0.875rem, 0.88em);
+  color: #3a5266;
+}
+.optionSignImg {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+.signFeedbackCue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  margin: 14px 0 8px;
+}
+.signFeedbackCue.isRight {
+  background: #e1f6ec;
+  border: 1.5px solid #087858;
+  color: #064436;
+}
+.signFeedbackCue.isRetry {
+  background: #fff2eb;
+  border: 1.5px solid #b94723;
+  color: #6b240d;
+}
+.signFeedbackCue img {
+  width: 52px;
+  height: 52px;
+  flex: none;
+}
+.signFeedbackCue strong {
+  display: block;
+}
+.signFeedbackCue small {
+  display: block;
+  margin-top: 2px;
+}
+
+/* Motor kolaylığı: görünür klavye kısayol rozetleri */
+.keyHint {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid #9db4c4;
+  background: #eef4f8;
+  color: #162141;
+  font: 800 max(0.875rem, 0.78em) monospace;
+}
+
+/* Yeni bileşenler için yüksek kontrast ve büyük hedef desteği */
+.studio.contrast
+  :is(
+    .onboardCard,
+    .supportPanel,
+    .contextStrip,
+    .signBanner,
+    .signLesson,
+    .signFocusCard,
+    .signCard,
+    .needCard,
+    .supportChoice,
+    .readerPresets,
+    .onboardSummary
+  ) {
+  background: white;
+  color: #000;
+  border: 2px solid #000;
+  box-shadow: none;
+}
+.studio.contrast
+  :is(
+    .onboardSub,
+    .needCard p,
+    .supportPanelHead p,
+    .supportChoiceBody small,
+    .signBannerText p,
+    .signFocusCard p,
+    .signMotionNote,
+    .onboardNote,
+    .onboardSummary ul
+  ) {
+  color: #000;
+}
+.studio.contrast
+  :is(
+    .needCard[aria-pressed="true"],
+    .supportChoice[aria-pressed="true"],
+    .signCard[aria-pressed="true"],
+    .onboardPills button[aria-pressed="true"],
+    .readerPresetGrid button[aria-pressed="true"],
+    .accessQuick .accessSetup,
+    .onboardNext,
+    .signActionMain
+  ) {
+  background: #000;
+  color: #ffeb66;
+  border: 2px solid #000;
+}
+.studio.contrast .needCard[aria-pressed="true"] p {
+  color: #fff;
+}
+.studio.contrast .signCaptionBox {
+  background: #000;
+  color: #fff;
+  border: 2px solid #000;
+}
+.studio.contrast .signCaptionBox .signPill,
+.studio.contrast .signCaptionControls .signPlayBtn {
+  background: #ffeb66;
+  color: #000;
+}
+.studio.contrast .keyHint {
+  background: #ffeb66;
+  color: #000;
+  border: 2px solid #000;
+}
+.studio.targets
+  :is(
+    .onboardCard,
+    .supportPanel,
+    .contextStrip,
+    .signBanner,
+    .signLesson,
+    .readerPresets
+  )
+  button {
+  min-height: 54px;
+}
+@media (max-width: 640px) {
+  .onboardCard {
+    padding: 16px;
+  }
+  .signBanner {
+    padding: 14px;
+  }
+  .signGrid,
+  .signCueCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

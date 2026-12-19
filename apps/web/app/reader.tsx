@@ -8,8 +8,14 @@ import {
   Square,
   ChevronLeft,
   ChevronRight,
+  Sparkles,
 } from "lucide-react";
 import type { Speaker, Study } from "@esitai/shared/src/use-study";
+import {
+  supportProfiles,
+  toggleSupportNeed,
+  type SupportNeed,
+} from "@esitai/shared/src/support";
 
 export const speaker: Speaker = {
   stop() {
@@ -33,10 +39,18 @@ export const speaker: Speaker = {
 };
 const openEvent = "esitai:erisilebilirlik";
 const welcomeKey = "esitai-erisim-karsilama";
-const quickChoices = ["large", "readable", "contrast", "targets", "focus"];
 
-/** İlk girişte ana sayfada çıkan, kapatılabilir erişilebilirlik önerisi. */
-export function AccessWelcome({ m }: { m: Study }) {
+/** İlk girişte ana sayfada çıkan, kapatılabilir erişilebilirlik ve kişisel kurulum önerisi. */
+export function AccessWelcome({
+  activeNeeds = [],
+  onSelectNeeds,
+  onPersonalize,
+}: {
+  m: Study;
+  activeNeeds?: SupportNeed[];
+  onSelectNeeds?: (needs: SupportNeed[]) => void;
+  onPersonalize?: () => void;
+}) {
   const [hidden, hide] = useState(true);
   useEffect(() => {
     hide(localStorage.getItem(welcomeKey) === "1");
@@ -46,32 +60,50 @@ export function AccessWelcome({ m }: { m: Study }) {
     localStorage.setItem(welcomeKey, "1");
     hide(true);
   };
+  const quickProfiles = supportProfiles.filter((p) => p.id !== "none");
   return (
     <section className="accessWelcome" aria-labelledby="access-welcome">
       <span className="accessIcon" aria-hidden="true">
         <Accessibility />
       </span>
-      <div>
-        <h2 id="access-welcome">Sana nasıl kolaylık sağlayalım?</h2>
-        <p>
-          İhtiyacın olanı seç. Ayarları sağ üstteki Erişilebilirlik
-          düğmesinden her zaman değiştirebilirsin.
-        </p>
+      <div className="accessBody">
+        <div className="accessHead">
+          <h2 id="access-welcome">Sana nasıl kolaylık sağlayalım?</h2>
+          <p>
+            Destek profilini seç — arayüz anında uyarlansın (sağ üstten veya
+            Profilim’den her zaman değiştirebilirsin).
+          </p>
+        </div>
         <div className="accessQuick">
-          {m.choices
-            .filter((c) => quickChoices.includes(c.id))
-            .map((c) => (
+          {quickProfiles.map((p) => {
+            const on = activeNeeds.includes(p.id);
+            return (
               <button
-                key={c.id}
-                aria-label={c.label + " seçeneği"}
-                aria-pressed={c.enabled}
-                onClick={() => m.toggle(c.id)}
+                type="button"
+                key={p.id}
+                aria-label={p.title + " seçeneği"}
+                aria-pressed={on}
+                onClick={() =>
+                  onSelectNeeds?.(toggleSupportNeed(activeNeeds, p.id))
+                }
               >
-                {c.label}
-                <span aria-hidden="true">{c.enabled && <Check />}</span>
+                {p.shortTitle}
+                <span aria-hidden="true">{on && <Check />}</span>
               </button>
-            ))}
+            );
+          })}
+          {onPersonalize && (
+            <button
+              type="button"
+              className="accessSetup"
+              onClick={onPersonalize}
+            >
+              <Sparkles />
+              Kişisel ortamını kur
+            </button>
+          )}
           <button
+            type="button"
             className="accessMore"
             onClick={() => window.dispatchEvent(new Event(openEvent))}
           >
@@ -79,13 +111,21 @@ export function AccessWelcome({ m }: { m: Study }) {
           </button>
         </div>
       </div>
-      <button className="accessClose" onClick={close}>
+      <button type="button" className="accessClose" onClick={close}>
         Anladım
       </button>
     </section>
   );
 }
-export function ReaderSettings({ m }: { m: Study }) {
+export function ReaderSettings({
+  m,
+  activeNeeds = [],
+  onSelectNeeds,
+}: {
+  m: Study;
+  activeNeeds?: SupportNeed[];
+  onSelectNeeds?: (needs: SupportNeed[]) => void;
+}) {
   const [open, show] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const { r, t } = m;
@@ -153,6 +193,34 @@ export function ReaderSettings({ m }: { m: Study }) {
                 ))}
               </div>
             </fieldset>
+            {onSelectNeeds && (
+              <fieldset className="readerPresets">
+                <legend>
+                  {t(
+                    "Destek profili (tek tıkla uyarla)",
+                    "Support profile (one-tap preset)",
+                  )}
+                </legend>
+                <div className="readerPresetGrid">
+                  {supportProfiles.map((p) => {
+                    const on = activeNeeds.includes(p.id);
+                    return (
+                      <button
+                        type="button"
+                        key={p.id}
+                        aria-pressed={on}
+                        onClick={() =>
+                          onSelectNeeds(toggleSupportNeed(activeNeeds, p.id))
+                        }
+                      >
+                        {p.shortTitle}
+                        {on && <Check />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
             <div className="readerFlags">
               {m.choices.map((c) => (
                 <button

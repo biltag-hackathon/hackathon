@@ -199,9 +199,12 @@ export function useCredentials(client: Client) {
         setMessage(
           "E-postana gelen bağlantıyla hesabını doğruladıktan sonra giriş yapabilirsin.",
         );
+        return false;
       }
+      return register && role === "student";
     } catch {
       setError("Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.");
+      return false;
     } finally {
       setBusy(false);
     }

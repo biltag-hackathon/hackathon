@@ -31,6 +31,9 @@ import {
   type Learner,
 } from "@esitai/shared/src/use-learning";
 import type { Scores } from "@esitai/shared";
+import type { Study } from "@esitai/shared/src/use-study";
+import type { PersonalContext, SupportNeed } from "@esitai/shared/src/support";
+import { SupportProfileCard } from "./personalize";
 
 function Choices({
   field,
@@ -81,12 +84,20 @@ export function LearnerProfile({
   reading,
   scores,
   study,
+  readerModel,
+  personalContext,
+  onSelectNeeds,
+  onOpenWizard,
 }: {
   books: Book[];
   model: Learner;
   reading: string[];
   scores: Scores;
   study: (index: number) => void;
+  readerModel?: Study;
+  personalContext?: PersonalContext;
+  onSelectNeeds?: (needs: SupportNeed[]) => void;
+  onOpenWizard?: () => void;
 }) {
   const v = useSurvey(model, scores, reading);
   const { data, step, level } = v;
@@ -144,6 +155,14 @@ export function LearnerProfile({
             Sunucudakini kullan
           </button>
         </div>
+      )}
+      {personalContext && readerModel && onSelectNeeds && onOpenWizard && (
+        <SupportProfileCard
+          context={personalContext}
+          study={readerModel}
+          onSelectNeeds={onSelectNeeds}
+          onOpenWizard={onOpenWizard}
+        />
       )}
       <div className="learnerGrid">
         <div className="survey">
