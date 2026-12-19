@@ -46,7 +46,7 @@ Her kayıtta son asistan mesajı hariç geçmiş modele verilir, modelin cevabı
 | `chrf` | Referans cevaba karakter benzerliği (bilgi amaçlı) |
 | `sure_sn` | Cevap süresi (ilk token süresi de kaydedilir) |
 
-Kural tabanlı puanlama hızlı ama kaba. Pedagojik ve matematik doğruluğu için sonuç dosyasındaki `manuel_uygun` ve `manuel_not` alanları elle doldurulur. İlk ölçümün raporu: [degerlendirme/BASELINE.md](degerlendirme/BASELINE.md).
+Kural tabanlı puanlama hızlı ama kaba. Pedagojik ve matematik doğruluğu için sonuç dosyasındaki `manuel_uygun` ve `manuel_not` alanları elle doldurulur. İlk ölçümün raporu: [degerlendirme/BASELINE.md](degerlendirme/BASELINE.md). İlk Colab denemesi: [degerlendirme/COLAB_DENEME_1.md](degerlendirme/COLAB_DENEME_1.md).
 
 ## Colab'da ince ayar (10.19)
 
