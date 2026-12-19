@@ -1,0 +1,3019 @@
+{
+ "surum": "0.1",
+ "uretim": "Sentetik demo verisi; gerçek öğrenci yok.",
+ "arac": "veri/araclar/demo_uret.py",
+ "aciklama": "Her öğrenci için ön test ve son test sonucu, ön testten sonra önerilen çalışma ve ilerleme. Puanlama: veri/araclar/tanilama_puanla.py.",
+ "sonuclar": [
+  {
+   "ogrenci": "OGR-01",
+   "sinif": 3,
+   "on_test": {
+    "dogru": 5,
+    "soru": 10,
+    "yuzde": 50,
+    "kazanimlar": {
+     "MAT.3.1.9": {
+      "dogru": 2,
+      "soru": 3,
+      "durum": "gelisiyor"
+     },
+     "MAT.3.1.10": {
+      "dogru": 1,
+      "soru": 3,
+      "durum": "destek_gerekli"
+     },
+     "MAT.3.1.11": {
+      "dogru": 1,
+      "soru": 3,
+      "durum": "destek_gerekli"
+     }
+    },
+    "on_kosul_eksikleri": [],
+    "yanilgilar": [
+     {
+      "kod": "Y03",
+      "aciklama": "Pay ile paydanın yerini karıştırır; bütünü paya, parçayı paydaya yazar.",
+      "soru_sayisi": 5,
+      "durum": "yerlesik"
+     }
+    ],
+    "hesap_hatasi": 0,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.3.1.9",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y03"
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.3.1.9",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.3.1.9",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.3.1.10",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.3.1.10",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y03"
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.3.1.10",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y03"
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.3.1.11",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.3.1.11",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y03"
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.3.1.11",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y03"
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.2.1.7",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     }
+    ],
+    "ogretmene_sorulan": [],
+    "bos": []
+   },
+   "son_test": {
+    "dogru": 10,
+    "soru": 10,
+    "yuzde": 100,
+    "kazanimlar": {
+     "MAT.3.1.9": {
+      "dogru": 3,
+      "soru": 3,
+      "durum": "kazanildi"
+     },
+     "MAT.3.1.10": {
+      "dogru": 3,
+      "soru": 3,
+      "durum": "kazanildi"
+     },
+     "MAT.3.1.11": {
+      "dogru": 3,
+      "soru": 3,
+      "durum": "kazanildi"
+     }
+    },
+    "on_kosul_eksikleri": [],
+    "yanilgilar": [],
+    "hesap_hatasi": 0,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.3.1.9",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.3.1.9",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.3.1.9",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.3.1.10",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.3.1.10",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.3.1.10",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.3.1.11",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.3.1.11",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.3.1.11",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.2.1.7",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     }
+    ],
+    "ogretmene_sorulan": [],
+    "bos": []
+   },
+   "oneriler": [
+    {
+     "kazanim": "MAT.3.1.10",
+     "neden": "destek_gerekli",
+     "anlatim": {
+      "id": "esitai-anlatim-134",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0041",
+      "esitai-kesir-0038"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y03"
+     ]
+    },
+    {
+     "kazanim": "MAT.3.1.11",
+     "neden": "destek_gerekli",
+     "anlatim": {
+      "id": "esitai-anlatim-139",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-1654",
+      "esitai-kesir-1676",
+      "esitai-kesir-1677"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y03"
+     ]
+    },
+    {
+     "kazanim": "MAT.3.1.9",
+     "neden": "gelisiyor",
+     "anlatim": {
+      "id": "esitai-anlatim-126",
+      "bicim": "ilgi_ciftlik"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0636",
+      "esitai-kesir-0623",
+      "esitai-kesir-0624"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y03"
+     ]
+    }
+   ],
+   "ilerleme": {
+    "on_test_yuzde": 50,
+    "son_test_yuzde": 100,
+    "fark": 50,
+    "kazanimlar": {
+     "MAT.3.1.9": {
+      "on": "gelisiyor",
+      "son": "kazanildi"
+     },
+     "MAT.3.1.10": {
+      "on": "destek_gerekli",
+      "son": "kazanildi"
+     },
+     "MAT.3.1.11": {
+      "on": "destek_gerekli",
+      "son": "kazanildi"
+     }
+    },
+    "giderilen_yanilgilar": [
+     "Y03"
+    ]
+   }
+  },
+  {
+   "ogrenci": "OGR-02",
+   "sinif": 4,
+   "on_test": {
+    "dogru": 9,
+    "soru": 17,
+    "yuzde": 53,
+    "kazanimlar": {
+     "MAT.4.1.6": {
+      "dogru": 2,
+      "soru": 2,
+      "durum": "kazanildi"
+     },
+     "MAT.4.1.7": {
+      "dogru": 2,
+      "soru": 2,
+      "durum": "kazanildi"
+     },
+     "MAT.4.1.8": {
+      "dogru": 2,
+      "soru": 2,
+      "durum": "kazanildi"
+     },
+     "MAT.4.1.9": {
+      "dogru": 0,
+      "soru": 2,
+      "durum": "destek_gerekli"
+     },
+     "MAT.4.1.10": {
+      "dogru": 1,
+      "soru": 2,
+      "durum": "gelisiyor"
+     },
+     "MAT.4.1.11": {
+      "dogru": 0,
+      "soru": 2,
+      "durum": "destek_gerekli"
+     },
+     "MAT.4.1.12": {
+      "dogru": 0,
+      "soru": 2,
+      "durum": "destek_gerekli"
+     }
+    },
+    "on_kosul_eksikleri": [
+     {
+      "kazanim": "MAT.3.1.10",
+      "etkiledigi": [
+       "MAT.4.1.10",
+       "MAT.4.1.11",
+       "MAT.4.1.6",
+       "MAT.4.1.7",
+       "MAT.4.1.8",
+       "MAT.4.1.9"
+      ]
+     }
+    ],
+    "yanilgilar": [
+     {
+      "kod": "Y02",
+      "aciklama": "Kesirlerle toplama veya çıkarmada payları ve paydaları ayrı ayrı toplar ya da çıkarır.",
+      "soru_sayisi": 4,
+      "durum": "yerlesik"
+     }
+    ],
+    "hesap_hatasi": 3,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.4.1.6",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.4.1.6",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.4.1.7",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.4.1.7",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.4.1.8",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.4.1.8",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.4.1.9",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y36"
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.4.1.9",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.4.1.10",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y36"
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.4.1.10",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.4.1.11",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y02"
+     },
+     {
+      "no": 12,
+      "kazanim": "MAT.4.1.11",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y02"
+     },
+     {
+      "no": 13,
+      "kazanim": "MAT.4.1.12",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y02"
+     },
+     {
+      "no": 14,
+      "kazanim": "MAT.4.1.12",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y02"
+     },
+     {
+      "no": 15,
+      "kazanim": "MAT.3.1.9",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 16,
+      "kazanim": "MAT.3.1.10",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": "Y36"
+     },
+     {
+      "no": 17,
+      "kazanim": "MAT.3.1.11",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     }
+    ],
+    "ogretmene_sorulan": [
+     12
+    ],
+    "bos": []
+   },
+   "son_test": {
+    "dogru": 14,
+    "soru": 17,
+    "yuzde": 82,
+    "kazanimlar": {
+     "MAT.4.1.6": {
+      "dogru": 2,
+      "soru": 2,
+      "durum": "kazanildi"
+     },
+     "MAT.4.1.7": {
+      "dogru": 1,
+      "soru": 2,
+      "durum": "gelisiyor"
+     },
+     "MAT.4.1.8": {
+      "dogru": 2,
+      "soru": 2,
+      "durum": "kazanildi"
+     },
+     "MAT.4.1.9": {
+      "dogru": 2,
+      "soru": 2,
+      "durum": "kazanildi"
+     },
+     "MAT.4.1.10": {
+      "dogru": 2,
+      "soru": 2,
+      "durum": "kazanildi"
+     },
+     "MAT.4.1.11": {
+      "dogru": 1,
+      "soru": 2,
+      "durum": "gelisiyor"
+     },
+     "MAT.4.1.12": {
+      "dogru": 2,
+      "soru": 2,
+      "durum": "kazanildi"
+     }
+    },
+    "on_kosul_eksikleri": [
+     {
+      "kazanim": "MAT.3.1.10",
+      "etkiledigi": [
+       "MAT.4.1.10",
+       "MAT.4.1.11",
+       "MAT.4.1.6",
+       "MAT.4.1.7",
+       "MAT.4.1.8",
+       "MAT.4.1.9"
+      ]
+     }
+    ],
+    "yanilgilar": [
+     {
+      "kod": "Y02",
+      "aciklama": "Kesirlerle toplama veya çıkarmada payları ve paydaları ayrı ayrı toplar ya da çıkarır.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     },
+     {
+      "kod": "Y06",
+      "aciklama": "Genişletme veya sadeleştirmeyi yalnızca paya ya da yalnızca paydaya uygular.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     }
+    ],
+    "hesap_hatasi": 1,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.4.1.6",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.4.1.6",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.4.1.7",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.4.1.7",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y06"
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.4.1.8",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.4.1.8",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.4.1.9",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.4.1.9",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.4.1.10",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.4.1.10",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.4.1.11",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y02"
+     },
+     {
+      "no": 12,
+      "kazanim": "MAT.4.1.11",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 13,
+      "kazanim": "MAT.4.1.12",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 14,
+      "kazanim": "MAT.4.1.12",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 15,
+      "kazanim": "MAT.3.1.9",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 16,
+      "kazanim": "MAT.3.1.10",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": "Y36"
+     },
+     {
+      "no": 17,
+      "kazanim": "MAT.3.1.11",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     }
+    ],
+    "ogretmene_sorulan": [],
+    "bos": []
+   },
+   "oneriler": [
+    {
+     "kazanim": "MAT.3.1.10",
+     "neden": "on_kosul",
+     "anlatim": {
+      "id": "esitai-anlatim-003",
+      "bicim": "sms"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0041",
+      "esitai-kesir-0038"
+     ],
+     "hedeflenen_yanilgilar": []
+    },
+    {
+     "kazanim": "MAT.4.1.11",
+     "neden": "destek_gerekli",
+     "anlatim": {
+      "id": "esitai-anlatim-027",
+      "bicim": "sms"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0181",
+      "esitai-kesir-1687",
+      "esitai-kesir-0179"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y02"
+     ]
+    },
+    {
+     "kazanim": "MAT.4.1.12",
+     "neden": "destek_gerekli",
+     "anlatim": {
+      "id": "esitai-anlatim-051",
+      "bicim": "sms"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0212",
+      "esitai-kesir-0195",
+      "esitai-kesir-0215"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y02"
+     ]
+    }
+   ],
+   "ilerleme": {
+    "on_test_yuzde": 53,
+    "son_test_yuzde": 82,
+    "fark": 29,
+    "kazanimlar": {
+     "MAT.4.1.6": {
+      "on": "kazanildi",
+      "son": "kazanildi"
+     },
+     "MAT.4.1.7": {
+      "on": "kazanildi",
+      "son": "gelisiyor"
+     },
+     "MAT.4.1.8": {
+      "on": "kazanildi",
+      "son": "kazanildi"
+     },
+     "MAT.4.1.9": {
+      "on": "destek_gerekli",
+      "son": "kazanildi"
+     },
+     "MAT.4.1.10": {
+      "on": "gelisiyor",
+      "son": "kazanildi"
+     },
+     "MAT.4.1.11": {
+      "on": "destek_gerekli",
+      "son": "gelisiyor"
+     },
+     "MAT.4.1.12": {
+      "on": "destek_gerekli",
+      "son": "kazanildi"
+     }
+    },
+    "giderilen_yanilgilar": [
+     "Y02"
+    ]
+   }
+  },
+  {
+   "ogrenci": "OGR-03",
+   "sinif": 5,
+   "on_test": {
+    "dogru": 7,
+    "soru": 12,
+    "yuzde": 58,
+    "kazanimlar": {
+     "MAT.5.1.3": {
+      "dogru": 2,
+      "soru": 3,
+      "durum": "gelisiyor"
+     },
+     "MAT.5.1.4": {
+      "dogru": 2,
+      "soru": 3,
+      "durum": "gelisiyor"
+     },
+     "MAT.5.6.1": {
+      "dogru": 2,
+      "soru": 3,
+      "durum": "gelisiyor"
+     }
+    },
+    "on_kosul_eksikleri": [
+     {
+      "kazanim": "MAT.4.1.7",
+      "etkiledigi": [
+       "MAT.5.1.3",
+       "MAT.5.1.4"
+      ]
+     },
+     {
+      "kazanim": "MAT.4.1.8",
+      "etkiledigi": [
+       "MAT.5.1.3",
+       "MAT.5.1.4"
+      ]
+     }
+    ],
+    "yanilgilar": [
+     {
+      "kod": "Y06",
+      "aciklama": "Genişletme veya sadeleştirmeyi yalnızca paya ya da yalnızca paydaya uygular.",
+      "soru_sayisi": 2,
+      "durum": "yerlesik"
+     },
+     {
+      "kod": "Y04",
+      "aciklama": "Parçayı bütünle değil, kalan parçayla karşılaştırır (parça-parça ilişkisi).",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     }
+    ],
+    "hesap_hatasi": 1,
+    "tahmin": 1,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.5.1.3",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y06"
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.5.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.5.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.5.1.4",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.5.1.4",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.5.1.4",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y36"
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.5.6.1",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.5.6.1",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y04"
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.5.6.1",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.4.1.6",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.4.1.7",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": "Y06"
+     },
+     {
+      "no": 12,
+      "kazanim": "MAT.4.1.8",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": "Y00"
+     }
+    ],
+    "ogretmene_sorulan": [
+     3
+    ],
+    "bos": []
+   },
+   "son_test": {
+    "dogru": 9,
+    "soru": 12,
+    "yuzde": 75,
+    "kazanimlar": {
+     "MAT.5.1.3": {
+      "dogru": 1,
+      "soru": 3,
+      "durum": "destek_gerekli"
+     },
+     "MAT.5.1.4": {
+      "dogru": 3,
+      "soru": 3,
+      "durum": "kazanildi"
+     },
+     "MAT.5.6.1": {
+      "dogru": 2,
+      "soru": 3,
+      "durum": "gelisiyor"
+     }
+    },
+    "on_kosul_eksikleri": [],
+    "yanilgilar": [
+     {
+      "kod": "Y04",
+      "aciklama": "Parçayı bütünle değil, kalan parçayla karşılaştırır (parça-parça ilişkisi).",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     },
+     {
+      "kod": "Y06",
+      "aciklama": "Genişletme veya sadeleştirmeyi yalnızca paya ya da yalnızca paydaya uygular.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     }
+    ],
+    "hesap_hatasi": 1,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.5.1.3",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y06"
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.5.1.3",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y36"
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.5.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.5.1.4",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.5.1.4",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.5.1.4",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.5.6.1",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.5.6.1",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y04"
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.5.6.1",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.4.1.6",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.4.1.7",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 12,
+      "kazanim": "MAT.4.1.8",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     }
+    ],
+    "ogretmene_sorulan": [],
+    "bos": []
+   },
+   "oneriler": [
+    {
+     "kazanim": "MAT.4.1.7",
+     "neden": "on_kosul",
+     "anlatim": {
+      "id": "esitai-anlatim-149",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0305",
+      "esitai-kesir-0298",
+      "esitai-kesir-0294"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y06"
+     ]
+    },
+    {
+     "kazanim": "MAT.4.1.8",
+     "neden": "on_kosul",
+     "anlatim": {
+      "id": "esitai-anlatim-154",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0076",
+      "esitai-kesir-0077",
+      "esitai-kesir-0091"
+     ],
+     "hedeflenen_yanilgilar": []
+    },
+    {
+     "kazanim": "MAT.5.1.3",
+     "neden": "gelisiyor",
+     "anlatim": {
+      "id": "esitai-anlatim-177",
+      "bicim": "ilgi_muzik"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0316",
+      "esitai-kesir-0659",
+      "esitai-kesir-0675"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y06"
+     ]
+    }
+   ],
+   "ilerleme": {
+    "on_test_yuzde": 58,
+    "son_test_yuzde": 75,
+    "fark": 17,
+    "kazanimlar": {
+     "MAT.5.1.3": {
+      "on": "gelisiyor",
+      "son": "destek_gerekli"
+     },
+     "MAT.5.1.4": {
+      "on": "gelisiyor",
+      "son": "kazanildi"
+     },
+     "MAT.5.6.1": {
+      "on": "gelisiyor",
+      "son": "gelisiyor"
+     }
+    },
+    "giderilen_yanilgilar": [
+     "Y06"
+    ]
+   }
+  },
+  {
+   "ogrenci": "OGR-04",
+   "sinif": 5,
+   "on_test": {
+    "dogru": 12,
+    "soru": 12,
+    "yuzde": 100,
+    "kazanimlar": {
+     "MAT.5.1.3": {
+      "dogru": 3,
+      "soru": 3,
+      "durum": "kazanildi"
+     },
+     "MAT.5.1.4": {
+      "dogru": 3,
+      "soru": 3,
+      "durum": "kazanildi"
+     },
+     "MAT.5.6.1": {
+      "dogru": 3,
+      "soru": 3,
+      "durum": "kazanildi"
+     }
+    },
+    "on_kosul_eksikleri": [],
+    "yanilgilar": [],
+    "hesap_hatasi": 0,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.5.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.5.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.5.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.5.1.4",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.5.1.4",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.5.1.4",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.5.6.1",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.5.6.1",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.5.6.1",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.4.1.6",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.4.1.7",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 12,
+      "kazanim": "MAT.4.1.8",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     }
+    ],
+    "ogretmene_sorulan": [],
+    "bos": []
+   },
+   "son_test": {
+    "dogru": 12,
+    "soru": 12,
+    "yuzde": 100,
+    "kazanimlar": {
+     "MAT.5.1.3": {
+      "dogru": 3,
+      "soru": 3,
+      "durum": "kazanildi"
+     },
+     "MAT.5.1.4": {
+      "dogru": 3,
+      "soru": 3,
+      "durum": "kazanildi"
+     },
+     "MAT.5.6.1": {
+      "dogru": 3,
+      "soru": 3,
+      "durum": "kazanildi"
+     }
+    },
+    "on_kosul_eksikleri": [],
+    "yanilgilar": [],
+    "hesap_hatasi": 0,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.5.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.5.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.5.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.5.1.4",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.5.1.4",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.5.1.4",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.5.6.1",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.5.6.1",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.5.6.1",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.4.1.6",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.4.1.7",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 12,
+      "kazanim": "MAT.4.1.8",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     }
+    ],
+    "ogretmene_sorulan": [],
+    "bos": []
+   },
+   "oneriler": [
+    {
+     "kazanim": "MAT.5.1.3",
+     "neden": "ileri",
+     "anlatim": {
+      "id": "esitai-anlatim-180",
+      "bicim": "seviye_ileri"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0348",
+      "esitai-kesir-0387",
+      "esitai-kesir-0331"
+     ],
+     "hedeflenen_yanilgilar": []
+    },
+    {
+     "kazanim": "MAT.5.1.4",
+     "neden": "ileri",
+     "anlatim": {
+      "id": "esitai-anlatim-185",
+      "bicim": "seviye_ileri"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0451",
+      "esitai-kesir-0434",
+      "esitai-kesir-0409"
+     ],
+     "hedeflenen_yanilgilar": []
+    },
+    {
+     "kazanim": "MAT.5.6.1",
+     "neden": "ileri",
+     "anlatim": {
+      "id": "esitai-anlatim-195",
+      "bicim": "seviye_ileri"
+     },
+     "alistirmalar": [
+      "esitai-kesir-1545",
+      "esitai-kesir-1556",
+      "esitai-kesir-1555"
+     ],
+     "hedeflenen_yanilgilar": []
+    }
+   ],
+   "ilerleme": {
+    "on_test_yuzde": 100,
+    "son_test_yuzde": 100,
+    "fark": 0,
+    "kazanimlar": {
+     "MAT.5.1.3": {
+      "on": "kazanildi",
+      "son": "kazanildi"
+     },
+     "MAT.5.1.4": {
+      "on": "kazanildi",
+      "son": "kazanildi"
+     },
+     "MAT.5.6.1": {
+      "on": "kazanildi",
+      "son": "kazanildi"
+     }
+    },
+    "giderilen_yanilgilar": []
+   }
+  },
+  {
+   "ogrenci": "OGR-05",
+   "sinif": 6,
+   "on_test": {
+    "dogru": 3,
+    "soru": 12,
+    "yuzde": 25,
+    "kazanimlar": {
+     "MAT.6.1.5": {
+      "dogru": 0,
+      "soru": 3,
+      "durum": "destek_gerekli"
+     },
+     "MAT.6.1.6": {
+      "dogru": 1,
+      "soru": 3,
+      "durum": "destek_gerekli"
+     },
+     "MAT.6.1.7": {
+      "dogru": 1,
+      "soru": 3,
+      "durum": "destek_gerekli"
+     }
+    },
+    "on_kosul_eksikleri": [
+     {
+      "kazanim": "MAT.4.1.7",
+      "etkiledigi": [
+       "MAT.6.1.5",
+       "MAT.6.1.6",
+       "MAT.6.1.7"
+      ]
+     },
+     {
+      "kazanim": "MAT.4.1.11",
+      "etkiledigi": [
+       "MAT.6.1.5",
+       "MAT.6.1.6",
+       "MAT.6.1.7"
+      ]
+     }
+    ],
+    "yanilgilar": [
+     {
+      "kod": "Y21",
+      "aciklama": "Ondalık basamakların değerini ayırt edemez (onda birlik ve yüzde birlik basamakları karıştırır).",
+      "soru_sayisi": 4,
+      "durum": "yerlesik"
+     },
+     {
+      "kod": "Y06",
+      "aciklama": "Genişletme veya sadeleştirmeyi yalnızca paya ya da yalnızca paydaya uygular.",
+      "soru_sayisi": 2,
+      "durum": "yerlesik"
+     },
+     {
+      "kod": "Y02",
+      "aciklama": "Kesirlerle toplama veya çıkarmada payları ve paydaları ayrı ayrı toplar ya da çıkarır.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     },
+     {
+      "kod": "Y17",
+      "aciklama": "Bölme işlemindeki kalanı ondalık kısım olarak yazar.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     }
+    ],
+    "hesap_hatasi": 1,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.6.1.5",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y21"
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.6.1.5",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y21"
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.6.1.5",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y21"
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.6.1.6",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.6.1.6",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y36"
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.6.1.6",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y17"
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.6.1.7",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.6.1.7",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y21"
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.6.1.7",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y06"
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.4.1.7",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": "Y06"
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.4.1.8",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 12,
+      "kazanim": "MAT.4.1.11",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": "Y02"
+     }
+    ],
+    "ogretmene_sorulan": [],
+    "bos": []
+   },
+   "son_test": {
+    "dogru": 8,
+    "soru": 12,
+    "yuzde": 67,
+    "kazanimlar": {
+     "MAT.6.1.5": {
+      "dogru": 0,
+      "soru": 3,
+      "durum": "destek_gerekli"
+     },
+     "MAT.6.1.6": {
+      "dogru": 3,
+      "soru": 3,
+      "durum": "kazanildi"
+     },
+     "MAT.6.1.7": {
+      "dogru": 2,
+      "soru": 3,
+      "durum": "gelisiyor"
+     }
+    },
+    "on_kosul_eksikleri": [],
+    "yanilgilar": [
+     {
+      "kod": "Y21",
+      "aciklama": "Ondalık basamakların değerini ayırt edemez (onda birlik ve yüzde birlik basamakları karıştırır).",
+      "soru_sayisi": 3,
+      "durum": "yerlesik"
+     },
+     {
+      "kod": "Y02",
+      "aciklama": "Kesirlerle toplama veya çıkarmada payları ve paydaları ayrı ayrı toplar ya da çıkarır.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     }
+    ],
+    "hesap_hatasi": 0,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.6.1.5",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y21"
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.6.1.5",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y21"
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.6.1.5",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y21"
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.6.1.6",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.6.1.6",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.6.1.6",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.6.1.7",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.6.1.7",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.6.1.7",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y02"
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.4.1.7",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.4.1.8",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 12,
+      "kazanim": "MAT.4.1.11",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     }
+    ],
+    "ogretmene_sorulan": [],
+    "bos": []
+   },
+   "oneriler": [
+    {
+     "kazanim": "MAT.4.1.7",
+     "neden": "on_kosul",
+     "anlatim": {
+      "id": "esitai-anlatim-016",
+      "bicim": "telefon"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0288",
+      "esitai-kesir-0294",
+      "esitai-kesir-0301"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y06"
+     ]
+    },
+    {
+     "kazanim": "MAT.4.1.11",
+     "neden": "on_kosul",
+     "anlatim": {
+      "id": "esitai-anlatim-028",
+      "bicim": "telefon"
+     },
+     "alistirmalar": [
+      "esitai-kesir-1704",
+      "esitai-kesir-1700",
+      "esitai-kesir-1686"
+     ],
+     "hedeflenen_yanilgilar": []
+    },
+    {
+     "kazanim": "MAT.6.1.7",
+     "neden": "destek_gerekli",
+     "anlatim": {
+      "id": "esitai-anlatim-084",
+      "bicim": "telefon"
+     },
+     "alistirmalar": [
+      "esitai-kesir-1847",
+      "esitai-kesir-1861",
+      "esitai-kesir-1836"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y21"
+     ]
+    }
+   ],
+   "ilerleme": {
+    "on_test_yuzde": 25,
+    "son_test_yuzde": 67,
+    "fark": 42,
+    "kazanimlar": {
+     "MAT.6.1.5": {
+      "on": "destek_gerekli",
+      "son": "destek_gerekli"
+     },
+     "MAT.6.1.6": {
+      "on": "destek_gerekli",
+      "son": "kazanildi"
+     },
+     "MAT.6.1.7": {
+      "on": "destek_gerekli",
+      "son": "gelisiyor"
+     }
+    },
+    "giderilen_yanilgilar": [
+     "Y06"
+    ]
+   }
+  },
+  {
+   "ogrenci": "OGR-06",
+   "sinif": 7,
+   "on_test": {
+    "dogru": 3,
+    "soru": 11,
+    "yuzde": 27,
+    "kazanimlar": {
+     "MAT.7.1.1": {
+      "dogru": 0,
+      "soru": 1,
+      "durum": "destek_gerekli"
+     },
+     "MAT.7.1.2": {
+      "dogru": 0,
+      "soru": 1,
+      "durum": "destek_gerekli"
+     },
+     "MAT.7.1.3": {
+      "dogru": 1,
+      "soru": 1,
+      "durum": "kazanildi"
+     },
+     "MAT.7.1.4": {
+      "dogru": 0,
+      "soru": 1,
+      "durum": "destek_gerekli"
+     },
+     "MAT.7.1.5": {
+      "dogru": 0,
+      "soru": 1,
+      "durum": "destek_gerekli"
+     },
+     "MAT.7.1.6": {
+      "dogru": 0,
+      "soru": 1,
+      "durum": "destek_gerekli"
+     },
+     "MAT.7.1.7": {
+      "dogru": 0,
+      "soru": 1,
+      "durum": "destek_gerekli"
+     },
+     "MAT.7.7.1": {
+      "dogru": 0,
+      "soru": 1,
+      "durum": "destek_gerekli"
+     }
+    },
+    "on_kosul_eksikleri": [
+     {
+      "kazanim": "MAT.6.1.5",
+      "etkiledigi": [
+       "MAT.7.1.1",
+       "MAT.7.1.2",
+       "MAT.7.1.3",
+       "MAT.7.1.4"
+      ]
+     }
+    ],
+    "yanilgilar": [
+     {
+      "kod": "Y28",
+      "aciklama": "Oranı çarpımsal değil toplamsal ilişkiyle kurar; iki nicelik arasındaki farka bakar.",
+      "soru_sayisi": 3,
+      "durum": "yerlesik"
+     },
+     {
+      "kod": "Y27",
+      "aciklama": "Rasyonel sayılarla işlemde işaret kuralını yanlış uygular ya da işareti yok sayar.",
+      "soru_sayisi": 2,
+      "durum": "yerlesik"
+     },
+     {
+      "kod": "Y03",
+      "aciklama": "Pay ile paydanın yerini karıştırır; bütünü paya, parçayı paydaya yazar.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     },
+     {
+      "kod": "Y21",
+      "aciklama": "Ondalık basamakların değerini ayırt edemez (onda birlik ve yüzde birlik basamakları karıştırır).",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     },
+     {
+      "kod": "Y30",
+      "aciklama": "Devirli ondalık gösterimde devreden kısmı göz ardı eder ya da kesre çevirirken 9 yerine 10'un kuvvetine böler.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     }
+    ],
+    "hesap_hatasi": 0,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.7.1.1",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y27"
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.7.1.2",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y30"
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.7.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.7.1.4",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y27"
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.7.1.5",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y28"
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.7.1.6",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y28"
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.7.1.7",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y28"
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.7.7.1",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y03"
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.5.1.2",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.5.1.3",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.6.1.5",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": "Y21"
+     }
+    ],
+    "ogretmene_sorulan": [],
+    "bos": []
+   },
+   "son_test": {
+    "dogru": 10,
+    "soru": 11,
+    "yuzde": 91,
+    "kazanimlar": {
+     "MAT.7.1.1": {
+      "dogru": 1,
+      "soru": 1,
+      "durum": "kazanildi"
+     },
+     "MAT.7.1.2": {
+      "dogru": 0,
+      "soru": 1,
+      "durum": "destek_gerekli"
+     },
+     "MAT.7.1.3": {
+      "dogru": 1,
+      "soru": 1,
+      "durum": "kazanildi"
+     },
+     "MAT.7.1.4": {
+      "dogru": 1,
+      "soru": 1,
+      "durum": "kazanildi"
+     },
+     "MAT.7.1.5": {
+      "dogru": 1,
+      "soru": 1,
+      "durum": "kazanildi"
+     },
+     "MAT.7.1.6": {
+      "dogru": 1,
+      "soru": 1,
+      "durum": "kazanildi"
+     },
+     "MAT.7.1.7": {
+      "dogru": 1,
+      "soru": 1,
+      "durum": "kazanildi"
+     },
+     "MAT.7.7.1": {
+      "dogru": 1,
+      "soru": 1,
+      "durum": "kazanildi"
+     }
+    },
+    "on_kosul_eksikleri": [],
+    "yanilgilar": [
+     {
+      "kod": "Y08",
+      "aciklama": "Kesri ondalığa çevirirken pay ve paydayı virgülden sonra yan yana yazar.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     }
+    ],
+    "hesap_hatasi": 0,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.7.1.1",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.7.1.2",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y08"
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.7.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.7.1.4",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.7.1.5",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.7.1.6",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.7.1.7",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.7.7.1",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.5.1.2",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.5.1.3",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.6.1.5",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     }
+    ],
+    "ogretmene_sorulan": [],
+    "bos": []
+   },
+   "oneriler": [
+    {
+     "kazanim": "MAT.6.1.5",
+     "neden": "on_kosul",
+     "anlatim": {
+      "id": "esitai-anlatim-214",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0534",
+      "esitai-kesir-0530",
+      "esitai-kesir-0540"
+     ],
+     "hedeflenen_yanilgilar": []
+    },
+    {
+     "kazanim": "MAT.7.1.1",
+     "neden": "destek_gerekli",
+     "anlatim": {
+      "id": "esitai-anlatim-229",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-1091",
+      "esitai-kesir-1059",
+      "esitai-kesir-1090"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y27"
+     ]
+    },
+    {
+     "kazanim": "MAT.7.1.4",
+     "neden": "destek_gerekli",
+     "anlatim": {
+      "id": "esitai-anlatim-244",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-1222",
+      "esitai-kesir-1250",
+      "esitai-kesir-1279"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y27"
+     ]
+    },
+    {
+     "kazanim": "MAT.7.1.5",
+     "neden": "destek_gerekli",
+     "anlatim": {
+      "id": "esitai-anlatim-249",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-1371",
+      "esitai-kesir-1378",
+      "esitai-kesir-1414"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y28"
+     ]
+    }
+   ],
+   "ilerleme": {
+    "on_test_yuzde": 27,
+    "son_test_yuzde": 91,
+    "fark": 64,
+    "kazanimlar": {
+     "MAT.7.1.1": {
+      "on": "destek_gerekli",
+      "son": "kazanildi"
+     },
+     "MAT.7.1.2": {
+      "on": "destek_gerekli",
+      "son": "destek_gerekli"
+     },
+     "MAT.7.1.3": {
+      "on": "kazanildi",
+      "son": "kazanildi"
+     },
+     "MAT.7.1.4": {
+      "on": "destek_gerekli",
+      "son": "kazanildi"
+     },
+     "MAT.7.1.5": {
+      "on": "destek_gerekli",
+      "son": "kazanildi"
+     },
+     "MAT.7.1.6": {
+      "on": "destek_gerekli",
+      "son": "kazanildi"
+     },
+     "MAT.7.1.7": {
+      "on": "destek_gerekli",
+      "son": "kazanildi"
+     },
+     "MAT.7.7.1": {
+      "on": "destek_gerekli",
+      "son": "kazanildi"
+     }
+    },
+    "giderilen_yanilgilar": [
+     "Y27",
+     "Y28"
+    ]
+   }
+  },
+  {
+   "ogrenci": "OGR-07",
+   "sinif": 4,
+   "on_test": {
+    "dogru": 6,
+    "soru": 17,
+    "yuzde": 35,
+    "kazanimlar": {
+     "MAT.4.1.6": {
+      "dogru": 1,
+      "soru": 2,
+      "durum": "gelisiyor"
+     },
+     "MAT.4.1.7": {
+      "dogru": 2,
+      "soru": 2,
+      "durum": "kazanildi"
+     },
+     "MAT.4.1.8": {
+      "dogru": 1,
+      "soru": 2,
+      "durum": "gelisiyor"
+     },
+     "MAT.4.1.9": {
+      "dogru": 0,
+      "soru": 2,
+      "durum": "destek_gerekli"
+     },
+     "MAT.4.1.10": {
+      "dogru": 1,
+      "soru": 2,
+      "durum": "gelisiyor"
+     },
+     "MAT.4.1.11": {
+      "dogru": 0,
+      "soru": 2,
+      "durum": "destek_gerekli"
+     },
+     "MAT.4.1.12": {
+      "dogru": 1,
+      "soru": 2,
+      "durum": "gelisiyor"
+     }
+    },
+    "on_kosul_eksikleri": [
+     {
+      "kazanim": "MAT.3.1.9",
+      "etkiledigi": [
+       "MAT.4.1.10",
+       "MAT.4.1.11",
+       "MAT.4.1.6",
+       "MAT.4.1.7",
+       "MAT.4.1.8",
+       "MAT.4.1.9"
+      ]
+     },
+     {
+      "kazanim": "MAT.3.1.10",
+      "etkiledigi": [
+       "MAT.4.1.10",
+       "MAT.4.1.11",
+       "MAT.4.1.6",
+       "MAT.4.1.7",
+       "MAT.4.1.8",
+       "MAT.4.1.9"
+      ]
+     },
+     {
+      "kazanim": "MAT.3.1.11",
+      "etkiledigi": [
+       "MAT.4.1.10",
+       "MAT.4.1.11",
+       "MAT.4.1.6",
+       "MAT.4.1.7",
+       "MAT.4.1.8",
+       "MAT.4.1.9"
+      ]
+     }
+    ],
+    "yanilgilar": [
+     {
+      "kod": "Y03",
+      "aciklama": "Pay ile paydanın yerini karıştırır; bütünü paya, parçayı paydaya yazar.",
+      "soru_sayisi": 4,
+      "durum": "yerlesik"
+     },
+     {
+      "kod": "Y02",
+      "aciklama": "Kesirlerle toplama veya çıkarmada payları ve paydaları ayrı ayrı toplar ya da çıkarır.",
+      "soru_sayisi": 2,
+      "durum": "yerlesik"
+     }
+    ],
+    "hesap_hatasi": 3,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.4.1.6",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y03"
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.4.1.6",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.4.1.7",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.4.1.7",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.4.1.8",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.4.1.8",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.4.1.9",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y36"
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.4.1.9",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y36"
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.4.1.10",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.4.1.10",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.4.1.11",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y02"
+     },
+     {
+      "no": 12,
+      "kazanim": "MAT.4.1.11",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y36"
+     },
+     {
+      "no": 13,
+      "kazanim": "MAT.4.1.12",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 14,
+      "kazanim": "MAT.4.1.12",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y02"
+     },
+     {
+      "no": 15,
+      "kazanim": "MAT.3.1.9",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": "Y03"
+     },
+     {
+      "no": 16,
+      "kazanim": "MAT.3.1.10",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": "Y03"
+     },
+     {
+      "no": 17,
+      "kazanim": "MAT.3.1.11",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": "Y03"
+     }
+    ],
+    "ogretmene_sorulan": [
+     5
+    ],
+    "bos": [
+     9
+    ]
+   },
+   "son_test": {
+    "dogru": 10,
+    "soru": 17,
+    "yuzde": 59,
+    "kazanimlar": {
+     "MAT.4.1.6": {
+      "dogru": 1,
+      "soru": 2,
+      "durum": "gelisiyor"
+     },
+     "MAT.4.1.7": {
+      "dogru": 1,
+      "soru": 2,
+      "durum": "gelisiyor"
+     },
+     "MAT.4.1.8": {
+      "dogru": 2,
+      "soru": 2,
+      "durum": "kazanildi"
+     },
+     "MAT.4.1.9": {
+      "dogru": 2,
+      "soru": 2,
+      "durum": "kazanildi"
+     },
+     "MAT.4.1.10": {
+      "dogru": 1,
+      "soru": 2,
+      "durum": "gelisiyor"
+     },
+     "MAT.4.1.11": {
+      "dogru": 2,
+      "soru": 2,
+      "durum": "kazanildi"
+     },
+     "MAT.4.1.12": {
+      "dogru": 1,
+      "soru": 2,
+      "durum": "gelisiyor"
+     }
+    },
+    "on_kosul_eksikleri": [
+     {
+      "kazanim": "MAT.3.1.9",
+      "etkiledigi": [
+       "MAT.4.1.10",
+       "MAT.4.1.11",
+       "MAT.4.1.6",
+       "MAT.4.1.7",
+       "MAT.4.1.8",
+       "MAT.4.1.9"
+      ]
+     },
+     {
+      "kazanim": "MAT.3.1.10",
+      "etkiledigi": [
+       "MAT.4.1.10",
+       "MAT.4.1.11",
+       "MAT.4.1.6",
+       "MAT.4.1.7",
+       "MAT.4.1.8",
+       "MAT.4.1.9"
+      ]
+     },
+     {
+      "kazanim": "MAT.3.1.11",
+      "etkiledigi": [
+       "MAT.4.1.10",
+       "MAT.4.1.11",
+       "MAT.4.1.6",
+       "MAT.4.1.7",
+       "MAT.4.1.8",
+       "MAT.4.1.9"
+      ]
+     }
+    ],
+    "yanilgilar": [
+     {
+      "kod": "Y02",
+      "aciklama": "Kesirlerle toplama veya çıkarmada payları ve paydaları ayrı ayrı toplar ya da çıkarır.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     },
+     {
+      "kod": "Y03",
+      "aciklama": "Pay ile paydanın yerini karıştırır; bütünü paya, parçayı paydaya yazar.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     },
+     {
+      "kod": "Y04",
+      "aciklama": "Parçayı bütünle değil, kalan parçayla karşılaştırır (parça-parça ilişkisi).",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     },
+     {
+      "kod": "Y05",
+      "aciklama": "Denk kesir elde ederken pay ve paydaya aynı sayıyı ekler veya çıkarır.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     },
+     {
+      "kod": "Y07",
+      "aciklama": "Bileşik kesri tam sayılı kesre çevirirken bölüm ile kalanı karıştırır.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     }
+    ],
+    "hesap_hatasi": 1,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.4.1.6",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y07"
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.4.1.6",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.4.1.7",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.4.1.7",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y05"
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.4.1.8",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.4.1.8",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.4.1.9",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.4.1.9",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.4.1.10",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y36"
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.4.1.10",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.4.1.11",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 12,
+      "kazanim": "MAT.4.1.11",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 13,
+      "kazanim": "MAT.4.1.12",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y02"
+     },
+     {
+      "no": 14,
+      "kazanim": "MAT.4.1.12",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 15,
+      "kazanim": "MAT.3.1.9",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": "Y03"
+     },
+     {
+      "no": 16,
+      "kazanim": "MAT.3.1.10",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 17,
+      "kazanim": "MAT.3.1.11",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": "Y04"
+     }
+    ],
+    "ogretmene_sorulan": [],
+    "bos": [
+     16
+    ]
+   },
+   "oneriler": [
+    {
+     "kazanim": "MAT.3.1.9",
+     "neden": "on_kosul",
+     "anlatim": {
+      "id": "esitai-anlatim-129",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0638",
+      "esitai-kesir-0643",
+      "esitai-kesir-0640"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y03"
+     ]
+    },
+    {
+     "kazanim": "MAT.3.1.10",
+     "neden": "on_kosul",
+     "anlatim": {
+      "id": "esitai-anlatim-134",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0041",
+      "esitai-kesir-0038"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y03"
+     ]
+    },
+    {
+     "kazanim": "MAT.3.1.11",
+     "neden": "on_kosul",
+     "anlatim": {
+      "id": "esitai-anlatim-139",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-1661",
+      "esitai-kesir-1673",
+      "esitai-kesir-0058"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y03"
+     ]
+    },
+    {
+     "kazanim": "MAT.4.1.11",
+     "neden": "destek_gerekli",
+     "anlatim": {
+      "id": "esitai-anlatim-169",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-0164",
+      "esitai-kesir-0172",
+      "esitai-kesir-0181"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y02"
+     ]
+    }
+   ],
+   "ilerleme": {
+    "on_test_yuzde": 35,
+    "son_test_yuzde": 59,
+    "fark": 24,
+    "kazanimlar": {
+     "MAT.4.1.6": {
+      "on": "gelisiyor",
+      "son": "gelisiyor"
+     },
+     "MAT.4.1.7": {
+      "on": "kazanildi",
+      "son": "gelisiyor"
+     },
+     "MAT.4.1.8": {
+      "on": "gelisiyor",
+      "son": "kazanildi"
+     },
+     "MAT.4.1.9": {
+      "on": "destek_gerekli",
+      "son": "kazanildi"
+     },
+     "MAT.4.1.10": {
+      "on": "gelisiyor",
+      "son": "gelisiyor"
+     },
+     "MAT.4.1.11": {
+      "on": "destek_gerekli",
+      "son": "kazanildi"
+     },
+     "MAT.4.1.12": {
+      "on": "gelisiyor",
+      "son": "gelisiyor"
+     }
+    },
+    "giderilen_yanilgilar": [
+     "Y02",
+     "Y03"
+    ]
+   }
+  },
+  {
+   "ogrenci": "OGR-08",
+   "sinif": 8,
+   "on_test": {
+    "dogru": 4,
+    "soru": 11,
+    "yuzde": 36,
+    "kazanimlar": {
+     "MAT.8.1.3": {
+      "dogru": 2,
+      "soru": 8,
+      "durum": "destek_gerekli"
+     }
+    },
+    "on_kosul_eksikleri": [
+     {
+      "kazanim": "MAT.7.1.2",
+      "etkiledigi": [
+       "MAT.8.1.3"
+      ]
+     }
+    ],
+    "yanilgilar": [
+     {
+      "kod": "Y34",
+      "aciklama": "Rasyonel ile irrasyoneli ayırırken yalnızca görünüşe bakar (kökün içindeki her sayıyı irrasyonel, uzun veya devirli ondalığı irrasyonel sanır).",
+      "soru_sayisi": 6,
+      "durum": "yerlesik"
+     },
+     {
+      "kod": "Y08",
+      "aciklama": "Kesri ondalığa çevirirken pay ve paydayı virgülden sonra yan yana yazar.",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     }
+    ],
+    "hesap_hatasi": 0,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y34"
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y34"
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y34"
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y34"
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y34"
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y34"
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.7.1.1",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.7.1.2",
+      "rol": "on_kosul",
+      "dogru": false,
+      "yanilgi_kodu": "Y08"
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.7.1.4",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     }
+    ],
+    "ogretmene_sorulan": [],
+    "bos": []
+   },
+   "son_test": {
+    "dogru": 10,
+    "soru": 11,
+    "yuzde": 91,
+    "kazanimlar": {
+     "MAT.8.1.3": {
+      "dogru": 7,
+      "soru": 8,
+      "durum": "gelisiyor"
+     }
+    },
+    "on_kosul_eksikleri": [],
+    "yanilgilar": [
+     {
+      "kod": "Y34",
+      "aciklama": "Rasyonel ile irrasyoneli ayırırken yalnızca görünüşe bakar (kökün içindeki her sayıyı irrasyonel, uzun veya devirli ondalığı irrasyonel sanır).",
+      "soru_sayisi": 1,
+      "durum": "olasi"
+     }
+    ],
+    "hesap_hatasi": 0,
+    "tahmin": 0,
+    "sorular": [
+     {
+      "no": 1,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": false,
+      "yanilgi_kodu": "Y34"
+     },
+     {
+      "no": 2,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 3,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 4,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 5,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 6,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 7,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 8,
+      "kazanim": "MAT.8.1.3",
+      "rol": "hedef",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 9,
+      "kazanim": "MAT.7.1.1",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 10,
+      "kazanim": "MAT.7.1.2",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     },
+     {
+      "no": 11,
+      "kazanim": "MAT.7.1.4",
+      "rol": "on_kosul",
+      "dogru": true,
+      "yanilgi_kodu": null
+     }
+    ],
+    "ogretmene_sorulan": [],
+    "bos": []
+   },
+   "oneriler": [
+    {
+     "kazanim": "MAT.7.1.2",
+     "neden": "on_kosul",
+     "anlatim": {
+      "id": "esitai-anlatim-234",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-1143",
+      "esitai-kesir-1120",
+      "esitai-kesir-1112"
+     ],
+     "hedeflenen_yanilgilar": []
+    },
+    {
+     "kazanim": "MAT.8.1.3",
+     "neden": "destek_gerekli",
+     "anlatim": {
+      "id": "esitai-anlatim-269",
+      "bicim": "seviye_destek"
+     },
+     "alistirmalar": [
+      "esitai-kesir-1612",
+      "esitai-kesir-1615",
+      "esitai-kesir-1618"
+     ],
+     "hedeflenen_yanilgilar": [
+      "Y34"
+     ]
+    }
+   ],
+   "ilerleme": {
+    "on_test_yuzde": 36,
+    "son_test_yuzde": 91,
+    "fark": 55,
+    "kazanimlar": {
+     "MAT.8.1.3": {
+      "on": "destek_gerekli",
+      "son": "gelisiyor"
+     }
+    },
+    "giderilen_yanilgilar": [
+     "Y34"
+    ]
+   }
+  }
+ ]
+}
