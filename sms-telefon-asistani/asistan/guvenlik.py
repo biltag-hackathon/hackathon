@@ -93,11 +93,12 @@ def soru_metni(soru):
     return kisalt(f"{soru['soru']} {sec}")
 
 
-def yedek(karar, soru, deneme=1):
+def yedek(karar, soru, deneme=1, kanal="sms"):
+    ses = kanal == "ses"
     if karar == "dogru":
         return "Doğru, aferin! Sıradaki soruya geçiyoruz."
     if karar == "dogru-sade-degil":
-        return "Değer olarak doğru! Şıklardan hangisine eşit olduğunu bulup harfini yazar mısın?"
+        return "Değer olarak doğru! Şıklardan hangisine eşit olduğunu bulup harfini " + ("söyler" if ses else "yazar") + " misin?"
     if karar == "yanlis" and soru:
         ip = soru.get("ipuclari") or ["Soruyu bir daha oku."]
         return kisalt(f"Tam değil. İpucu: {ip[min(deneme, len(ip)) - 1]} Tekrar dener misin?")
@@ -105,9 +106,11 @@ def yedek(karar, soru, deneme=1):
         ip = soru.get("ipuclari") or [""]
         return kisalt(f"Birlikte bakalım. {ip[-1]} Şimdi cevabın ne?")
     if karar == "belirsiz":
-        return "Hangi şıkkı seçtin? Sadece A, B ya da C yazman yeterli."
+        return "Hangi şıkkı seçtin? Sadece A, B ya da C " + ("demen" if ses else "yazman") + " yeterli."
     if karar == "yeni-ornek":
         return "Yeni bir soruya geçiyoruz."
+    if ses:
+        return "Ben EşitAI, kesir çalışıyoruz. Cevabını söyler misin? İstersen ipucu da isteyebilirsin."
     return "Ben EşitAI, kesir çalışıyoruz. Soruya cevap ver ya da yardım için YARDIM yaz."
 
 

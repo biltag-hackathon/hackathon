@@ -14,6 +14,7 @@ Görevler: 10.18 → 10.2 → 10.4 / 10.5 / 10.3 → 10.19 → 15.15. Model: Gem
 | `egitim/esitai_lora_colab.ipynb` | 10.19 Colab defteri: Unsloth ile Gemma 4 E4B QLoRA, önce/sonra değerlendirme, Drive'a kaydetme (LoRA, 16-bit, GGUF). |
 | `egitim/veri_hazirla.py` | Diyalogları eğitim sohbetine çevirir (değerlendirmeyle aynı istem + bağlam paketi). |
 | `asistan/` | 10.2 SMS asistanı: `sms_asistani.py` (akış), `on_kontrol.py` (doğru/yanlış kararı), `guvenlik.py` (çıktı süzgeci + yedek cevaplar), `oturum.py`, `model_istemci.py`, `servis.py` (FastAPI). |
+| `asistan/` (telefon) | 10.3 `telefon_asistani.py` (arama akışı + bağlam), 10.4 `stt.py` (Whisper turbo), 10.5 `tts.py` (EMA Lightning), `ses_araclari.py` (μ-law, VAD), `telefon_servis.py` (Twilio Media Streams), `telefon_deneme.py` (telefonsuz uçtan uca deneme). |
 | `testler/` | `python -m pytest testler -q` |
 | `degerlendirme/sonuclar/` | Ölçüm çıktıları (`<etiket>.jsonl` kayıt kayıt, `<etiket>.ozet.json`). |
 
@@ -79,3 +80,32 @@ curl -s localhost:8000/asistan/sms -H 'Content-Type: application/json' -d '{"gon
 ```
 
 **TK ile bağlantı:** Ortak FastAPI, `/webhooks/sms`'i kendisi alıp `POST /asistan/sms`'i çağırabilir (`X-Esitai-Anahtar` başlığıyla) ya da pilotta geçit webhook'u doğrudan bu servisin `/webhooks/sms` ucuna verilebilir. Bu uç SMS Gateway for Android imzasını (HMAC-SHA256, `X-Signature` + `X-Timestamp`) doğrular, 30 sn sınırı için 200'ü hemen döner ve cevabı arka planda `POST /3rdparty/v1/messages` ile gönderir. Gerekli ortam değişkenleri `asistan/servis.py` başında.
+
+## Telefon asistanı (10.3, 10.4, 10.5)
+
+```
+Twilio arama ──> POST /telefon/twiml ──> <Connect><Stream> ──> WS /telefon/medya
+  8 kHz μ-law ─> VAD (700 ms sessizlik, en çok 20 sn) ─> Whisper large-v3-turbo (tr, alan istemi)
+  ─> ön kontrol + Gemma 4 E4B (ses istemi, ≤180 karakter) ─> süzgeç ─> EMA Lightning (48 kHz) ─> 8 kHz μ-law ─> Twilio
+```
+
+**Arama akışı:** Karşılamada yalnızca "müsait misin?" sorulur, ad ya da ders bilgisi söylenmez.
+- "Evet" derse ders başlar. En fazla 3 soru sorulur ya da arama 10 dakikayı geçmez.
+- "Sonra" ya da "müsait değilim" derse ertelenir ve kibarca kapatılır.
+- Telefonu başkası açarsa ("kimsiniz", "evde yok") ders içeriği ve kişisel bilgi söylenmeden kapatılır.
+- İki kez duyulamazsa arama kapatılır.
+
+Derste şu komutlar da çalışır: "tekrar eder misin", "ipucu", "başka soru", "yeter kapat". Bağlam (o aramanın soruları, ipuçları ve çözümleri) arama başında **bir kez** çekilir; bunu `TelefonAsistani(baglam_getir=...)` yapar ve TK'nin ortak bağlam paketi buraya bağlanır. Arama sonunda `bitir()` öğrenme kaydı özetini döndürür: soru, deneme sayısı, sonuç ve yanlış türleri. Ham konuşma metni tutulmaz.
+
+**Ölçüm (CPU 4 çekirdek, bu ortam):**
+- Whisper turbo telefon kalitesindeki (8 kHz μ-law) 3 Türkçe örneği hatasız yazdı, güven 0,96–0,99. Süre ~3,5–4 sn.
+- E4B cevap süresi 3–6 sn.
+- CPU'da bir tur toplam ~8–10 sn sürüyor. Telefonda 2 sn hedefi için GPU şart: GPU'da Whisper turbo ~0,2 sn, E4B vLLM ile ~0,5 sn sürer.
+
+```bash
+pip install faster-whisper ema-lightning fastapi uvicorn llama-cpp-python
+ESITAI_GGUF=modeller/gemma-4-E4B-it-Q4_K_M.gguf ESITAI_WHISPER=deepdml/faster-whisper-large-v3-turbo-ct2 \
+  python -m asistan.telefon_deneme ogrenci1.wav ogrenci2.wav --kaydet arama.wav
+```
+
+**TK ile bağlantı:** Twilio numarasının Voice webhook'u `https://<sunucu>/telefon/twiml?ogrenci_ref=<opak-kimlik>` olur. Gerekli ortam değişkenleri `ESITAI_GENEL_ADRES`, `ESITAI_TELEFON_ANAHTARI` ve `TWILIO_AUTH_TOKEN`; ayrıntılar `asistan/telefon_servis.py` başında.

@@ -37,7 +37,11 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("esitai.servis")
 
 asistan = SmsAsistani(sorular=soru_bankasi_yukle(os.environ.get("ESITAI_SORU_BANKASI") or None))
-app = FastAPI(title="EşitAI SMS asistanı", version="0.1")
+app = FastAPI(title="EşitAI SMS ve telefon asistanı", version="0.2")
+
+from .telefon_servis import router as telefon_router  # noqa: E402
+
+app.include_router(telefon_router)
 
 
 class SmsGirdi(BaseModel):
