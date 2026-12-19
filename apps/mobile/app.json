@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "EşitAI",
+    "slug": "esitai",
+    "scheme": "esitai",
+    "version": "0.1.0",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-sqlite"]
+  }
+}

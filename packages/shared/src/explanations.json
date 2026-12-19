@@ -1,0 +1,38 @@
+{
+  "parts": {
+    "explain": [
+      "Bir kâğıdı 8 eşit parçaya ayır. Üçünü boya. Alttaki 8 bütün parçaları, üstteki 3 boyadığın parçaları sayar. Bunu 3/8 diye yazarız.",
+      "3/8 kesrinde pay 3, payda 8. Önce bütünün kaç eşit parçaya ayrıldığını, sonra bu parçalardan kaçının seçildiğini bul.",
+      "3/8 ile 3/10 aynı sayıda parça gösterir. Bütünler eşitse sekizde birlik parça daha büyüktür. Parçanın boyunu payda, kaç parça aldığını pay belirler."
+    ],
+    "alternate": [
+      "Sayı doğrusunda 0 ile 1 arasını 8 eşit adıma böl. Sıfırdan 3 adım ilerle. Geldiğin yer 3/8. Adım sayın pay, bir bütüne ulaşmak için gereken adım sayısı payda.",
+      "Bir saatin 60 dakikasından 15 dakika geçtiğinde 15/60 saat geçmiştir. Geçen süreyi üste, bir saatteki dakika sayısını alta yaz.",
+      "Bir tam turu 8 adıma bölersen 11 adımda bir tur ve 3 adım atarsın. 11/8 = 1 + 3/8. Pay, paydadan büyük de olabilir."
+    ]
+  },
+  "equal": {
+    "explain": [
+      "Bir elmanın yarısını al. Bu yarıyı ikiye bölersen iki çeyreğin olur. Miktar değişmedi. 1/2 = 2/4.",
+      "Payı ve paydayı aynı pozitif tam sayıyla çarp. Örneğin 1/2 kesrini 3 ile genişletince 3/6 olur. Parçalar küçüldü ama sayıları arttı.",
+      "İki kesri ortak paydaya getir. 4/6 ve 6/9 kesirlerini 18 paydasında yazınca ikisi de 12/18 olur. Bu yüzden denktirler."
+    ],
+    "alternate": [
+      "0 ile 1 arasındaki yolun ortasında dur. Yolu 2 eşit adıma bölersen ilk adımda, 6 eşit adıma bölersen üçüncü adımda aynı yere gelirsin. 1/2 = 3/6.",
+      "6 boncuğun 3 tanesi mavi. Aynı renkteki boncukları üçer üçer grupla. İki gruptan biri mavi. 3/6 sadeleşince 1/2 olur.",
+      "Kesri bölme işlemi gibi oku. 3 ÷ 4 ile 6 ÷ 8 işlemlerinin ikisi de 0,75 verir. Aynı sayıyı gösteren bu kesirler denktir."
+    ]
+  },
+  "compare": {
+    "explain": [
+      "Aynı boy iki şeridi beşer eşit parçaya ayır. Birinde 4, diğerinde 2 parça boya. 4 boyalı parça daha çok yer kaplar. 4/5 > 2/5.",
+      "Paydalar eşitse parçaların boyu aynıdır. Payı daha büyük olan kesir daha büyüktür. Paylar eşitse pozitif kesirlerde paydası küçük olan daha büyüktür.",
+      "2/3 ile 5/6 için ortak payda 6 olur. 2/3 = 4/6 ve 4/6 < 5/6. İlk kesri genişleterek parça boylarını eşitledik."
+    ],
+    "alternate": [
+      "Bir yarışı 5 eşit etaba böl. Dördüncü etabı bitiren, ikinci etabı bitirenden ileridedir. Sayı doğrusunda da 4/5, 2/5’in sağındadır.",
+      "Yarımı ölçü al. 3/8 yarımdan küçük, 5/8 yarımdan büyük. Çünkü yarım 4/8 eder. Demek ki 3/8 < 5/8.",
+      "Bütüne ne kadar kaldığına bak. 7/8 için 1/8, 5/6 için 1/6 eksik. 1/8 daha küçük olduğundan 7/8 bütüne daha yakın ve daha büyük."
+    ]
+  }
+}

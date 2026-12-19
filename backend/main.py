@@ -1,0 +1,63 @@
+"""Sample assistants. Account data and progress are handled by Supabase."""
+import json
+from pathlib import Path
+from typing import Literal
+from pydantic import BaseModel, ConfigDict, Field
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from materials import router as materials_router
+
+app = FastAPI(title="EşitAI yerel demo")
+app.include_router(materials_router)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[f"http://{host}:{port}" for host in ("localhost", "127.0.0.1") for port in (3000, 3100)],
+    allow_methods=["POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+class ExampleRequest(BaseModel):
+    topic: Literal["parts", "equal", "compare"]
+    channel: Literal["app", "sms", "phone"]
+
+
+@app.post("/demo/assistants/{assistant}")
+def example(assistant: Literal["general", "access"], data: ExampleRequest):
+    text = {
+        "parts": "Pay seçilen parça sayısı, payda toplam eşit parça sayısıdır.",
+        "equal": "1/2 ve 2/4 aynı miktarı gösterir.",
+        "compare": "Paydalar eşitse payı büyük olan kesir daha büyüktür.",
+    }
+    return {"assistant": assistant, "channel": data.channel, "sample": True, "text": text[data.topic]}
+
+
+EXPLANATIONS = json.loads(
+    (Path(__file__).resolve().parents[1] / "packages/shared/src/explanations.json")
+    .read_text(encoding="utf-8")
+)
+
+
+class TeachingRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    topic: Literal["parts", "equal", "compare"]
+    action: Literal["explain", "alternate"]
+    level: int = Field(strict=True, ge=0, le=2)
+
+
+class TeachingResponse(BaseModel):
+    source: Literal["sample", "model"]
+    text: str = Field(min_length=1, max_length=1200)
+
+
+def teach(data: TeachingRequest) -> TeachingResponse:
+    """Replace this provider when the general teaching model is ready."""
+    return TeachingResponse(
+        source="sample", text=EXPLANATIONS[data.topic][data.action][data.level]
+    )
+
+
+@app.post("/v1/assistants/general")
+def general(data: TeachingRequest) -> TeachingResponse:
+    return teach(data)

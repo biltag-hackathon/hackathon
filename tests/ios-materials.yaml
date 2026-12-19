@@ -1,0 +1,94 @@
+appId: host.exp.Exponent
+---
+- runFlow:
+    when:
+      visible:
+        id: tab-classes
+    commands:
+      - tapOn:
+          id: account
+      - tapOn:
+          id: logout
+      - assertVisible: "Giriş yap"
+- tapOn:
+    id: account
+- tapOn:
+    id: email
+- inputText: "${EMAIL}"
+- tapOn:
+    id: password
+- inputText: "${PASSWORD}"
+- tapOn:
+    id: submit
+- waitForAnimationToEnd
+- tapOn:
+    text: "Sonra"
+    optional: true
+- runFlow:
+    when:
+      true: ${ROLE == 'student'}
+    commands:
+      - tapOn:
+          id: courseCard
+      - assertVisible: "Slayt 1 · 1 / 2"
+      - assertVisible: "Önerilen düzey · Adım adım"
+      - tapOn:
+          id: material-next
+      - assertVisible: "Slayt 2 · 2 / 2"
+      - tapOn:
+          id: material-prev
+      - scrollUntilVisible:
+          element:
+            text: "boyalı"
+          centerElement: true
+      - tapOn: "boyalı"
+      - assertVisible: "Doğru!"
+      - assertVisible: "1 / 1 doğru"
+- runFlow:
+    when:
+      true: ${ROLE == 'teacher'}
+    commands:
+      - tapOn:
+          id: sourceCreate
+      - tapOn:
+          id: material-note
+      - inputText: "Kesirler. 8 dilimden 3 dilim 3/8 eder."
+      - hideKeyboard
+      - tapOn:
+          id: material-title
+      - inputText: "Mobil ders"
+      - pressKey: Enter
+      - scrollUntilVisible:
+          element:
+            id: material-goal
+          centerElement: true
+      - tapOn:
+          id: material-goal
+      - inputText: "Kesirleri oku"
+      - pressKey: Enter
+      - waitForAnimationToEnd
+      - tapOn:
+          id: material-prepare
+      - assertVisible: "Materyal önizlemesi"
+      - assertVisible: "Kesirleri oku"
+      - scrollUntilVisible:
+          element:
+            id: material-approve
+          centerElement: true
+      - tapOn:
+          id: material-approve
+      - tapOn:
+          id: courseRoom
+      - swipe:
+          start: "50%, 72%"
+          end: "50%, 40%"
+          duration: 620
+      - waitForAnimationToEnd
+      - tapOn:
+          id: courseSave
+      - assertVisible: "Ders seçilen sınıflara atandı."
+- tapOn:
+    id: account
+- tapOn:
+    id: logout
+- assertVisible: "Giriş yap"

@@ -1,0 +1,14 @@
+# Expo Go, ders ana ekranı açıkken çalıştırılır.
+appId: host.exp.Exponent
+---
+- tapOn:
+    id: "lesson-equal"
+- tapOn: "Teste başla|Testi tekrar çöz"
+- tapOn: "B.*2/4"
+- tapOn: "Sonraki soru"
+- tapOn: "A.*6"
+- tapOn: "Sonraki soru"
+- tapOn: "C.*1/2"
+- tapOn: "Sonucu gör"
+- assertVisible: "3 / 3 doğru"
+- tapOn: "Derslerim"
