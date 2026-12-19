@@ -8,6 +8,11 @@ Ortam değişkenleri:
       Gemma 4 vLLM/Ollama'da varsayılan olarak düşünme moduna girip kısa token bütçesini düşünmeye
       harcayabiliyor ve boş cevap dönüyor; "none" bunu kapatır.
 
+Gemini (varsayılan): adres ve model verilmemişse GEMINI_API_KEY ile Gemini'nin OpenAI uyumlu
+ucuna bağlanır. GEMINI_MODEL (varsayılan gemini-3.5-flash-lite), GEMINI_REASONING (varsayılan
+"minimal"; Gemini 3 ve sonrasında düşünme kapatılamaz, "none" yalnızca 2.5'te çalışır).
+Ayarlar depo kökündeki .env dosyasından da okunur. Gemma'ya dönmek için ESITAI_MODEL_URL verin.
+
 Ortak istemci: ESITAI_MODEL_* boşsa Temel'in RAG servisindeki adlar (ESITAI_LLM_URL,
 ESITAI_LLM_MODEL, ESITAI_LLM_TIMEOUT, ESITAI_LLM_DUSUNME) okunur; iki servis tek
 model sunucusunu aynı ayarlarla kullanabilir.
@@ -28,17 +33,52 @@ def _ortam(ad, varsayilan=None):
     return varsayilan
 
 
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+
+def _env_dosyasi():
+    """Depo kökündeki .env'den GEMINI_* ayarlarını okur (gerçek ortam değişkenleri önceliklidir).
+    pytest altında okunmaz; testler ağa çıkmaz."""
+    import sys
+    from pathlib import Path
+    if "pytest" in sys.modules:
+        return
+    yol = Path(__file__).resolve().parents[2] / ".env"
+    if not yol.exists():
+        return
+    for satir in yol.read_text(encoding="utf-8").splitlines():
+        satir = satir.strip()
+        if satir and not satir.startswith("#") and "=" in satir:
+            a, d = satir.split("=", 1)
+            os.environ.setdefault(a.strip(), d.strip().strip('"').strip("'"))
+
+
+_env_dosyasi()
+
+
 class ModelHatasi(Exception):
     pass
+
+
+def _ortam_anahtar():
+    return os.environ.get("ESITAI_MODEL_ANAHTAR") or os.environ.get("ESITAI_LLM_KEY")
 
 
 class OpenAIIstemci:
     def __init__(self, url=None, model=None, zaman_asimi=None, max_token=96, sicaklik=0.3):
         self.url = (url if url is not None else _ortam("URL", "")).rstrip("/")
-        self.model = model or _ortam("ADI", "esitai")
+        self.anahtar = _ortam_anahtar()
+        self.gemini = not self.url and url is None and bool(os.environ.get("GEMINI_API_KEY"))
+        if self.gemini:
+            self.url = GEMINI_URL
+            self.anahtar = os.environ["GEMINI_API_KEY"]
+        self.model = model or (os.environ.get("GEMINI_MODEL") or GEMINI_MODEL if self.gemini else _ortam("ADI", "esitai"))
         self.zaman_asimi = float(zaman_asimi or _ortam("ZAMAN_ASIMI", 15))
-        self.max_token, self.sicaklik = max_token, sicaklik
-        self.dusunme = _ortam("DUSUNME", "none") or None
+        # Gemini'de düşünme tokenları da bu sınıra sayılabilir; SMS süzgeci metni zaten kısaltır.
+        self.max_token, self.sicaklik = (max(max_token, 512) if self.gemini else max_token), sicaklik
+        self.dusunme = (os.environ.get("GEMINI_REASONING", "minimal") if self.gemini
+                        else _ortam("DUSUNME", "none")) or None
 
     @property
     def acik(self):
@@ -52,7 +92,10 @@ class OpenAIIstemci:
         if self.dusunme:
             govde["reasoning_effort"] = self.dusunme
         govde = json.dumps(govde).encode()
-        istek = urllib.request.Request(self.url + "/chat/completions", govde, {"Content-Type": "application/json"})
+        basliklar = {"Content-Type": "application/json"}
+        if self.anahtar:
+            basliklar["Authorization"] = "Bearer " + self.anahtar
+        istek = urllib.request.Request(self.url + "/chat/completions", govde, basliklar)
         t0 = time.time()
         try:
             with urllib.request.urlopen(istek, timeout=self.zaman_asimi) as y:

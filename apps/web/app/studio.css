@@ -1451,3 +1451,69 @@
     box-shadow: 0 10px 23px -9px #2228643d;
   }
 }
+
+/* Grade → course → unit library */
+.gradePicker {
+  margin: 0 0 22px;
+  padding: 22px;
+  background: #f1faf7;
+  border: 1px solid #b9dcd2;
+  border-radius: 20px;
+}
+.gradePicker h2 {
+  margin: 0 0 4px;
+  font-size: 1.3em;
+}
+.gradePicker p {
+  margin: 0 0 14px;
+  color: #3f5a6b;
+}
+.gradePicker .filters {
+  margin-bottom: 0;
+}
+.gradeFilters {
+  margin-bottom: 10px;
+}
+.courseBlock {
+  margin: 8px 0 30px;
+}
+.courseBlock > h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--tone);
+  font-size: 1.15em;
+}
+.courseBlock > h2 svg {
+  width: 20px;
+}
+.unitBlock {
+  margin: 0 0 18px;
+}
+.unitBlock h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 1.02em;
+}
+.unitBlock h3 span {
+  color: #52697a;
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.unitBlock h3 em {
+  font-style: normal;
+  font-size: 0.78em;
+  padding: 3px 9px;
+  border-radius: 9px;
+  background: #eef2f5;
+  color: #52697a;
+}

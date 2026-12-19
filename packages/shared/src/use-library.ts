@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { App } from "./index";
 import { catalogue, topics, respond, suggestions } from "./library";
 import type { Preferences } from "./learning";
+import { coursesFor, gradeLevel } from "./curriculum";
 
 export function useLibrary(
   s: App,
@@ -12,7 +13,14 @@ export function useLibrary(
   const [query, search] = useState(""),
     [filter, setFilter] = useState(-1),
     [saved, toggle] = useState(false),
-    [current, show] = useState<string | undefined>();
+    [current, show] = useState<string | undefined>(),
+    [shown, browse] = useState<number | undefined>();
+  // A learning profile decides the grade; otherwise the device remembers it.
+  const grade = gradeLevel(prefs?.grade ?? p.grade);
+  const viewing = shown ?? grade ?? 5;
+  const courses = coursesFor(viewing);
+  const gradeSubjects = courses.map((c) => c.subject);
+  const subject = gradeSubjects.includes(filter) ? filter : -1;
   const t = topics.find((item) => item.id === current);
   const [testing, start] = useState(false),
     [review, feedback] = useState(false);
@@ -20,7 +28,7 @@ export function useLibrary(
   const complete = !!t && row.length === t.questions.length;
   const index = review ? row.length - 1 : row.length;
   const question = t?.questions[index];
-  const rank = suggestions(prefs);
+  const rank = suggestions(prefs, grade);
   const featured = rank.filter((t) => p.bookmarks.includes(t.id));
   const suggested = rank.filter(
     (t) =>
@@ -40,12 +48,27 @@ export function useLibrary(
       .replace(/ı/g, "i")
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
+  const fits = (item: (typeof catalogue)[number]) =>
+    (!saved || p.bookmarks.includes(item.id)) &&
+    comparable(item.title).includes(comparable(query.trim()));
+  const narrowed = saved || !!query.trim();
+  // Course → unit → topics of the grade on screen. Empty units stay visible
+  // as "Yakında" unless the learner is searching.
+  const sections = courses
+    .filter((c) => subject < 0 || c.subject === subject)
+    .map((c) => ({
+      subject: c.subject,
+      units: c.units
+        .map((u) => ({ ...u, items: u.items.filter(fits) }))
+        .filter((u) => !narrowed || u.items.length),
+    }))
+    .filter((c) => c.units.length);
   const matches = catalogue
     .filter(
       (item) =>
-        (filter < 0 || filter === item.subject) &&
-        (!saved || p.bookmarks.includes(item.id)) &&
-        comparable(item.title).includes(comparable(query.trim())),
+        item.level === viewing &&
+        (subject < 0 || subject === item.subject) &&
+        fits(item),
     )
     .sort(
       (a, b) =>
@@ -65,8 +88,32 @@ export function useLibrary(
   return {
     query,
     search,
-    filter,
+    filter: subject,
     setFilter,
+    grade,
+    fromProfile: prefs?.grade !== undefined,
+    viewing,
+    browse(n: number) {
+      browse(n === grade ? undefined : n);
+      setFilter(-1);
+    },
+    setGrade(n?: number) {
+      s.updatePractice((p) => ({ ...p, grade: n }));
+      browse(undefined);
+      setFilter(-1);
+    },
+    courses,
+    gradeSubjects,
+    sections,
+    narrowed,
+    openCourse(n: number) {
+      search("");
+      toggle(false);
+      browse(undefined);
+      setFilter(n);
+      show(undefined);
+      top();
+    },
     saved,
     toggle,
     t,
@@ -87,6 +134,7 @@ export function useLibrary(
       search("");
       setFilter(-1);
       toggle(false);
+      browse(undefined);
     },
     bookmark(id: string) {
       s.updatePractice((p) => ({

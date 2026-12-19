@@ -1,10 +1,10 @@
 import { Text, Typography } from "./type";
 import { subjects, swatches } from "@esitai/shared/src/library";
-import { Games, Overview, Library } from "./studio";
+import { Games, Overview, Library, GradePicker, CourseCards } from "./studio";
 import { useLibrary } from "@esitai/shared/src/use-library";
 import { setForeground } from "@esitai/shared/src/polling";
 import { BannerFill, Completion } from "./surface";
-import { useMemo, useEffect, useRef } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import {
   AppState,
   useWindowDimensions,
@@ -156,6 +156,9 @@ function Student({
   const shelf = useLibrary(s, prefs, () =>
     ref.current?.scrollTo({ y: 0, animated: false }),
   );
+  const [picking, setPicking] = useState(false);
+  // The fraction pilot belongs to 5th grade; other grades see their courses.
+  const fractions = teacher || shelf.grade === undefined || shelf.grade === 5;
   const tabs = profile ? (teacher ? 8 : 9) : 6;
   const wrapTabs = width < tabs * 70 * textScale;
   const columns = wrapTabs ? Math.ceil(tabs / 2) : tabs;
@@ -382,6 +385,17 @@ function Student({
                 {v.status}
               </Text>
             </View>
+            {home && !teacher && (shelf.grade === undefined || picking) && (
+              <GradePicker
+                r={r}
+                current={shelf.grade}
+                choose={(n) => {
+                  shelf.setGrade(n);
+                  setPicking(false);
+                }}
+                cancel={picking ? () => setPicking(false) : undefined}
+              />
+            )}
             {(home || progress) && (
               <Overview
                 s={s}
@@ -394,7 +408,7 @@ function Student({
             )}
             {home || progress ? (
               <>
-                {progress && (
+                {progress && fractions && (
                   <View
                     style={[
                       c.hero,
@@ -467,112 +481,132 @@ function Student({
                     }
                   />
                 )}
-                <View style={[c.row, { flexWrap: "wrap", gap: 8 }]}>
-                  <Text style={[f(width < 380 ? 18 : 20), c.bold]}>
-                    {home
-                      ? teacher
-                        ? "Ders materyalleri"
-                        : "Kesirlerin dünyası"
-                      : "Kesir sonuçları"}
-                  </Text>
-                  <View style={{ gap: 5, alignItems: "flex-end" }}>
-                    <Text style={[c.meta, { fontSize: 12 }]}>
-                      {done} / {lessons.length} tamamlandı
-                    </Text>
-                    <View
-                      style={{
-                        width: 94,
-                        height: 6,
-                        borderRadius: 3,
-                        backgroundColor: "#dbe6e9",
-                      }}
-                    >
-                      <View
-                        style={{
-                          width: ((done / lessons.length) * 100 +
-                            "%") as `${number}%`,
-                          height: 6,
-                          borderRadius: 3,
-                          backgroundColor: "#0b967f",
-                        }}
-                      />
-                    </View>
-                  </View>
-                </View>
-                {lessons.map((l, i) => {
-                  const label = studyLesson(i, r, prefs).title,
-                    best = s.scores[l.id],
-                    answered = s.answers[l.id]?.length ?? 0;
-                  return (
-                    <Pressable
-                      accessibilityRole="button"
-                      key={l.id}
-                      testID={"lesson-" + l.id}
-                      accessibilityLabel={
-                        label +
-                        (best === undefined ? "" : ", " + best + " doğru")
-                      }
-                      style={[
-                        c.card,
-                        r.contrast && { borderColor: "black", borderWidth: 2 },
-                      ]}
-                      onPress={() => open(i)}
-                    >
-                      <View
-                        style={{
-                          backgroundColor: wash[i],
-                          width: focus ? "4%" : "25%",
-                          justifyContent: "center",
-                          alignItems: "center",
-                        }}
-                      >
-                        {!focus && (
-                          <SvgXml width="85%" height={72} xml={art[i]} />
-                        )}
-                      </View>
-                      <View style={{ flex: 1, gap: 7, padding: 12 }}>
-                        <Text
-                          style={[f(width < 355 ? 15 : 16), c.bold]}
-                          accessibilityLanguage={m.en ? "en-US" : "tr-TR"}
-                        >
-                          {label}
+                {home && !teacher && shelf.grade !== undefined && (
+                  <CourseCards
+                    s={s}
+                    r={r}
+                    shelf={shelf}
+                    change={() =>
+                      shelf.fromProfile ? go("profile") : setPicking(true)
+                    }
+                  />
+                )}
+                {fractions && (
+                  <>
+                    <View style={[c.row, { flexWrap: "wrap", gap: 8 }]}>
+                      <Text style={[f(width < 380 ? 18 : 20), c.bold]}>
+                        {home
+                          ? teacher
+                            ? "Ders materyalleri"
+                            : "Kesirlerin dünyası"
+                          : "Kesir sonuçları"}
+                      </Text>
+                      <View style={{ gap: 5, alignItems: "flex-end" }}>
+                        <Text style={[c.meta, { fontSize: 12 }]}>
+                          {done} / {lessons.length} tamamlandı
                         </Text>
-                        <View style={c.inline}>
-                          <Clock3 size={15} color={pine} />
-                          <Text style={c.meta}>
-                            {l.minutes} dk ·{" "}
-                            {best !== undefined
-                              ? best + "/" + l.questions.length + " doğru"
-                              : answered
-                                ? answered +
-                                  "/" +
-                                  l.questions.length +
-                                  " yanıtlandı"
-                                : l.questions.length + " soru"}
-                          </Text>
+                        <View
+                          style={{
+                            width: 94,
+                            height: 6,
+                            borderRadius: 3,
+                            backgroundColor: "#dbe6e9",
+                          }}
+                        >
+                          <View
+                            style={{
+                              width: ((done / lessons.length) * 100 +
+                                "%") as `${number}%`,
+                              height: 6,
+                              borderRadius: 3,
+                              backgroundColor: "#0b967f",
+                            }}
+                          />
                         </View>
                       </View>
-                      <View
-                        style={{ paddingRight: 10, justifyContent: "center" }}
-                      >
-                        {best !== undefined ? (
-                          <View style={c.completed}>
-                            <Check size={17} color="white" />
-                          </View>
-                        ) : (
+                    </View>
+                    {lessons.map((l, i) => {
+                      const label = studyLesson(i, r, prefs).title,
+                        best = s.scores[l.id],
+                        answered = s.answers[l.id]?.length ?? 0;
+                      return (
+                        <Pressable
+                          accessibilityRole="button"
+                          key={l.id}
+                          testID={"lesson-" + l.id}
+                          accessibilityLabel={
+                            label +
+                            (best === undefined ? "" : ", " + best + " doğru")
+                          }
+                          style={[
+                            c.card,
+                            r.contrast && {
+                              borderColor: "black",
+                              borderWidth: 2,
+                            },
+                          ]}
+                          onPress={() => open(i)}
+                        >
                           <View
-                            style={[
-                              c.completed,
-                              { backgroundColor: "#e8f5f1" },
-                            ]}
+                            style={{
+                              backgroundColor: wash[i],
+                              width: focus ? "4%" : "25%",
+                              justifyContent: "center",
+                              alignItems: "center",
+                            }}
                           >
-                            <ArrowRight size={17} color={pine} />
+                            {!focus && (
+                              <SvgXml width="85%" height={72} xml={art[i]} />
+                            )}
                           </View>
-                        )}
-                      </View>
-                    </Pressable>
-                  );
-                })}
+                          <View style={{ flex: 1, gap: 7, padding: 12 }}>
+                            <Text
+                              style={[f(width < 355 ? 15 : 16), c.bold]}
+                              accessibilityLanguage={m.en ? "en-US" : "tr-TR"}
+                            >
+                              {label}
+                            </Text>
+                            <View style={c.inline}>
+                              <Clock3 size={15} color={pine} />
+                              <Text style={c.meta}>
+                                {l.minutes} dk ·{" "}
+                                {best !== undefined
+                                  ? best + "/" + l.questions.length + " doğru"
+                                  : answered
+                                    ? answered +
+                                      "/" +
+                                      l.questions.length +
+                                      " yanıtlandı"
+                                    : l.questions.length + " soru"}
+                              </Text>
+                            </View>
+                          </View>
+                          <View
+                            style={{
+                              paddingRight: 10,
+                              justifyContent: "center",
+                            }}
+                          >
+                            {best !== undefined ? (
+                              <View style={c.completed}>
+                                <Check size={17} color="white" />
+                              </View>
+                            ) : (
+                              <View
+                                style={[
+                                  c.completed,
+                                  { backgroundColor: "#e8f5f1" },
+                                ]}
+                              >
+                                <ArrowRight size={17} color={pine} />
+                              </View>
+                            )}
+                          </View>
+                        </Pressable>
+                      );
+                    })}
+                  </>
+                )}
                 {home && !teacher && shelf.picks.length > 0 && (
                   <>
                     <View style={[c.row, { flexWrap: "wrap" }]}>
