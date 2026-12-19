@@ -15,7 +15,7 @@
     {
       "label": "A\u015fama 1. Proje analizi ve planlama",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L39",
+      "source_location": "L56",
       "file_type": "document",
       "community": 8,
       "norm_label": "asama 1. proje analizi ve planlama",
@@ -24,61 +24,61 @@
     {
       "label": "1.1 Proje kapsam\u0131n\u0131 kesinle\u015ftirme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L43",
+      "source_location": "L60",
       "file_type": "document",
       "community": 8,
-      "norm_label": "1.1 proje kapsam\u0131n\u0131 kesinlestirme",
-      "id": "task_1_1"
+      "id": "task_1_1",
+      "norm_label": "1.1 proje kapsam\u0131n\u0131 kesinlestirme"
     },
     {
       "label": "1.2 Kullan\u0131c\u0131 rollerini belirleme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L44",
+      "source_location": "L61",
       "file_type": "document",
       "community": 8,
-      "norm_label": "1.2 kullan\u0131c\u0131 rollerini belirleme",
-      "id": "task_1_2"
+      "id": "task_1_2",
+      "norm_label": "1.2 kullan\u0131c\u0131 rollerini belirleme"
     },
     {
       "label": "1.3 Kullan\u0131c\u0131 senaryolar\u0131n\u0131 haz\u0131rlama",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L45",
+      "source_location": "L62",
       "file_type": "document",
       "community": 6,
-      "norm_label": "1.3 kullan\u0131c\u0131 senaryolar\u0131n\u0131 haz\u0131rlama",
-      "id": "task_1_3"
+      "id": "task_1_3",
+      "norm_label": "1.3 kullan\u0131c\u0131 senaryolar\u0131n\u0131 haz\u0131rlama"
     },
     {
       "label": "1.4 Hackathon MVP kapsam\u0131n\u0131 belirleme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L46",
+      "source_location": "L63",
       "file_type": "document",
       "community": 8,
-      "norm_label": "1.4 hackathon mvp kapsam\u0131n\u0131 belirleme",
-      "id": "task_1_4"
+      "id": "task_1_4",
+      "norm_label": "1.4 hackathon mvp kapsam\u0131n\u0131 belirleme"
     },
     {
       "label": "1.5 Kullan\u0131lacak teknolojileri ara\u015ft\u0131rma",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L47",
+      "source_location": "L64",
       "file_type": "document",
       "community": 8,
-      "norm_label": "1.5 kullan\u0131lacak teknolojileri arast\u0131rma",
-      "id": "task_1_5"
+      "id": "task_1_5",
+      "norm_label": "1.5 kullan\u0131lacak teknolojileri arast\u0131rma"
     },
     {
       "label": "1.6 \u00dccretsiz servisleri ve maliyetleri de\u011ferlendirme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L48",
+      "source_location": "L65",
       "file_type": "document",
       "community": 8,
-      "norm_label": "1.6 ucretsiz servisleri ve maliyetleri degerlendirme",
-      "id": "task_1_6"
+      "id": "task_1_6",
+      "norm_label": "1.6 ucretsiz servisleri ve maliyetleri degerlendirme"
     },
     {
       "label": "A\u015fama 2. Sistem mimarisi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L52",
+      "source_location": "L73",
       "file_type": "document",
       "community": 0,
       "norm_label": "asama 2. sistem mimarisi",
@@ -87,70 +87,70 @@
     {
       "label": "2.1 Frontend ve backend mimarisi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L56",
+      "source_location": "L77",
       "file_type": "document",
       "community": 0,
-      "norm_label": "2.1 frontend ve backend mimarisi",
-      "id": "task_2_1"
+      "id": "task_2_1",
+      "norm_label": "2.1 frontend ve backend mimarisi"
     },
     {
       "label": "2.2 Veritaban\u0131 tasar\u0131m\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L57",
+      "source_location": "L78",
       "file_type": "document",
       "community": 0,
-      "norm_label": "2.2 veritaban\u0131 tasar\u0131m\u0131",
-      "id": "task_2_2"
+      "id": "task_2_2",
+      "norm_label": "2.2 veritaban\u0131 tasar\u0131m\u0131"
     },
     {
       "label": "2.3 Yapay zek\u00e2 mimarisi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L58",
+      "source_location": "L79",
       "file_type": "document",
       "community": 0,
-      "norm_label": "2.3 yapay zeka mimarisi",
-      "id": "task_2_3"
+      "id": "task_2_3",
+      "norm_label": "2.3 yapay zeka mimarisi"
     },
     {
       "label": "2.4 \u0130ki asistan aras\u0131ndaki ileti\u015fim",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L59",
+      "source_location": "L80",
       "file_type": "document",
       "community": 0,
-      "norm_label": "2.4 iki asistan aras\u0131ndaki iletisim",
-      "id": "task_2_4"
+      "id": "task_2_4",
+      "norm_label": "2.4 iki asistan aras\u0131ndaki iletisim"
     },
     {
-      "label": "2.5 SMS ve telefon altyap\u0131s\u0131",
+      "label": "2.5 SMS ge\u00e7idi ve telefon g\u00f6r\u00fc\u015fmesi altyap\u0131s\u0131n\u0131n kurulmas\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L60",
+      "source_location": "L81",
       "file_type": "document",
       "community": 0,
-      "norm_label": "2.5 sms ve telefon altyap\u0131s\u0131",
-      "id": "task_2_5"
+      "id": "task_2_5",
+      "norm_label": "2.5 sms gecidi ve telefon gorusmesi altyap\u0131s\u0131n\u0131n kurulmas\u0131"
     },
     {
       "label": "2.6 Dosya depolama sistemi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L61",
+      "source_location": "L82",
       "file_type": "document",
       "community": 0,
-      "norm_label": "2.6 dosya depolama sistemi",
-      "id": "task_2_6"
+      "id": "task_2_6",
+      "norm_label": "2.6 dosya depolama sistemi"
     },
     {
       "label": "2.7 G\u00fcvenlik ve ki\u015fisel verilerin korunmas\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L62",
+      "source_location": "L83",
       "file_type": "document",
       "community": 6,
-      "norm_label": "2.7 guvenlik ve kisisel verilerin korunmas\u0131",
-      "id": "task_2_7"
+      "id": "task_2_7",
+      "norm_label": "2.7 guvenlik ve kisisel verilerin korunmas\u0131"
     },
     {
       "label": "A\u015fama 3. UI/UX tasar\u0131m\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L70",
+      "source_location": "L92",
       "file_type": "document",
       "community": 4,
       "norm_label": "asama 3. ui/ux tasar\u0131m\u0131",
@@ -159,70 +159,70 @@
     {
       "label": "3.1 Logo ve kurumsal kimlik",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L74",
+      "source_location": "L96",
       "file_type": "document",
       "community": 4,
-      "norm_label": "3.1 logo ve kurumsal kimlik",
-      "id": "task_3_1"
+      "id": "task_3_1",
+      "norm_label": "3.1 logo ve kurumsal kimlik"
     },
     {
       "label": "3.2 Renk paleti ve tipografi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L75",
+      "source_location": "L97",
       "file_type": "document",
       "community": 4,
-      "norm_label": "3.2 renk paleti ve tipografi",
-      "id": "task_3_2"
+      "id": "task_3_2",
+      "norm_label": "3.2 renk paleti ve tipografi"
     },
     {
       "label": "3.3 \u00d6\u011frenci ekranlar\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L76",
+      "source_location": "L98",
       "file_type": "document",
       "community": 4,
-      "norm_label": "3.3 ogrenci ekranlar\u0131",
-      "id": "task_3_3"
+      "id": "task_3_3",
+      "norm_label": "3.3 ogrenci ekranlar\u0131"
     },
     {
       "label": "3.4 \u00d6\u011fretmen ekranlar\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L77",
+      "source_location": "L99",
       "file_type": "document",
       "community": 3,
-      "norm_label": "3.4 ogretmen ekranlar\u0131",
-      "id": "task_3_4"
+      "id": "task_3_4",
+      "norm_label": "3.4 ogretmen ekranlar\u0131"
     },
     {
       "label": "3.5 Yapay zek\u00e2 sohbet ekran\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L78",
+      "source_location": "L100",
       "file_type": "document",
       "community": 4,
-      "norm_label": "3.5 yapay zeka sohbet ekran\u0131",
-      "id": "task_3_5"
+      "id": "task_3_5",
+      "norm_label": "3.5 yapay zeka sohbet ekran\u0131"
     },
     {
       "label": "3.6 Eri\u015filebilirlik tasar\u0131mlar\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L79",
+      "source_location": "L101",
       "file_type": "document",
       "community": 4,
-      "norm_label": "3.6 erisilebilirlik tasar\u0131mlar\u0131",
-      "id": "task_3_6"
+      "id": "task_3_6",
+      "norm_label": "3.6 erisilebilirlik tasar\u0131mlar\u0131"
     },
     {
       "label": "3.7 Mobil ve masa\u00fcst\u00fc uyumlulu\u011fu",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L80",
+      "source_location": "L102",
       "file_type": "document",
       "community": 4,
-      "norm_label": "3.7 mobil ve masaustu uyumlulugu",
-      "id": "task_3_7"
+      "id": "task_3_7",
+      "norm_label": "3.7 mobil ve masaustu uyumlulugu"
     },
     {
       "label": "A\u015fama 4. Temel platform",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L84",
+      "source_location": "L106",
       "file_type": "document",
       "community": 5,
       "norm_label": "asama 4. temel platform",
@@ -231,70 +231,70 @@
     {
       "label": "4.1 Proje kurulumu",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L88",
+      "source_location": "L110",
       "file_type": "document",
       "community": 5,
-      "norm_label": "4.1 proje kurulumu",
-      "id": "task_4_1"
+      "id": "task_4_1",
+      "norm_label": "4.1 proje kurulumu"
     },
     {
       "label": "4.2 Kay\u0131t ve giri\u015f sistemi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L89",
+      "source_location": "L111",
       "file_type": "document",
       "community": 5,
-      "norm_label": "4.2 kay\u0131t ve giris sistemi",
-      "id": "task_4_2"
+      "id": "task_4_2",
+      "norm_label": "4.2 kay\u0131t ve giris sistemi"
     },
     {
       "label": "4.3 \u00d6\u011frenci ve \u00f6\u011fretmen hesaplar\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L90",
+      "source_location": "L112",
       "file_type": "document",
       "community": 5,
-      "norm_label": "4.3 ogrenci ve ogretmen hesaplar\u0131",
-      "id": "task_4_3"
+      "id": "task_4_3",
+      "norm_label": "4.3 ogrenci ve ogretmen hesaplar\u0131"
     },
     {
       "label": "4.4 S\u0131n\u0131f olu\u015fturma",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L91",
+      "source_location": "L113",
       "file_type": "document",
       "community": 5,
-      "norm_label": "4.4 s\u0131n\u0131f olusturma",
-      "id": "task_4_4"
+      "id": "task_4_4",
+      "norm_label": "4.4 s\u0131n\u0131f olusturma"
     },
     {
       "label": "4.5 S\u0131n\u0131fa \u00f6\u011frenci ekleme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L92",
+      "source_location": "L114",
       "file_type": "document",
       "community": 5,
-      "norm_label": "4.5 s\u0131n\u0131fa ogrenci ekleme",
-      "id": "task_4_5"
+      "id": "task_4_5",
+      "norm_label": "4.5 s\u0131n\u0131fa ogrenci ekleme"
     },
     {
       "label": "4.6 Ders ve konu y\u00f6netimi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L93",
+      "source_location": "L115",
       "file_type": "document",
       "community": 5,
-      "norm_label": "4.6 ders ve konu yonetimi",
-      "id": "task_4_6"
+      "id": "task_4_6",
+      "norm_label": "4.6 ders ve konu yonetimi"
     },
     {
       "label": "4.7 Yetkilendirme sistemi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L94",
+      "source_location": "L116",
       "file_type": "document",
       "community": 6,
-      "norm_label": "4.7 yetkilendirme sistemi",
-      "id": "task_4_7"
+      "id": "task_4_7",
+      "norm_label": "4.7 yetkilendirme sistemi"
     },
     {
       "label": "A\u015fama 5. Dinamik \u00f6\u011frenci profili",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L98",
+      "source_location": "L120",
       "file_type": "document",
       "community": 2,
       "norm_label": "asama 5. dinamik ogrenci profili",
@@ -303,70 +303,70 @@
     {
       "label": "5.1 \u00d6\u011frenciyi tan\u0131ma anketi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L102",
+      "source_location": "L124",
       "file_type": "document",
       "community": 2,
-      "norm_label": "5.1 ogrenciyi tan\u0131ma anketi",
-      "id": "task_5_1"
+      "id": "task_5_1",
+      "norm_label": "5.1 ogrenciyi tan\u0131ma anketi"
     },
     {
       "label": "5.2 \u0130lgi alanlar\u0131 ve hobiler",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L103",
+      "source_location": "L125",
       "file_type": "document",
       "community": 2,
-      "norm_label": "5.2 ilgi alanlar\u0131 ve hobiler",
-      "id": "task_5_2"
+      "id": "task_5_2",
+      "norm_label": "5.2 ilgi alanlar\u0131 ve hobiler"
     },
     {
       "label": "5.3 Teknolojik imk\u00e2nlar",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L104",
+      "source_location": "L126",
       "file_type": "document",
       "community": 2,
-      "norm_label": "5.3 teknolojik imkanlar",
-      "id": "task_5_3"
+      "id": "task_5_3",
+      "norm_label": "5.3 teknolojik imkanlar"
     },
     {
       "label": "5.4 Eri\u015filebilirlik ihtiya\u00e7lar\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L105",
+      "source_location": "L127",
       "file_type": "document",
       "community": 2,
-      "norm_label": "5.4 erisilebilirlik ihtiyaclar\u0131",
-      "id": "task_5_4"
+      "id": "task_5_4",
+      "norm_label": "5.4 erisilebilirlik ihtiyaclar\u0131"
     },
     {
       "label": "5.5 Akademik seviye belirleme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L106",
+      "source_location": "L128",
       "file_type": "document",
       "community": 2,
-      "norm_label": "5.5 akademik seviye belirleme",
-      "id": "task_5_5"
+      "id": "task_5_5",
+      "norm_label": "5.5 akademik seviye belirleme"
     },
     {
       "label": "5.6 G\u00fcnl\u00fck \u00e7al\u0131\u015fma kapasitesi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L107",
+      "source_location": "L129",
       "file_type": "document",
       "community": 2,
-      "norm_label": "5.6 gunluk cal\u0131sma kapasitesi",
-      "id": "task_5_6"
+      "id": "task_5_6",
+      "norm_label": "5.6 gunluk cal\u0131sma kapasitesi"
     },
     {
       "label": "5.7 Otomatik profil g\u00fcncelleme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L108",
+      "source_location": "L130",
       "file_type": "document",
       "community": 2,
-      "norm_label": "5.7 otomatik profil guncelleme",
-      "id": "task_5_7"
+      "id": "task_5_7",
+      "norm_label": "5.7 otomatik profil guncelleme"
     },
     {
       "label": "A\u015fama 6. Ki\u015fiselle\u015ftirilmi\u015f E\u011fitim Asistan\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L112",
+      "source_location": "L134",
       "file_type": "document",
       "community": 7,
       "norm_label": "asama 6. kisisellestirilmis egitim asistan\u0131",
@@ -375,79 +375,79 @@
     {
       "label": "6.1 Yapay zek\u00e2 entegrasyonu",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L116",
+      "source_location": "L138",
       "file_type": "document",
       "community": 7,
-      "norm_label": "6.1 yapay zeka entegrasyonu",
-      "id": "task_6_1"
+      "id": "task_6_1",
+      "norm_label": "6.1 yapay zeka entegrasyonu"
     },
     {
       "label": "6.2 \u00d6\u011frenciye \u00f6zel ders anlat\u0131m\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L117",
+      "source_location": "L139",
       "file_type": "document",
       "community": 7,
-      "norm_label": "6.2 ogrenciye ozel ders anlat\u0131m\u0131",
-      "id": "task_6_2"
+      "id": "task_6_2",
+      "norm_label": "6.2 ogrenciye ozel ders anlat\u0131m\u0131"
     },
     {
       "label": "6.3 \u0130lgi alanlar\u0131na g\u00f6re \u00f6rnek olu\u015fturma",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L118",
+      "source_location": "L140",
       "file_type": "document",
       "community": 2,
-      "norm_label": "6.3 ilgi alanlar\u0131na gore ornek olusturma",
-      "id": "task_6_3"
+      "id": "task_6_3",
+      "norm_label": "6.3 ilgi alanlar\u0131na gore ornek olusturma"
     },
     {
       "label": "6.4 Seviyeye g\u00f6re soru olu\u015fturma",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L119",
+      "source_location": "L141",
       "file_type": "document",
       "community": 7,
-      "norm_label": "6.4 seviyeye gore soru olusturma",
-      "id": "task_6_4"
+      "id": "task_6_4",
+      "norm_label": "6.4 seviyeye gore soru olusturma"
     },
     {
       "label": "6.5 Cevap de\u011ferlendirme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L120",
+      "source_location": "L142",
       "file_type": "document",
       "community": 7,
-      "norm_label": "6.5 cevap degerlendirme",
-      "id": "task_6_5"
+      "id": "task_6_5",
+      "norm_label": "6.5 cevap degerlendirme"
     },
     {
       "label": "6.6 Alternatif anlat\u0131m y\u00f6ntemleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L121",
+      "source_location": "L143",
       "file_type": "document",
       "community": 7,
-      "norm_label": "6.6 alternatif anlat\u0131m yontemleri",
-      "id": "task_6_6"
+      "id": "task_6_6",
+      "norm_label": "6.6 alternatif anlat\u0131m yontemleri"
     },
     {
       "label": "6.7 Ki\u015fisel \u00e7al\u0131\u015fma ve telafi programlar\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L122",
+      "source_location": "L144",
       "file_type": "document",
       "community": 3,
-      "norm_label": "6.7 kisisel cal\u0131sma ve telafi programlar\u0131",
-      "id": "task_6_7"
+      "id": "task_6_7",
+      "norm_label": "6.7 kisisel cal\u0131sma ve telafi programlar\u0131"
     },
     {
       "label": "6.8 \u00d6\u011frenme ge\u00e7mi\u015fi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L123",
+      "source_location": "L145",
       "file_type": "document",
       "community": 0,
-      "norm_label": "6.8 ogrenme gecmisi",
-      "id": "task_6_8"
+      "id": "task_6_8",
+      "norm_label": "6.8 ogrenme gecmisi"
     },
     {
       "label": "A\u015fama 7. Ki\u015fisel Bilgi Haritas\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L127",
+      "source_location": "L151",
       "file_type": "document",
       "community": 1,
       "norm_label": "asama 7. kisisel bilgi haritas\u0131",
@@ -456,70 +456,70 @@
     {
       "label": "7.1 M\u00fcfredat ve konu ili\u015fkileri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L131",
+      "source_location": "L155",
       "file_type": "document",
       "community": 1,
-      "norm_label": "7.1 mufredat ve konu iliskileri",
-      "id": "task_7_1"
+      "id": "task_7_1",
+      "norm_label": "7.1 mufredat ve konu iliskileri"
     },
     {
       "label": "7.2 \u00d6n ko\u015ful bilgilerini belirleme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L132",
+      "source_location": "L156",
       "file_type": "document",
       "community": 1,
-      "norm_label": "7.2 on kosul bilgilerini belirleme",
-      "id": "task_7_2"
+      "id": "task_7_2",
+      "norm_label": "7.2 on kosul bilgilerini belirleme"
     },
     {
       "label": "7.3 \u00d6\u011frenme eksikliklerini tespit etme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L133",
+      "source_location": "L157",
       "file_type": "document",
       "community": 1,
-      "norm_label": "7.3 ogrenme eksikliklerini tespit etme",
-      "id": "task_7_3"
+      "id": "task_7_3",
+      "norm_label": "7.3 ogrenme eksikliklerini tespit etme"
     },
     {
       "label": "7.4 K\u00f6k neden analizi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L134",
+      "source_location": "L158",
       "file_type": "document",
       "community": 1,
-      "norm_label": "7.4 kok neden analizi",
-      "id": "task_7_4"
+      "id": "task_7_4",
+      "norm_label": "7.4 kok neden analizi"
     },
     {
       "label": "7.5 Kavram yan\u0131lg\u0131lar\u0131n\u0131 belirleme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L135",
+      "source_location": "L159",
       "file_type": "document",
       "community": 1,
-      "norm_label": "7.5 kavram yan\u0131lg\u0131lar\u0131n\u0131 belirleme",
-      "id": "task_7_5"
+      "id": "task_7_5",
+      "norm_label": "7.5 kavram yan\u0131lg\u0131lar\u0131n\u0131 belirleme"
     },
     {
       "label": "7.6 G\u00f6rsel bilgi haritas\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L136",
+      "source_location": "L160",
       "file_type": "document",
       "community": 1,
-      "norm_label": "7.6 gorsel bilgi haritas\u0131",
-      "id": "task_7_6"
+      "id": "task_7_6",
+      "norm_label": "7.6 gorsel bilgi haritas\u0131"
     },
     {
       "label": "7.7 Ki\u015fisel \u00f6\u011frenme rotas\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L137",
+      "source_location": "L161",
       "file_type": "document",
       "community": 1,
-      "norm_label": "7.7 kisisel ogrenme rotas\u0131",
-      "id": "task_7_7"
+      "id": "task_7_7",
+      "norm_label": "7.7 kisisel ogrenme rotas\u0131"
     },
     {
       "label": "A\u015fama 8. Kendini de\u011ferlendiren yapay zek\u00e2",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L141",
+      "source_location": "L165",
       "file_type": "document",
       "community": 7,
       "norm_label": "asama 8. kendini degerlendiren yapay zeka",
@@ -528,61 +528,61 @@
     {
       "label": "8.1 Anlat\u0131m y\u00f6ntemlerini kaydetme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L145",
+      "source_location": "L169",
       "file_type": "document",
       "community": 7,
-      "norm_label": "8.1 anlat\u0131m yontemlerini kaydetme",
-      "id": "task_8_1"
+      "id": "task_8_1",
+      "norm_label": "8.1 anlat\u0131m yontemlerini kaydetme"
     },
     {
       "label": "8.2 Anlat\u0131m \u00f6ncesi ve sonras\u0131 de\u011ferlendirme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L146",
+      "source_location": "L170",
       "file_type": "document",
       "community": 7,
-      "norm_label": "8.2 anlat\u0131m oncesi ve sonras\u0131 degerlendirme",
-      "id": "task_8_2"
+      "id": "task_8_2",
+      "norm_label": "8.2 anlat\u0131m oncesi ve sonras\u0131 degerlendirme"
     },
     {
       "label": "8.3 \u00d6\u011fretim ba\u015far\u0131s\u0131n\u0131 \u00f6l\u00e7me",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L147",
+      "source_location": "L171",
       "file_type": "document",
       "community": 7,
-      "norm_label": "8.3 ogretim basar\u0131s\u0131n\u0131 olcme",
-      "id": "task_8_3"
+      "id": "task_8_3",
+      "norm_label": "8.3 ogretim basar\u0131s\u0131n\u0131 olcme"
     },
     {
       "label": "8.4 Ba\u015far\u0131s\u0131z y\u00f6ntemleri de\u011fi\u015ftirme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L148",
+      "source_location": "L172",
       "file_type": "document",
       "community": 7,
-      "norm_label": "8.4 basar\u0131s\u0131z yontemleri degistirme",
-      "id": "task_8_4"
+      "id": "task_8_4",
+      "norm_label": "8.4 basar\u0131s\u0131z yontemleri degistirme"
     },
     {
       "label": "8.5 Bilgi kal\u0131c\u0131l\u0131\u011f\u0131n\u0131 \u00f6l\u00e7me",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L149",
+      "source_location": "L173",
       "file_type": "document",
       "community": 1,
-      "norm_label": "8.5 bilgi kal\u0131c\u0131l\u0131g\u0131n\u0131 olcme",
-      "id": "task_8_5"
+      "id": "task_8_5",
+      "norm_label": "8.5 bilgi kal\u0131c\u0131l\u0131g\u0131n\u0131 olcme"
     },
     {
       "label": "8.6 \u00d6\u011fretmen deste\u011fi \u00f6nerisi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L150",
+      "source_location": "L174",
       "file_type": "document",
       "community": 7,
-      "norm_label": "8.6 ogretmen destegi onerisi",
-      "id": "task_8_6"
+      "id": "task_8_6",
+      "norm_label": "8.6 ogretmen destegi onerisi"
     },
     {
       "label": "A\u015fama 9. E\u011fitim materyallerinin d\u00f6n\u00fc\u015ft\u00fcr\u00fclmesi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L154",
+      "source_location": "L178",
       "file_type": "document",
       "community": 3,
       "norm_label": "asama 9. egitim materyallerinin donusturulmesi",
@@ -591,79 +591,79 @@
     {
       "label": "9.1 PDF ve belge y\u00fckleme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L158",
+      "source_location": "L182",
       "file_type": "document",
       "community": 3,
-      "norm_label": "9.1 pdf ve belge yukleme",
-      "id": "task_9_1"
+      "id": "task_9_1",
+      "norm_label": "9.1 pdf ve belge yukleme"
     },
     {
       "label": "9.2 Sunum ve ders notu analizi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L159",
+      "source_location": "L183",
       "file_type": "document",
       "community": 3,
-      "norm_label": "9.2 sunum ve ders notu analizi",
-      "id": "task_9_2"
+      "id": "task_9_2",
+      "norm_label": "9.2 sunum ve ders notu analizi"
     },
     {
       "label": "9.3 Kaynaklara dayal\u0131 ders anlat\u0131m\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L160",
+      "source_location": "L184",
       "file_type": "document",
       "community": 3,
-      "norm_label": "9.3 kaynaklara dayal\u0131 ders anlat\u0131m\u0131",
-      "id": "task_9_3"
+      "id": "task_9_3",
+      "norm_label": "9.3 kaynaklara dayal\u0131 ders anlat\u0131m\u0131"
     },
     {
       "label": "9.4 Ki\u015fiselle\u015ftirilmi\u015f materyal \u00fcretimi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L161",
+      "source_location": "L185",
       "file_type": "document",
       "community": 3,
-      "norm_label": "9.4 kisisellestirilmis materyal uretimi",
-      "id": "task_9_4"
+      "id": "task_9_4",
+      "norm_label": "9.4 kisisellestirilmis materyal uretimi"
     },
     {
       "label": "9.5 Sesli materyal olu\u015fturma",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L162",
+      "source_location": "L186",
       "file_type": "document",
       "community": 3,
-      "norm_label": "9.5 sesli materyal olusturma",
-      "id": "task_9_5"
+      "id": "task_9_5",
+      "norm_label": "9.5 sesli materyal olusturma"
     },
     {
       "label": "9.6 G\u00f6rsel materyal olu\u015fturma",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L163",
+      "source_location": "L187",
       "file_type": "document",
       "community": 3,
-      "norm_label": "9.6 gorsel materyal olusturma",
-      "id": "task_9_6"
+      "id": "task_9_6",
+      "norm_label": "9.6 gorsel materyal olusturma"
     },
     {
       "label": "9.7 Etkile\u015fimli s\u0131nav olu\u015fturma",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L164",
+      "source_location": "L188",
       "file_type": "document",
       "community": 3,
-      "norm_label": "9.7 etkilesimli s\u0131nav olusturma",
-      "id": "task_9_7"
+      "id": "task_9_7",
+      "norm_label": "9.7 etkilesimli s\u0131nav olusturma"
     },
     {
       "label": "9.8 Ayn\u0131 s\u0131n\u0131fta farkl\u0131 seviyelerde i\u00e7erik \u00fcretimi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L165",
+      "source_location": "L189",
       "file_type": "document",
       "community": 3,
-      "norm_label": "9.8 ayn\u0131 s\u0131n\u0131fta farkl\u0131 seviyelerde icerik uretimi",
-      "id": "task_9_8"
+      "id": "task_9_8",
+      "norm_label": "9.8 ayn\u0131 s\u0131n\u0131fta farkl\u0131 seviyelerde icerik uretimi"
     },
     {
       "label": "A\u015fama 10. E\u011fitim Eri\u015fim Asistan\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L169",
+      "source_location": "L193",
       "file_type": "document",
       "community": 0,
       "norm_label": "asama 10. egitim erisim asistan\u0131",
@@ -672,88 +672,88 @@
     {
       "label": "10.1 SMS g\u00f6nderme ve alma",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L173",
+      "source_location": "L197",
       "file_type": "document",
       "community": 0,
-      "norm_label": "10.1 sms gonderme ve alma",
-      "id": "task_10_1"
+      "id": "task_10_1",
+      "norm_label": "10.1 sms gonderme ve alma"
     },
     {
       "label": "10.2 SMS \u00fczerinden yapay zek\u00e2 ile ileti\u015fim",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L174",
+      "source_location": "L198",
       "file_type": "document",
       "community": 0,
-      "norm_label": "10.2 sms uzerinden yapay zeka ile iletisim",
-      "id": "task_10_2"
+      "id": "task_10_2",
+      "norm_label": "10.2 sms uzerinden yapay zeka ile iletisim"
     },
     {
-      "label": "10.3 Telefon \u00fczerinden sesli g\u00f6r\u00fc\u015fme",
+      "label": "10.3 Telefon g\u00f6r\u00fc\u015fmesinde yapay zek\u00e2n\u0131n sesli diyalog ak\u0131\u015f\u0131 ve ba\u011flam takibi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L175",
+      "source_location": "L199",
       "file_type": "document",
       "community": 0,
-      "norm_label": "10.3 telefon uzerinden sesli gorusme",
-      "id": "task_10_3"
+      "id": "task_10_3",
+      "norm_label": "10.3 telefon gorusmesinde yapay zekan\u0131n sesli diyalog ak\u0131s\u0131 ve baglam takibi"
     },
     {
       "label": "10.4 Konu\u015fmay\u0131 metne d\u00f6n\u00fc\u015ft\u00fcrme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L176",
+      "source_location": "L200",
       "file_type": "document",
       "community": 0,
-      "norm_label": "10.4 konusmay\u0131 metne donusturme",
-      "id": "task_10_4"
+      "id": "task_10_4",
+      "norm_label": "10.4 konusmay\u0131 metne donusturme"
     },
     {
       "label": "10.5 Metni sese d\u00f6n\u00fc\u015ft\u00fcrme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L177",
+      "source_location": "L201",
       "file_type": "document",
       "community": 0,
-      "norm_label": "10.5 metni sese donusturme",
-      "id": "task_10_5"
+      "id": "task_10_5",
+      "norm_label": "10.5 metni sese donusturme"
     },
     {
       "label": "10.6 Planl\u0131 otomatik aramalar",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L178",
+      "source_location": "L202",
       "file_type": "document",
       "community": 0,
-      "norm_label": "10.6 planl\u0131 otomatik aramalar",
-      "id": "task_10_6"
+      "id": "task_10_6",
+      "norm_label": "10.6 planl\u0131 otomatik aramalar"
     },
     {
       "label": "10.7 Otomatik soru g\u00f6nderimi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L179",
+      "source_location": "L203",
       "file_type": "document",
       "community": 0,
-      "norm_label": "10.7 otomatik soru gonderimi",
-      "id": "task_10_7"
+      "id": "task_10_7",
+      "norm_label": "10.7 otomatik soru gonderimi"
     },
     {
       "label": "10.8 Ortak \u00f6\u011frenme ge\u00e7mi\u015fi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L180",
+      "source_location": "L204",
       "file_type": "document",
       "community": 0,
-      "norm_label": "10.8 ortak ogrenme gecmisi",
-      "id": "task_10_8"
+      "id": "task_10_8",
+      "norm_label": "10.8 ortak ogrenme gecmisi"
     },
     {
       "label": "10.9 \u00c7evrimd\u0131\u015f\u0131 e\u011fitim materyalleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L181",
+      "source_location": "L205",
       "file_type": "document",
       "community": 3,
-      "norm_label": "10.9 cevrimd\u0131s\u0131 egitim materyalleri",
-      "id": "task_10_9"
+      "id": "task_10_9",
+      "norm_label": "10.9 cevrimd\u0131s\u0131 egitim materyalleri"
     },
     {
       "label": "A\u015fama 11. Cihazs\u0131z e\u011fitim sistemi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L193",
+      "source_location": "L219",
       "file_type": "document",
       "community": 1,
       "norm_label": "asama 11. cihazs\u0131z egitim sistemi",
@@ -762,79 +762,79 @@
     {
       "label": "11.1 Ki\u015fiselle\u015ftirilmi\u015f \u00e7al\u0131\u015fma kitap\u00e7\u0131\u011f\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L197",
+      "source_location": "L223",
       "file_type": "document",
       "community": 1,
-      "norm_label": "11.1 kisisellestirilmis cal\u0131sma kitapc\u0131g\u0131",
-      "id": "task_11_1"
+      "id": "task_11_1",
+      "norm_label": "11.1 kisisellestirilmis cal\u0131sma kitapc\u0131g\u0131"
     },
     {
       "label": "11.2 Yazd\u0131r\u0131labilir PDF olu\u015fturma",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L198",
+      "source_location": "L224",
       "file_type": "document",
       "community": 1,
-      "norm_label": "11.2 yazd\u0131r\u0131labilir pdf olusturma",
-      "id": "task_11_2"
+      "id": "task_11_2",
+      "norm_label": "11.2 yazd\u0131r\u0131labilir pdf olusturma"
     },
     {
       "label": "11.3 \u00d6\u011fretmen onay sistemi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L199",
+      "source_location": "L225",
       "file_type": "document",
       "community": 1,
-      "norm_label": "11.3 ogretmen onay sistemi",
-      "id": "task_11_3"
+      "id": "task_11_3",
+      "norm_label": "11.3 ogretmen onay sistemi"
     },
     {
       "label": "11.4 \u00c7\u00f6z\u00fclen kitap\u00e7\u0131\u011f\u0131n foto\u011fraf\u0131n\u0131 y\u00fckleme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L200",
+      "source_location": "L226",
       "file_type": "document",
       "community": 1,
-      "norm_label": "11.4 cozulen kitapc\u0131g\u0131n fotograf\u0131n\u0131 yukleme",
-      "id": "task_11_4"
+      "id": "task_11_4",
+      "norm_label": "11.4 cozulen kitapc\u0131g\u0131n fotograf\u0131n\u0131 yukleme"
     },
     {
       "label": "11.5 El yaz\u0131s\u0131 ve cevap analizi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L201",
+      "source_location": "L227",
       "file_type": "document",
       "community": 1,
-      "norm_label": "11.5 el yaz\u0131s\u0131 ve cevap analizi",
-      "id": "task_11_5"
+      "id": "task_11_5",
+      "norm_label": "11.5 el yaz\u0131s\u0131 ve cevap analizi"
     },
     {
       "label": "11.6 \u00d6\u011fretmen do\u011frulamas\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L202",
+      "source_location": "L228",
       "file_type": "document",
       "community": 1,
-      "norm_label": "11.6 ogretmen dogrulamas\u0131",
-      "id": "task_11_6"
+      "id": "task_11_6",
+      "norm_label": "11.6 ogretmen dogrulamas\u0131"
     },
     {
       "label": "11.7 Sonu\u00e7lar\u0131 \u00f6\u011frenci profiline aktarma",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L203",
+      "source_location": "L229",
       "file_type": "document",
       "community": 1,
-      "norm_label": "11.7 sonuclar\u0131 ogrenci profiline aktarma",
-      "id": "task_11_7"
+      "id": "task_11_7",
+      "norm_label": "11.7 sonuclar\u0131 ogrenci profiline aktarma"
     },
     {
       "label": "11.8 Yeni kitap\u00e7\u0131\u011f\u0131 otomatik haz\u0131rlama",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L204",
+      "source_location": "L230",
       "file_type": "document",
       "community": 1,
-      "norm_label": "11.8 yeni kitapc\u0131g\u0131 otomatik haz\u0131rlama",
-      "id": "task_11_8"
+      "id": "task_11_8",
+      "norm_label": "11.8 yeni kitapc\u0131g\u0131 otomatik haz\u0131rlama"
     },
     {
       "label": "A\u015fama 12. Eri\u015filebilir e\u011fitim",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L208",
+      "source_location": "L234",
       "file_type": "document",
       "community": 4,
       "norm_label": "asama 12. erisilebilir egitim",
@@ -843,97 +843,97 @@
     {
       "label": "12.1 Ki\u015fiselle\u015ftirilebilir aray\u00fcz",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L212",
+      "source_location": "L238",
       "file_type": "document",
       "community": 4,
-      "norm_label": "12.1 kisisellestirilebilir arayuz",
-      "id": "task_12_1"
+      "id": "task_12_1",
+      "norm_label": "12.1 kisisellestirilebilir arayuz"
     },
     {
       "label": "12.2 Ekran okuyucu uyumlulu\u011fu",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L213",
+      "source_location": "L239",
       "file_type": "document",
       "community": 4,
-      "norm_label": "12.2 ekran okuyucu uyumlulugu",
-      "id": "task_12_2"
+      "id": "task_12_2",
+      "norm_label": "12.2 ekran okuyucu uyumlulugu"
     },
     {
       "label": "12.3 Sesli y\u00f6nlendirme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L214",
+      "source_location": "L240",
       "file_type": "document",
       "community": 4,
-      "norm_label": "12.3 sesli yonlendirme",
-      "id": "task_12_3"
+      "id": "task_12_3",
+      "norm_label": "12.3 sesli yonlendirme"
     },
     {
       "label": "12.4 G\u00f6rsel betimleme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L215",
+      "source_location": "L241",
       "file_type": "document",
       "community": 4,
-      "norm_label": "12.4 gorsel betimleme",
-      "id": "task_12_4"
+      "id": "task_12_4",
+      "norm_label": "12.4 gorsel betimleme"
     },
     {
       "label": "12.5 Altyaz\u0131 sistemi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L216",
+      "source_location": "L242",
       "file_type": "document",
       "community": 4,
-      "norm_label": "12.5 altyaz\u0131 sistemi",
-      "id": "task_12_5"
+      "id": "task_12_5",
+      "norm_label": "12.5 altyaz\u0131 sistemi"
     },
     {
       "label": "12.6 Renk k\u00f6rl\u00fc\u011f\u00fc deste\u011fi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L217",
+      "source_location": "L243",
       "file_type": "document",
       "community": 4,
-      "norm_label": "12.6 renk korlugu destegi",
-      "id": "task_12_6"
+      "id": "task_12_6",
+      "norm_label": "12.6 renk korlugu destegi"
     },
     {
       "label": "12.7 Disleksiye uygun g\u00f6r\u00fcn\u00fcm",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L218",
+      "source_location": "L244",
       "file_type": "document",
       "community": 4,
-      "norm_label": "12.7 disleksiye uygun gorunum",
-      "id": "task_12_7"
+      "id": "task_12_7",
+      "norm_label": "12.7 disleksiye uygun gorunum"
     },
     {
       "label": "12.8 Dikkat odakl\u0131 sade g\u00f6r\u00fcn\u00fcm",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L219",
+      "source_location": "L245",
       "file_type": "document",
       "community": 4,
-      "norm_label": "12.8 dikkat odakl\u0131 sade gorunum",
-      "id": "task_12_8"
+      "id": "task_12_8",
+      "norm_label": "12.8 dikkat odakl\u0131 sade gorunum"
     },
     {
       "label": "12.9 Motor beceri deste\u011fi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L220",
+      "source_location": "L246",
       "file_type": "document",
       "community": 4,
-      "norm_label": "12.9 motor beceri destegi",
-      "id": "task_12_9"
+      "id": "task_12_9",
+      "norm_label": "12.9 motor beceri destegi"
     },
     {
       "label": "12.10 \u00c7oklu dil deste\u011fi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L221",
+      "source_location": "L247",
       "file_type": "document",
       "community": 4,
-      "norm_label": "12.10 coklu dil destegi",
-      "id": "task_12_10"
+      "id": "task_12_10",
+      "norm_label": "12.10 coklu dil destegi"
     },
     {
       "label": "A\u015fama 13. \u00d6\u011fretmen paneli ve E\u015fitsizlik Radar\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L225",
+      "source_location": "L251",
       "file_type": "document",
       "community": 2,
       "norm_label": "asama 13. ogretmen paneli ve esitsizlik radar\u0131",
@@ -942,88 +942,88 @@
     {
       "label": "13.1 S\u0131n\u0131f y\u00f6netimi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L229",
+      "source_location": "L255",
       "file_type": "document",
       "community": 2,
-      "norm_label": "13.1 s\u0131n\u0131f yonetimi",
-      "id": "task_13_1"
+      "id": "task_13_1",
+      "norm_label": "13.1 s\u0131n\u0131f yonetimi"
     },
     {
       "label": "13.2 \u00d6\u011frenci geli\u015fim raporlar\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L230",
+      "source_location": "L256",
       "file_type": "document",
       "community": 2,
-      "norm_label": "13.2 ogrenci gelisim raporlar\u0131",
-      "id": "task_13_2"
+      "id": "task_13_2",
+      "norm_label": "13.2 ogrenci gelisim raporlar\u0131"
     },
     {
       "label": "13.3 S\u0131n\u0131f ba\u015far\u0131 grafikleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L231",
+      "source_location": "L257",
       "file_type": "document",
       "community": 2,
-      "norm_label": "13.3 s\u0131n\u0131f basar\u0131 grafikleri",
-      "id": "task_13_3"
+      "id": "task_13_3",
+      "norm_label": "13.3 s\u0131n\u0131f basar\u0131 grafikleri"
     },
     {
       "label": "13.4 Ortak \u00f6\u011frenme eksiklikleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L232",
+      "source_location": "L258",
       "file_type": "document",
       "community": 2,
-      "norm_label": "13.4 ortak ogrenme eksiklikleri",
-      "id": "task_13_4"
+      "id": "task_13_4",
+      "norm_label": "13.4 ortak ogrenme eksiklikleri"
     },
     {
       "label": "13.5 Teknolojik eri\u015fim analizi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L233",
+      "source_location": "L259",
       "file_type": "document",
       "community": 2,
-      "norm_label": "13.5 teknolojik erisim analizi",
-      "id": "task_13_5"
+      "id": "task_13_5",
+      "norm_label": "13.5 teknolojik erisim analizi"
     },
     {
       "label": "13.6 Eri\u015filebilirlik ihtiya\u00e7lar\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L234",
+      "source_location": "L260",
       "file_type": "document",
       "community": 2,
-      "norm_label": "13.6 erisilebilirlik ihtiyaclar\u0131",
-      "id": "task_13_6"
+      "id": "task_13_6",
+      "norm_label": "13.6 erisilebilirlik ihtiyaclar\u0131"
     },
     {
       "label": "13.7 \u00d6\u011fretim y\u00f6ntemlerinin ba\u015far\u0131 analizi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L235",
+      "source_location": "L261",
       "file_type": "document",
       "community": 2,
-      "norm_label": "13.7 ogretim yontemlerinin basar\u0131 analizi",
-      "id": "task_13_7"
+      "id": "task_13_7",
+      "norm_label": "13.7 ogretim yontemlerinin basar\u0131 analizi"
     },
     {
       "label": "13.8 Yapay zek\u00e2 destekli \u00f6\u011fretmen \u00f6nerileri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L236",
+      "source_location": "L262",
       "file_type": "document",
       "community": 2,
-      "norm_label": "13.8 yapay zeka destekli ogretmen onerileri",
-      "id": "task_13_8"
+      "id": "task_13_8",
+      "norm_label": "13.8 yapay zeka destekli ogretmen onerileri"
     },
     {
       "label": "13.9 E\u011fitim E\u015fitsizli\u011fi Radar\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L237",
+      "source_location": "L263",
       "file_type": "document",
       "community": 2,
-      "norm_label": "13.9 egitim esitsizligi radar\u0131",
-      "id": "task_13_9"
+      "id": "task_13_9",
+      "norm_label": "13.9 egitim esitsizligi radar\u0131"
     },
     {
       "label": "A\u015fama 14. Sanal laboratuvar",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L241",
+      "source_location": "L267",
       "file_type": "document",
       "community": 9,
       "norm_label": "asama 14. sanal laboratuvar",
@@ -1032,79 +1032,79 @@
     {
       "label": "14.1 Deney altyap\u0131s\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L245",
+      "source_location": "L271",
       "file_type": "document",
       "community": 9,
-      "norm_label": "14.1 deney altyap\u0131s\u0131",
-      "id": "task_14_1"
+      "id": "task_14_1",
+      "norm_label": "14.1 deney altyap\u0131s\u0131"
     },
     {
       "label": "14.2 Fizik deneyleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L246",
+      "source_location": "L272",
       "file_type": "document",
       "community": 9,
-      "norm_label": "14.2 fizik deneyleri",
-      "id": "task_14_2"
+      "id": "task_14_2",
+      "norm_label": "14.2 fizik deneyleri"
     },
     {
       "label": "14.3 Kimya deneyleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L247",
+      "source_location": "L273",
       "file_type": "document",
       "community": 9,
-      "norm_label": "14.3 kimya deneyleri",
-      "id": "task_14_3"
+      "id": "task_14_3",
+      "norm_label": "14.3 kimya deneyleri"
     },
     {
       "label": "14.4 Biyoloji sim\u00fclasyonlar\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L248",
+      "source_location": "L274",
       "file_type": "document",
       "community": 9,
-      "norm_label": "14.4 biyoloji simulasyonlar\u0131",
-      "id": "task_14_4"
+      "id": "task_14_4",
+      "norm_label": "14.4 biyoloji simulasyonlar\u0131"
     },
     {
       "label": "14.5 Elektrik devreleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L249",
+      "source_location": "L275",
       "file_type": "document",
       "community": 9,
-      "norm_label": "14.5 elektrik devreleri",
-      "id": "task_14_5"
+      "id": "task_14_5",
+      "norm_label": "14.5 elektrik devreleri"
     },
     {
       "label": "14.6 Yapay zek\u00e2 rehberli\u011fi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L250",
+      "source_location": "L276",
       "file_type": "document",
       "community": 9,
-      "norm_label": "14.6 yapay zeka rehberligi",
-      "id": "task_14_6"
+      "id": "task_14_6",
+      "norm_label": "14.6 yapay zeka rehberligi"
     },
     {
       "label": "14.7 Hata analizi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L251",
+      "source_location": "L277",
       "file_type": "document",
       "community": 9,
-      "norm_label": "14.7 hata analizi",
-      "id": "task_14_7"
+      "id": "task_14_7",
+      "norm_label": "14.7 hata analizi"
     },
     {
       "label": "14.8 Deney \u00f6ncesi ve sonras\u0131 de\u011ferlendirme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L252",
+      "source_location": "L278",
       "file_type": "document",
       "community": 9,
-      "norm_label": "14.8 deney oncesi ve sonras\u0131 degerlendirme",
-      "id": "task_14_8"
+      "id": "task_14_8",
+      "norm_label": "14.8 deney oncesi ve sonras\u0131 degerlendirme"
     },
     {
       "label": "A\u015fama 15. Test ve optimizasyon",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L256",
+      "source_location": "L282",
       "file_type": "document",
       "community": 6,
       "norm_label": "asama 15. test ve optimizasyon",
@@ -1113,79 +1113,79 @@
     {
       "label": "15.1 Fonksiyonel testler",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L260",
+      "source_location": "L286",
       "file_type": "document",
       "community": 6,
-      "norm_label": "15.1 fonksiyonel testler",
-      "id": "task_15_1"
+      "id": "task_15_1",
+      "norm_label": "15.1 fonksiyonel testler"
     },
     {
       "label": "15.2 Yapay zek\u00e2 do\u011fruluk testleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L261",
+      "source_location": "L287",
       "file_type": "document",
       "community": 6,
-      "norm_label": "15.2 yapay zeka dogruluk testleri",
-      "id": "task_15_2"
+      "id": "task_15_2",
+      "norm_label": "15.2 yapay zeka dogruluk testleri"
     },
     {
       "label": "15.3 Eri\u015filebilirlik testleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L262",
+      "source_location": "L288",
       "file_type": "document",
       "community": 4,
-      "norm_label": "15.3 erisilebilirlik testleri",
-      "id": "task_15_3"
+      "id": "task_15_3",
+      "norm_label": "15.3 erisilebilirlik testleri"
     },
     {
       "label": "15.4 G\u00fcvenlik testleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L263",
+      "source_location": "L289",
       "file_type": "document",
       "community": 6,
-      "norm_label": "15.4 guvenlik testleri",
-      "id": "task_15_4"
+      "id": "task_15_4",
+      "norm_label": "15.4 guvenlik testleri"
     },
     {
       "label": "15.5 D\u00fc\u015f\u00fck internet h\u0131z\u0131nda \u00e7al\u0131\u015fma testleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L264",
+      "source_location": "L290",
       "file_type": "document",
       "community": 6,
-      "norm_label": "15.5 dusuk internet h\u0131z\u0131nda cal\u0131sma testleri",
-      "id": "task_15_5"
+      "id": "task_15_5",
+      "norm_label": "15.5 dusuk internet h\u0131z\u0131nda cal\u0131sma testleri"
     },
     {
       "label": "15.6 Ger\u00e7ek SMS ve telefon testleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L265",
+      "source_location": "L291",
       "file_type": "document",
       "community": 0,
-      "norm_label": "15.6 gercek sms ve telefon testleri",
-      "id": "task_15_6"
+      "id": "task_15_6",
+      "norm_label": "15.6 gercek sms ve telefon testleri"
     },
     {
       "label": "15.7 Performans ve maliyet optimizasyonu",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L266",
+      "source_location": "L292",
       "file_type": "document",
       "community": 6,
-      "norm_label": "15.7 performans ve maliyet optimizasyonu",
-      "id": "task_15_7"
+      "id": "task_15_7",
+      "norm_label": "15.7 performans ve maliyet optimizasyonu"
     },
     {
       "label": "15.8 U\u00e7tan uca \u00f6\u011frenci ve \u00f6\u011fretmen senaryolar\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L267",
+      "source_location": "L293",
       "file_type": "document",
       "community": 6,
-      "norm_label": "15.8 uctan uca ogrenci ve ogretmen senaryolar\u0131",
-      "id": "task_15_8"
+      "id": "task_15_8",
+      "norm_label": "15.8 uctan uca ogrenci ve ogretmen senaryolar\u0131"
     },
     {
       "label": "A\u015fama 16. Hackathon haz\u0131rl\u0131\u011f\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L277",
+      "source_location": "L305",
       "file_type": "document",
       "community": 5,
       "norm_label": "asama 16. hackathon haz\u0131rl\u0131g\u0131",
@@ -1194,74 +1194,74 @@
     {
       "label": "16.1 Demo \u00f6\u011frenci hesaplar\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L281",
+      "source_location": "L309",
       "file_type": "document",
       "community": 5,
-      "norm_label": "16.1 demo ogrenci hesaplar\u0131",
-      "id": "task_16_1"
+      "id": "task_16_1",
+      "norm_label": "16.1 demo ogrenci hesaplar\u0131"
     },
     {
       "label": "16.2 \u00d6rnek s\u0131n\u0131f olu\u015fturma",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L282",
+      "source_location": "L310",
       "file_type": "document",
       "community": 5,
-      "norm_label": "16.2 ornek s\u0131n\u0131f olusturma",
-      "id": "task_16_2"
+      "id": "task_16_2",
+      "norm_label": "16.2 ornek s\u0131n\u0131f olusturma"
     },
     {
       "label": "16.3 Canl\u0131 demo senaryosu",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L283",
+      "source_location": "L311",
       "file_type": "document",
       "community": 8,
-      "norm_label": "16.3 canl\u0131 demo senaryosu",
-      "id": "task_16_3"
+      "id": "task_16_3",
+      "norm_label": "16.3 canl\u0131 demo senaryosu"
     },
     {
       "label": "16.4 Proje sunumu",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L284",
+      "source_location": "L312",
       "file_type": "document",
       "community": 5,
-      "norm_label": "16.4 proje sunumu",
-      "id": "task_16_4"
+      "id": "task_16_4",
+      "norm_label": "16.4 proje sunumu"
     },
     {
       "label": "16.5 Tan\u0131t\u0131m videosu",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L285",
+      "source_location": "L313",
       "file_type": "document",
       "community": 5,
-      "norm_label": "16.5 tan\u0131t\u0131m videosu",
-      "id": "task_16_5"
+      "id": "task_16_5",
+      "norm_label": "16.5 tan\u0131t\u0131m videosu"
     },
     {
       "label": "16.6 Teknik dok\u00fcmantasyon",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L286",
+      "source_location": "L314",
       "file_type": "document",
       "community": 5,
-      "norm_label": "16.6 teknik dokumantasyon",
-      "id": "task_16_6"
+      "id": "task_16_6",
+      "norm_label": "16.6 teknik dokumantasyon"
     },
     {
       "label": "16.7 S\u00fcrd\u00fcr\u00fclebilirlik ve gelir modeli",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L287",
+      "source_location": "L315",
       "file_type": "document",
       "community": 5,
-      "norm_label": "16.7 surdurulebilirlik ve gelir modeli",
-      "id": "task_16_7"
+      "id": "task_16_7",
+      "norm_label": "16.7 surdurulebilirlik ve gelir modeli"
     },
     {
       "label": "16.8 J\u00fcri sorular\u0131na haz\u0131rl\u0131k",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L288",
+      "source_location": "L316",
       "file_type": "document",
       "community": 5,
-      "norm_label": "16.8 juri sorular\u0131na haz\u0131rl\u0131k",
-      "id": "task_16_8"
+      "id": "task_16_8",
+      "norm_label": "16.8 juri sorular\u0131na haz\u0131rl\u0131k"
     },
     {
       "label": "E\u015fitAI",
@@ -1602,8 +1602,8 @@
       "source_location": "L26",
       "file_type": "document",
       "community": 11,
-      "id": "sms_mode",
-      "norm_label": "uygulamada internetsiz sms modu"
+      "norm_label": "uygulamada internetsiz sms modu",
+      "id": "sms_mode"
     },
     {
       "label": "\u00c7evrimd\u0131\u015f\u0131 \u00f6ncelikli \u00e7al\u0131\u015fma plan\u0131",
@@ -1611,8 +1611,8 @@
       "source_location": "L188",
       "file_type": "document",
       "community": 11,
-      "id": "offline",
-      "norm_label": "cevrimd\u0131s\u0131 oncelikli cal\u0131sma plan\u0131"
+      "norm_label": "cevrimd\u0131s\u0131 oncelikli cal\u0131sma plan\u0131",
+      "id": "offline"
     },
     {
       "label": "Hesap ve s\u0131n\u0131f \u00b7 ba\u011flant\u0131 gereksinimleri",
@@ -1620,8 +1620,8 @@
       "source_location": "L196",
       "file_type": "document",
       "community": 11,
-      "id": "mode_196",
-      "norm_label": "hesap ve s\u0131n\u0131f \u00b7 baglant\u0131 gereksinimleri"
+      "norm_label": "hesap ve s\u0131n\u0131f \u00b7 baglant\u0131 gereksinimleri",
+      "id": "mode_196"
     },
     {
       "label": "\u00d6\u011frenci profili \u00b7 ba\u011flant\u0131 gereksinimleri",
@@ -1629,8 +1629,8 @@
       "source_location": "L197",
       "file_type": "document",
       "community": 11,
-      "id": "mode_197",
-      "norm_label": "ogrenci profili \u00b7 baglant\u0131 gereksinimleri"
+      "norm_label": "ogrenci profili \u00b7 baglant\u0131 gereksinimleri",
+      "id": "mode_197"
     },
     {
       "label": "Ders ve sohbet \u00b7 ba\u011flant\u0131 gereksinimleri",
@@ -1638,8 +1638,8 @@
       "source_location": "L198",
       "file_type": "document",
       "community": 11,
-      "id": "mode_198",
-      "norm_label": "ders ve sohbet \u00b7 baglant\u0131 gereksinimleri"
+      "norm_label": "ders ve sohbet \u00b7 baglant\u0131 gereksinimleri",
+      "id": "mode_198"
     },
     {
       "label": "Ki\u015fiselle\u015ftirme ve telafi \u00b7 ba\u011flant\u0131 gereksinimleri",
@@ -1647,8 +1647,8 @@
       "source_location": "L199",
       "file_type": "document",
       "community": 11,
-      "id": "mode_199",
-      "norm_label": "kisisellestirme ve telafi \u00b7 baglant\u0131 gereksinimleri"
+      "norm_label": "kisisellestirme ve telafi \u00b7 baglant\u0131 gereksinimleri",
+      "id": "mode_199"
     },
     {
       "label": "Test ve \u00f6dev \u00b7 ba\u011flant\u0131 gereksinimleri",
@@ -1656,8 +1656,8 @@
       "source_location": "L200",
       "file_type": "document",
       "community": 11,
-      "id": "mode_200",
-      "norm_label": "test ve odev \u00b7 baglant\u0131 gereksinimleri"
+      "norm_label": "test ve odev \u00b7 baglant\u0131 gereksinimleri",
+      "id": "mode_200"
     },
     {
       "label": "Bilgi haritas\u0131 \u00b7 ba\u011flant\u0131 gereksinimleri",
@@ -1665,8 +1665,8 @@
       "source_location": "L201",
       "file_type": "document",
       "community": 11,
-      "id": "mode_201",
-      "norm_label": "bilgi haritas\u0131 \u00b7 baglant\u0131 gereksinimleri"
+      "norm_label": "bilgi haritas\u0131 \u00b7 baglant\u0131 gereksinimleri",
+      "id": "mode_201"
     },
     {
       "label": "\u00d6\u011fretim y\u00f6ntemini de\u011ferlendirme \u00b7 ba\u011flant\u0131 gereksinimleri",
@@ -1674,8 +1674,8 @@
       "source_location": "L202",
       "file_type": "document",
       "community": 11,
-      "id": "mode_202",
-      "norm_label": "ogretim yontemini degerlendirme \u00b7 baglant\u0131 gereksinimleri"
+      "norm_label": "ogretim yontemini degerlendirme \u00b7 baglant\u0131 gereksinimleri",
+      "id": "mode_202"
     },
     {
       "label": "Eri\u015filebilirlik \u00b7 ba\u011flant\u0131 gereksinimleri",
@@ -1683,8 +1683,8 @@
       "source_location": "L203",
       "file_type": "document",
       "community": 11,
-      "id": "mode_203",
-      "norm_label": "erisilebilirlik \u00b7 baglant\u0131 gereksinimleri"
+      "norm_label": "erisilebilirlik \u00b7 baglant\u0131 gereksinimleri",
+      "id": "mode_203"
     },
     {
       "label": "Materyal ve kitap\u00e7\u0131k \u00b7 ba\u011flant\u0131 gereksinimleri",
@@ -1692,8 +1692,8 @@
       "source_location": "L204",
       "file_type": "document",
       "community": 11,
-      "id": "mode_204",
-      "norm_label": "materyal ve kitapc\u0131k \u00b7 baglant\u0131 gereksinimleri"
+      "norm_label": "materyal ve kitapc\u0131k \u00b7 baglant\u0131 gereksinimleri",
+      "id": "mode_204"
     },
     {
       "label": "Sanal laboratuvar \u00b7 ba\u011flant\u0131 gereksinimleri",
@@ -1701,8 +1701,8 @@
       "source_location": "L205",
       "file_type": "document",
       "community": 11,
-      "id": "mode_205",
-      "norm_label": "sanal laboratuvar \u00b7 baglant\u0131 gereksinimleri"
+      "norm_label": "sanal laboratuvar \u00b7 baglant\u0131 gereksinimleri",
+      "id": "mode_205"
     },
     {
       "label": "\u00d6\u011fretmen paneli ve radar \u00b7 ba\u011flant\u0131 gereksinimleri",
@@ -1710,8 +1710,8 @@
       "source_location": "L206",
       "file_type": "document",
       "community": 11,
-      "id": "mode_206",
-      "norm_label": "ogretmen paneli ve radar \u00b7 baglant\u0131 gereksinimleri"
+      "norm_label": "ogretmen paneli ve radar \u00b7 baglant\u0131 gereksinimleri",
+      "id": "mode_206"
     },
     {
       "label": "Hat\u0131rlatmalar \u00b7 ba\u011flant\u0131 gereksinimleri",
@@ -1719,13 +1719,13 @@
       "source_location": "L207",
       "file_type": "document",
       "community": 11,
-      "id": "mode_207",
-      "norm_label": "hat\u0131rlatmalar \u00b7 baglant\u0131 gereksinimleri"
+      "norm_label": "hat\u0131rlatmalar \u00b7 baglant\u0131 gereksinimleri",
+      "id": "mode_207"
     },
     {
       "label": "2.8 \u00c7evrimd\u0131\u015f\u0131 \u00f6ncelikli veri katman\u0131, \u015fifreli profil ayr\u0131m\u0131 ve misafir modu",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L63",
+      "source_location": "L84",
       "file_type": "document",
       "community": 11,
       "id": "task_2_8",
@@ -1734,7 +1734,7 @@
     {
       "label": "2.9 \u00d6rnek i\u00e7erikle ilk a\u00e7\u0131l\u0131\u015f, ders ve deney paketleri, depolama ve Wi-Fi tercihleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L64",
+      "source_location": "L85",
       "file_type": "document",
       "community": 11,
       "id": "task_2_9",
@@ -1743,7 +1743,7 @@
     {
       "label": "2.10 Cihazda test puanlama, bilgi haritas\u0131, \u00f6\u011fretim y\u00f6ntemi se\u00e7imi ve tekrar plan\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L65",
+      "source_location": "L86",
       "file_type": "document",
       "community": 11,
       "id": "task_2_10",
@@ -1752,7 +1752,7 @@
     {
       "label": "2.11 \u00d6\u011fretmen taslaklar\u0131, son e\u015fitleme zaman\u0131 ve \u00e7ak\u0131\u015fma \u00e7\u00f6z\u00fcm\u00fc",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L66",
+      "source_location": "L87",
       "file_type": "document",
       "community": 11,
       "id": "task_2_11",
@@ -1761,7 +1761,7 @@
     {
       "label": "10.10 Android SMS izinlerini ve Google Play uygunlu\u011funu ger\u00e7ek cihaz prototipiyle de\u011ferlendirme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L182",
+      "source_location": "L206",
       "file_type": "document",
       "community": 11,
       "id": "task_10_10",
@@ -1770,7 +1770,7 @@
     {
       "label": "10.11 \u0130nternet, SMS ve tamamen \u00e7evrimd\u0131\u015f\u0131 modlar aras\u0131nda ge\u00e7i\u015f, \u00fccret uyar\u0131s\u0131 ve kullan\u0131c\u0131 onay\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L183",
+      "source_location": "L207",
       "file_type": "document",
       "community": 11,
       "id": "task_10_11",
@@ -1779,7 +1779,7 @@
     {
       "label": "10.12 Mesaj kimli\u011fi, kaynak do\u011frulama, T\u00fcrk\u00e7e karakterler ve \u00e7ok par\u00e7al\u0131 SMS bi\u00e7imi",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L184",
+      "source_location": "L208",
       "file_type": "document",
       "community": 11,
       "id": "task_10_12",
@@ -1788,7 +1788,7 @@
     {
       "label": "10.13 Desteklenen Android cihazlarda E\u015fitAI SMS\u2019lerini otomatik alma ve yan\u0131t g\u00f6nderme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L185",
+      "source_location": "L209",
       "file_type": "document",
       "community": 11,
       "id": "task_10_13",
@@ -1797,7 +1797,7 @@
     {
       "label": "10.14 SMS i\u00e7eri\u011fini sohbet mesaj\u0131na veya etkile\u015fimli test kart\u0131na d\u00f6n\u00fc\u015ft\u00fcrme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L186",
+      "source_location": "L210",
       "file_type": "document",
       "community": 11,
       "id": "task_10_14",
@@ -1806,7 +1806,7 @@
     {
       "label": "10.15 iOS ve SMS izni olmayan Android i\u00e7in onayl\u0131 g\u00f6nderim ve yan\u0131t yap\u0131\u015ft\u0131rma ak\u0131\u015f\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L187",
+      "source_location": "L211",
       "file_type": "document",
       "community": 11,
       "id": "task_10_15",
@@ -1815,7 +1815,7 @@
     {
       "label": "10.16 Yerel sohbet ge\u00e7mi\u015fi, kay\u0131tl\u0131 testler ve bekleyen g\u00f6nderim kuyru\u011fu",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L188",
+      "source_location": "L212",
       "file_type": "document",
       "community": 11,
       "id": "task_10_16",
@@ -1824,7 +1824,7 @@
     {
       "label": "10.17 \u0130nternet geri geldi\u011finde otomatik e\u015fitleme ve yinelenen kay\u0131tlar\u0131 \u00f6nleme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L189",
+      "source_location": "L213",
       "file_type": "document",
       "community": 11,
       "id": "task_10_17",
@@ -1833,7 +1833,7 @@
     {
       "label": "15.9 Mobil veri ve Wi-Fi kapal\u0131yken ger\u00e7ek SMS ile soru, test kart\u0131 ve yan\u0131t ak\u0131\u015f\u0131n\u0131 do\u011frulama",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L268",
+      "source_location": "L294",
       "file_type": "document",
       "community": 11,
       "id": "task_15_9",
@@ -1842,7 +1842,7 @@
     {
       "label": "15.10 \u0130zin reddi ve iOS senaryolar\u0131nda elle g\u00f6nderim ve i\u00e7e aktarmay\u0131 deneme",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L269",
+      "source_location": "L295",
       "file_type": "document",
       "community": 11,
       "id": "task_15_10",
@@ -1851,7 +1851,7 @@
     {
       "label": "15.11 Eksik, s\u0131ras\u0131z, yinelenen ve sahte SMS ile T\u00fcrk\u00e7e karakter ve \u00fccret uyar\u0131s\u0131 testleri",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L270",
+      "source_location": "L296",
       "file_type": "document",
       "community": 11,
       "id": "task_15_11",
@@ -1860,7 +1860,7 @@
     {
       "label": "15.12 Ba\u011flant\u0131s\u0131zken uygulamay\u0131 yeniden a\u00e7ma ve ba\u011flant\u0131 d\u00f6nd\u00fc\u011f\u00fcnde tek kay\u0131t, tek puan do\u011frulamas\u0131",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L271",
+      "source_location": "L297",
       "file_type": "document",
       "community": 11,
       "id": "task_15_12",
@@ -1869,7 +1869,7 @@
     {
       "label": "15.13 U\u00e7ak modunda ilk a\u00e7\u0131l\u0131\u015f, indirilen ders, eri\u015filebilirlik, test ve laboratuvar kontrol\u00fc",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L272",
+      "source_location": "L298",
       "file_type": "document",
       "community": 11,
       "id": "task_15_13",
@@ -1878,11 +1878,146 @@
     {
       "label": "15.14 Her \u00f6zellik i\u00e7in \u00fc\u00e7 ba\u011flant\u0131 modunu, ortak cihazda profil ayr\u0131m\u0131n\u0131 ve taslaklar\u0131n korunmas\u0131n\u0131 do\u011frulama",
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L273",
+      "source_location": "L299",
       "file_type": "document",
       "community": 11,
       "id": "task_15_14",
       "norm_label": "15.14 her ozellik icin uc baglant\u0131 modunu, ortak cihazda profil ayr\u0131m\u0131n\u0131 ve taslaklar\u0131n korunmas\u0131n\u0131 dogrulama"
+    },
+    {
+      "label": "TK",
+      "community": 12,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L13",
+      "norm_label": "tk",
+      "id": "TK"
+    },
+    {
+      "label": "\u0130zzet",
+      "community": 12,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L14",
+      "norm_label": "izzet",
+      "id": "\u0130zzet"
+    },
+    {
+      "label": "Temel",
+      "community": 12,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L15",
+      "norm_label": "temel",
+      "id": "Temel"
+    },
+    {
+      "label": "Musa",
+      "community": 12,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L16",
+      "norm_label": "musa",
+      "id": "Musa"
+    },
+    {
+      "label": "1.7 \u0130ki asistan i\u00e7in T\u00fcrk\u00e7e veri kaynaklar\u0131n\u0131, lisanslar\u0131 ve kullan\u0131m izinlerini listeleme",
+      "community": 8,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L66",
+      "id": "task_1_7",
+      "norm_label": "1.7 iki asistan icin turkce veri kaynaklar\u0131n\u0131, lisanslar\u0131 ve kullan\u0131m izinlerini listeleme"
+    },
+    {
+      "label": "1.8 K\u0131sa SMS ve telefon konu\u015fmas\u0131 \u00f6rneklerini bulma, ki\u015fisel verileri ay\u0131klama",
+      "community": 8,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L67",
+      "id": "task_1_8",
+      "norm_label": "1.8 k\u0131sa sms ve telefon konusmas\u0131 orneklerini bulma, kisisel verileri ay\u0131klama"
+    },
+    {
+      "label": "1.9 S\u0131n\u0131f ve kazan\u0131ma g\u00f6re ders, soru, \u00e7\u00f6z\u00fcm ve yanl\u0131\u015f cevap \u00f6rnekleri toplama",
+      "community": 8,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L68",
+      "id": "task_1_9",
+      "norm_label": "1.9 s\u0131n\u0131f ve kazan\u0131ma gore ders, soru, cozum ve yanl\u0131s cevap ornekleri toplama"
+    },
+    {
+      "label": "1.10 Tekrarlar\u0131 ay\u0131klama, e\u011fitim, do\u011frulama ve test k\u00fcmelerini ay\u0131r\u0131p s\u00fcr\u00fcmleme",
+      "community": 8,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L69",
+      "id": "task_1_10",
+      "norm_label": "1.10 tekrarlar\u0131 ay\u0131klama, egitim, dogrulama ve test kumelerini ay\u0131r\u0131p surumleme"
+    },
+    {
+      "label": "2.12 \u0130ki model i\u00e7in \u00f6rnek istek, yan\u0131t ve hata bi\u00e7imini belirleme, deneme servislerini kurma",
+      "community": 0,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L88",
+      "id": "task_2_12",
+      "norm_label": "2.12 iki model icin ornek istek, yan\u0131t ve hata bicimini belirleme, deneme servislerini kurma"
+    },
+    {
+      "label": "6.9 Genel asistan modeli i\u00e7in \u00f6rnek veri bi\u00e7imi ve ba\u015flang\u0131\u00e7 performans\u0131n\u0131 belirleme",
+      "community": 7,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L146",
+      "id": "task_6_9",
+      "norm_label": "6.9 genel asistan modeli icin ornek veri bicimi ve baslang\u0131c performans\u0131n\u0131 belirleme"
+    },
+    {
+      "label": "6.10 Genel asistan modelini e\u011fitme, do\u011frulama ve s\u00fcr\u00fcm\u00fcn\u00fc TK\u2019ye teslim etme",
+      "community": 7,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L147",
+      "id": "task_6_10",
+      "norm_label": "6.10 genel asistan modelini egitme, dogrulama ve surumunu tk\u2019ye teslim etme"
+    },
+    {
+      "label": "10.18 Telefon ve SMS asistan\u0131 modeli i\u00e7in k\u0131sa mesaj ve sesli diyalog \u00f6rneklerini ve ba\u015flang\u0131\u00e7 performans\u0131n\u0131 belirleme",
+      "community": 0,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L214",
+      "id": "task_10_18",
+      "norm_label": "10.18 telefon ve sms asistan\u0131 modeli icin k\u0131sa mesaj ve sesli diyalog orneklerini ve baslang\u0131c performans\u0131n\u0131 belirleme"
+    },
+    {
+      "label": "10.19 Telefon ve SMS asistan\u0131 modelini e\u011fitme, do\u011frulama ve s\u00fcr\u00fcm\u00fcn\u00fc TK\u2019ye teslim etme",
+      "community": 0,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L215",
+      "id": "task_10_19",
+      "norm_label": "10.19 telefon ve sms asistan\u0131 modelini egitme, dogrulama ve surumunu tk\u2019ye teslim etme"
+    },
+    {
+      "label": "15.15 Telefon ve SMS asistan\u0131 modelinin k\u0131sa yan\u0131t, ba\u011flam takibi ve anla\u015f\u0131labilirlik sonu\u00e7lar\u0131n\u0131 raporlama",
+      "community": 6,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L300",
+      "id": "task_15_15",
+      "norm_label": "15.15 telefon ve sms asistan\u0131 modelinin k\u0131sa yan\u0131t, baglam takibi ve anlas\u0131labilirlik sonuclar\u0131n\u0131 raporlama"
+    },
+    {
+      "label": "15.16 Genel asistan modelinin seviye uyumu, do\u011fruluk ve geri bildirim sonu\u00e7lar\u0131n\u0131 raporlama",
+      "community": 6,
+      "file_type": "document",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L301",
+      "id": "task_15_16",
+      "norm_label": "15.16 genel asistan modelinin seviye uyumu, dogruluk ve geri bildirim sonuclar\u0131n\u0131 raporlama"
     }
   ],
   "links": [
@@ -2067,6 +2202,46 @@
       "target": "gf_0"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L13",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "ekip \u00fcyesi",
+      "source": "roadmap",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L14",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "ekip \u00fcyesi",
+      "source": "roadmap",
+      "target": "\u0130zzet"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L15",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "ekip \u00fcyesi",
+      "source": "roadmap",
+      "target": "Temel"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L16",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "ekip \u00fcyesi",
+      "source": "roadmap",
+      "target": "Musa"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.9,
@@ -2081,7 +2256,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L39",
+      "source_location": "L60",
       "weight": 1.0,
       "source": "stage_1",
       "target": "task_1_1"
@@ -2091,7 +2266,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L39",
+      "source_location": "L61",
       "weight": 1.0,
       "source": "stage_1",
       "target": "task_1_2"
@@ -2101,7 +2276,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L39",
+      "source_location": "L62",
       "weight": 1.0,
       "source": "stage_1",
       "target": "task_1_3"
@@ -2111,7 +2286,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L39",
+      "source_location": "L63",
       "weight": 1.0,
       "source": "stage_1",
       "target": "task_1_4"
@@ -2121,7 +2296,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L39",
+      "source_location": "L64",
       "weight": 1.0,
       "source": "stage_1",
       "target": "task_1_5"
@@ -2131,37 +2306,137 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L39",
+      "source_location": "L65",
       "weight": 1.0,
       "source": "stage_1",
       "target": "task_1_6"
     },
     {
-      "relation": "ili\u015fkilidir",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L45",
+      "source_location": "L66",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
       "weight": 1.0,
-      "source": "task_1_3",
-      "target": "task_15_8"
+      "relation": "i\u00e7erir",
+      "source": "stage_1",
+      "target": "task_1_7"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L67",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "i\u00e7erir",
+      "source": "stage_1",
+      "target": "task_1_8"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L68",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "i\u00e7erir",
+      "source": "stage_1",
+      "target": "task_1_9"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L69",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "i\u00e7erir",
+      "source": "stage_1",
+      "target": "task_1_10"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L60",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_1_1",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L61",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_1_2",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L46",
+      "source_location": "L293",
+      "weight": 1.0,
+      "source": "task_1_3",
+      "target": "task_15_8"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L62",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_1_3",
+      "target": "TK"
+    },
+    {
+      "relation": "ili\u015fkilidir",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L311",
       "weight": 1.0,
       "source": "task_1_4",
       "target": "task_16_3"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L63",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_1_4",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L64",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_1_5",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L65",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_1_6",
+      "target": "TK"
     },
     {
       "relation": "i\u00e7erir",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L52",
+      "source_location": "L77",
       "weight": 1.0,
       "source": "stage_2",
       "target": "task_2_1"
@@ -2171,7 +2446,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L52",
+      "source_location": "L78",
       "weight": 1.0,
       "source": "stage_2",
       "target": "task_2_2"
@@ -2181,7 +2456,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L52",
+      "source_location": "L79",
       "weight": 1.0,
       "source": "stage_2",
       "target": "task_2_3"
@@ -2191,7 +2466,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L52",
+      "source_location": "L80",
       "weight": 1.0,
       "source": "stage_2",
       "target": "task_2_4"
@@ -2201,7 +2476,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L52",
+      "source_location": "L81",
       "weight": 1.0,
       "source": "stage_2",
       "target": "task_2_5"
@@ -2211,7 +2486,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L52",
+      "source_location": "L82",
       "weight": 1.0,
       "source": "stage_2",
       "target": "task_2_6"
@@ -2221,7 +2496,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L52",
+      "source_location": "L83",
       "weight": 1.0,
       "source": "stage_2",
       "target": "task_2_7"
@@ -2232,7 +2507,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L63",
+      "source_location": "L84",
       "source": "stage_2",
       "target": "task_2_8"
     },
@@ -2242,7 +2517,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L64",
+      "source_location": "L85",
       "source": "stage_2",
       "target": "task_2_9"
     },
@@ -2252,7 +2527,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L65",
+      "source_location": "L86",
       "source": "stage_2",
       "target": "task_2_10"
     },
@@ -2262,9 +2537,49 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L66",
+      "source_location": "L87",
       "source": "stage_2",
       "target": "task_2_11"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L88",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "i\u00e7erir",
+      "source": "stage_2",
+      "target": "task_2_12"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L77",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_2_1",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L78",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_2_2",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L79",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_2_3",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2275,6 +2590,16 @@
       "weight": 1.0,
       "source": "task_2_4",
       "target": "p11"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L80",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_2_4",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2291,10 +2616,30 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L60",
+      "source_location": "L291",
       "weight": 1.0,
       "source": "task_2_5",
       "target": "task_15_6"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L81",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_2_5",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L82",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_2_6",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2317,11 +2662,21 @@
       "target": "p30"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L83",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_2_7",
+      "target": "TK"
+    },
+    {
       "relation": "i\u00e7erir",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L70",
+      "source_location": "L96",
       "weight": 1.0,
       "source": "stage_3",
       "target": "task_3_1"
@@ -2331,7 +2686,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L70",
+      "source_location": "L97",
       "weight": 1.0,
       "source": "stage_3",
       "target": "task_3_2"
@@ -2341,7 +2696,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L70",
+      "source_location": "L98",
       "weight": 1.0,
       "source": "stage_3",
       "target": "task_3_3"
@@ -2351,7 +2706,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L70",
+      "source_location": "L99",
       "weight": 1.0,
       "source": "stage_3",
       "target": "task_3_4"
@@ -2361,7 +2716,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L70",
+      "source_location": "L100",
       "weight": 1.0,
       "source": "stage_3",
       "target": "task_3_5"
@@ -2371,7 +2726,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L70",
+      "source_location": "L101",
       "weight": 1.0,
       "source": "stage_3",
       "target": "task_3_6"
@@ -2381,10 +2736,30 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L70",
+      "source_location": "L102",
       "weight": 1.0,
       "source": "stage_3",
       "target": "task_3_7"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L96",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_3_1",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L97",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_3_2",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2397,6 +2772,16 @@
       "target": "p60"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L98",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_3_3",
+      "target": "TK"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.9,
@@ -2405,6 +2790,26 @@
       "weight": 1.0,
       "source": "task_3_4",
       "target": "p146"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L99",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_3_4",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L100",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_3_5",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2417,11 +2822,31 @@
       "target": "p49"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L101",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_3_6",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L102",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_3_7",
+      "target": "TK"
+    },
+    {
       "relation": "i\u00e7erir",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L84",
+      "source_location": "L110",
       "weight": 1.0,
       "source": "stage_4",
       "target": "task_4_1"
@@ -2431,7 +2856,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L84",
+      "source_location": "L111",
       "weight": 1.0,
       "source": "stage_4",
       "target": "task_4_2"
@@ -2441,7 +2866,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L84",
+      "source_location": "L112",
       "weight": 1.0,
       "source": "stage_4",
       "target": "task_4_3"
@@ -2451,7 +2876,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L84",
+      "source_location": "L113",
       "weight": 1.0,
       "source": "stage_4",
       "target": "task_4_4"
@@ -2461,7 +2886,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L84",
+      "source_location": "L114",
       "weight": 1.0,
       "source": "stage_4",
       "target": "task_4_5"
@@ -2471,7 +2896,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L84",
+      "source_location": "L115",
       "weight": 1.0,
       "source": "stage_4",
       "target": "task_4_6"
@@ -2481,30 +2906,90 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L84",
+      "source_location": "L116",
       "weight": 1.0,
       "source": "stage_4",
       "target": "task_4_7"
     },
     {
-      "relation": "ili\u015fkilidir",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L90",
+      "source_location": "L110",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
       "weight": 1.0,
-      "source": "task_4_3",
-      "target": "task_16_1"
+      "relation": "sorumludur",
+      "source": "task_4_1",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L111",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_4_2",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L91",
+      "source_location": "L309",
+      "weight": 1.0,
+      "source": "task_4_3",
+      "target": "task_16_1"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L112",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_4_3",
+      "target": "TK"
+    },
+    {
+      "relation": "ili\u015fkilidir",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L310",
       "weight": 1.0,
       "source": "task_4_4",
       "target": "task_16_2"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L113",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_4_4",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L114",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_4_5",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L115",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_4_6",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2515,6 +3000,16 @@
       "weight": 1.0,
       "source": "task_4_7",
       "target": "p30"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L116",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_4_7",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2531,7 +3026,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L98",
+      "source_location": "L124",
       "weight": 1.0,
       "source": "stage_5",
       "target": "task_5_1"
@@ -2541,7 +3036,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L98",
+      "source_location": "L125",
       "weight": 1.0,
       "source": "stage_5",
       "target": "task_5_2"
@@ -2551,7 +3046,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L98",
+      "source_location": "L126",
       "weight": 1.0,
       "source": "stage_5",
       "target": "task_5_3"
@@ -2561,7 +3056,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L98",
+      "source_location": "L127",
       "weight": 1.0,
       "source": "stage_5",
       "target": "task_5_4"
@@ -2571,7 +3066,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L98",
+      "source_location": "L128",
       "weight": 1.0,
       "source": "stage_5",
       "target": "task_5_5"
@@ -2581,7 +3076,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L98",
+      "source_location": "L129",
       "weight": 1.0,
       "source": "stage_5",
       "target": "task_5_6"
@@ -2591,40 +3086,110 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L98",
+      "source_location": "L130",
       "weight": 1.0,
       "source": "stage_5",
       "target": "task_5_7"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L124",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_5_1",
+      "target": "TK"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L103",
+      "source_location": "L140",
       "weight": 1.0,
       "source": "task_5_2",
       "target": "task_6_3"
     },
     {
-      "relation": "ili\u015fkilidir",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L104",
+      "source_location": "L125",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
       "weight": 1.0,
-      "source": "task_5_3",
-      "target": "task_13_5"
+      "relation": "sorumludur",
+      "source": "task_5_2",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L105",
+      "source_location": "L259",
+      "weight": 1.0,
+      "source": "task_5_3",
+      "target": "task_13_5"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L126",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_5_3",
+      "target": "TK"
+    },
+    {
+      "relation": "ili\u015fkilidir",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L260",
       "weight": 1.0,
       "source": "task_5_4",
       "target": "task_13_6"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L127",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_5_4",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L128",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_5_5",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L129",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_5_6",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L130",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_5_7",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2641,7 +3206,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L112",
+      "source_location": "L138",
       "weight": 1.0,
       "source": "stage_6",
       "target": "task_6_1"
@@ -2651,7 +3216,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L112",
+      "source_location": "L139",
       "weight": 1.0,
       "source": "stage_6",
       "target": "task_6_2"
@@ -2661,7 +3226,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L112",
+      "source_location": "L140",
       "weight": 1.0,
       "source": "stage_6",
       "target": "task_6_3"
@@ -2671,7 +3236,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L112",
+      "source_location": "L141",
       "weight": 1.0,
       "source": "stage_6",
       "target": "task_6_4"
@@ -2681,7 +3246,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L112",
+      "source_location": "L142",
       "weight": 1.0,
       "source": "stage_6",
       "target": "task_6_5"
@@ -2691,7 +3256,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L112",
+      "source_location": "L143",
       "weight": 1.0,
       "source": "stage_6",
       "target": "task_6_6"
@@ -2701,7 +3266,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L112",
+      "source_location": "L144",
       "weight": 1.0,
       "source": "stage_6",
       "target": "task_6_7"
@@ -2711,10 +3276,50 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L112",
+      "source_location": "L145",
       "weight": 1.0,
       "source": "stage_6",
       "target": "task_6_8"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L146",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "i\u00e7erir",
+      "source": "stage_6",
+      "target": "task_6_9"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L147",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "i\u00e7erir",
+      "source": "stage_6",
+      "target": "task_6_10"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L138",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_6_1",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L139",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_6_2",
+      "target": "Temel"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2727,24 +3332,64 @@
       "target": "p43"
     },
     {
-      "relation": "ili\u015fkilidir",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L120",
+      "source_location": "L140",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
       "weight": 1.0,
-      "source": "task_6_5",
-      "target": "task_8_3"
+      "relation": "sorumludur",
+      "source": "task_6_3",
+      "target": "Temel"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L141",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_6_4",
+      "target": "Temel"
     },
     {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L148",
+      "source_location": "L171",
+      "weight": 1.0,
+      "source": "task_6_5",
+      "target": "task_8_3"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L142",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_6_5",
+      "target": "Temel"
+    },
+    {
+      "relation": "ili\u015fkilidir",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L172",
       "weight": 1.0,
       "source": "task_6_6",
       "target": "task_8_4"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L143",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_6_6",
+      "target": "Temel"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2757,6 +3402,16 @@
       "target": "p37"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L144",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_6_7",
+      "target": "Temel"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.9,
@@ -2765,6 +3420,16 @@
       "weight": 1.0,
       "source": "task_6_8",
       "target": "p24"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L145",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_6_8",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2781,7 +3446,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L127",
+      "source_location": "L155",
       "weight": 1.0,
       "source": "stage_7",
       "target": "task_7_1"
@@ -2791,7 +3456,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L127",
+      "source_location": "L156",
       "weight": 1.0,
       "source": "stage_7",
       "target": "task_7_2"
@@ -2801,7 +3466,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L127",
+      "source_location": "L157",
       "weight": 1.0,
       "source": "stage_7",
       "target": "task_7_3"
@@ -2811,7 +3476,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L127",
+      "source_location": "L158",
       "weight": 1.0,
       "source": "stage_7",
       "target": "task_7_4"
@@ -2821,7 +3486,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L127",
+      "source_location": "L159",
       "weight": 1.0,
       "source": "stage_7",
       "target": "task_7_5"
@@ -2831,7 +3496,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L127",
+      "source_location": "L160",
       "weight": 1.0,
       "source": "stage_7",
       "target": "task_7_6"
@@ -2841,10 +3506,20 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L127",
+      "source_location": "L161",
       "weight": 1.0,
       "source": "stage_7",
       "target": "task_7_7"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L155",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_7_1",
+      "target": "Musa"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2857,6 +3532,16 @@
       "target": "p87"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L156",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_7_2",
+      "target": "Musa"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.9,
@@ -2865,6 +3550,16 @@
       "weight": 1.0,
       "source": "task_7_3",
       "target": "p71"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L157",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_7_3",
+      "target": "Temel"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2877,6 +3572,16 @@
       "target": "p83"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L158",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_7_4",
+      "target": "Temel"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.9,
@@ -2887,6 +3592,16 @@
       "target": "p71"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L159",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_7_5",
+      "target": "Temel"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.9,
@@ -2895,6 +3610,26 @@
       "weight": 1.0,
       "source": "task_7_6",
       "target": "p133"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L160",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_7_6",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L161",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_7_7",
+      "target": "Temel"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2911,7 +3646,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L141",
+      "source_location": "L169",
       "weight": 1.0,
       "source": "stage_8",
       "target": "task_8_1"
@@ -2921,7 +3656,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L141",
+      "source_location": "L170",
       "weight": 1.0,
       "source": "stage_8",
       "target": "task_8_2"
@@ -2931,7 +3666,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L141",
+      "source_location": "L171",
       "weight": 1.0,
       "source": "stage_8",
       "target": "task_8_3"
@@ -2941,7 +3676,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L141",
+      "source_location": "L172",
       "weight": 1.0,
       "source": "stage_8",
       "target": "task_8_4"
@@ -2951,7 +3686,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L141",
+      "source_location": "L173",
       "weight": 1.0,
       "source": "stage_8",
       "target": "task_8_5"
@@ -2961,10 +3696,50 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L141",
+      "source_location": "L174",
       "weight": 1.0,
       "source": "stage_8",
       "target": "task_8_6"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L169",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_8_1",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L170",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_8_2",
+      "target": "Temel"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L171",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_8_3",
+      "target": "Temel"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L172",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_8_4",
+      "target": "Temel"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2975,6 +3750,26 @@
       "weight": 1.0,
       "source": "task_8_5",
       "target": "p71"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L173",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_8_5",
+      "target": "Temel"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L174",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_8_6",
+      "target": "Temel"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -2991,7 +3786,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L154",
+      "source_location": "L182",
       "weight": 1.0,
       "source": "stage_9",
       "target": "task_9_1"
@@ -3001,7 +3796,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L154",
+      "source_location": "L183",
       "weight": 1.0,
       "source": "stage_9",
       "target": "task_9_2"
@@ -3011,7 +3806,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L154",
+      "source_location": "L184",
       "weight": 1.0,
       "source": "stage_9",
       "target": "task_9_3"
@@ -3021,7 +3816,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L154",
+      "source_location": "L185",
       "weight": 1.0,
       "source": "stage_9",
       "target": "task_9_4"
@@ -3031,7 +3826,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L154",
+      "source_location": "L186",
       "weight": 1.0,
       "source": "stage_9",
       "target": "task_9_5"
@@ -3041,7 +3836,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L154",
+      "source_location": "L187",
       "weight": 1.0,
       "source": "stage_9",
       "target": "task_9_6"
@@ -3051,7 +3846,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L154",
+      "source_location": "L188",
       "weight": 1.0,
       "source": "stage_9",
       "target": "task_9_7"
@@ -3061,10 +3856,40 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L154",
+      "source_location": "L189",
       "weight": 1.0,
       "source": "stage_9",
       "target": "task_9_8"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L182",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_9_1",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L183",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_9_2",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L184",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_9_3",
+      "target": "Temel"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -3087,6 +3912,46 @@
       "target": "p32"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L185",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_9_4",
+      "target": "Temel"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L186",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_9_5",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L187",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_9_6",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L188",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_9_7",
+      "target": "TK"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.9,
@@ -3095,6 +3960,16 @@
       "weight": 1.0,
       "source": "task_9_8",
       "target": "p113"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L189",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_9_8",
+      "target": "Temel"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -3111,7 +3986,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L169",
+      "source_location": "L197",
       "weight": 1.0,
       "source": "stage_10",
       "target": "task_10_1"
@@ -3121,7 +3996,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L169",
+      "source_location": "L198",
       "weight": 1.0,
       "source": "stage_10",
       "target": "task_10_2"
@@ -3131,7 +4006,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L169",
+      "source_location": "L199",
       "weight": 1.0,
       "source": "stage_10",
       "target": "task_10_3"
@@ -3141,7 +4016,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L169",
+      "source_location": "L200",
       "weight": 1.0,
       "source": "stage_10",
       "target": "task_10_4"
@@ -3151,7 +4026,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L169",
+      "source_location": "L201",
       "weight": 1.0,
       "source": "stage_10",
       "target": "task_10_5"
@@ -3161,7 +4036,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L169",
+      "source_location": "L202",
       "weight": 1.0,
       "source": "stage_10",
       "target": "task_10_6"
@@ -3171,7 +4046,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L169",
+      "source_location": "L203",
       "weight": 1.0,
       "source": "stage_10",
       "target": "task_10_7"
@@ -3181,7 +4056,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L169",
+      "source_location": "L204",
       "weight": 1.0,
       "source": "stage_10",
       "target": "task_10_8"
@@ -3191,7 +4066,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L169",
+      "source_location": "L205",
       "weight": 1.0,
       "source": "stage_10",
       "target": "task_10_9"
@@ -3202,7 +4077,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L182",
+      "source_location": "L206",
       "source": "stage_10",
       "target": "task_10_10"
     },
@@ -3212,7 +4087,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L183",
+      "source_location": "L207",
       "source": "stage_10",
       "target": "task_10_11"
     },
@@ -3222,7 +4097,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L184",
+      "source_location": "L208",
       "source": "stage_10",
       "target": "task_10_12"
     },
@@ -3232,7 +4107,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L185",
+      "source_location": "L209",
       "source": "stage_10",
       "target": "task_10_13"
     },
@@ -3242,7 +4117,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L186",
+      "source_location": "L210",
       "source": "stage_10",
       "target": "task_10_14"
     },
@@ -3252,7 +4127,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L187",
+      "source_location": "L211",
       "source": "stage_10",
       "target": "task_10_15"
     },
@@ -3262,7 +4137,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L188",
+      "source_location": "L212",
       "source": "stage_10",
       "target": "task_10_16"
     },
@@ -3272,9 +4147,39 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L189",
+      "source_location": "L213",
       "source": "stage_10",
       "target": "task_10_17"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L214",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "i\u00e7erir",
+      "source": "stage_10",
+      "target": "task_10_18"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L215",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "i\u00e7erir",
+      "source": "stage_10",
+      "target": "task_10_19"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L197",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_1",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -3285,6 +4190,46 @@
       "weight": 1.0,
       "source": "task_10_2",
       "target": "p19"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L198",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_2",
+      "target": "\u0130zzet"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L199",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_3",
+      "target": "\u0130zzet"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L200",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_4",
+      "target": "\u0130zzet"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L201",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_5",
+      "target": "\u0130zzet"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -3307,6 +4252,26 @@
       "target": "p28"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L202",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_6",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L203",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_7",
+      "target": "TK"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.9,
@@ -3317,6 +4282,16 @@
       "target": "p24"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L204",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_8",
+      "target": "TK"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.9,
@@ -3325,6 +4300,16 @@
       "weight": 1.0,
       "source": "task_10_9",
       "target": "p101"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L205",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_9",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -3341,7 +4326,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L193",
+      "source_location": "L223",
       "weight": 1.0,
       "source": "stage_11",
       "target": "task_11_1"
@@ -3351,7 +4336,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L193",
+      "source_location": "L224",
       "weight": 1.0,
       "source": "stage_11",
       "target": "task_11_2"
@@ -3361,7 +4346,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L193",
+      "source_location": "L225",
       "weight": 1.0,
       "source": "stage_11",
       "target": "task_11_3"
@@ -3371,7 +4356,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L193",
+      "source_location": "L226",
       "weight": 1.0,
       "source": "stage_11",
       "target": "task_11_4"
@@ -3381,7 +4366,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L193",
+      "source_location": "L227",
       "weight": 1.0,
       "source": "stage_11",
       "target": "task_11_5"
@@ -3391,7 +4376,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L193",
+      "source_location": "L228",
       "weight": 1.0,
       "source": "stage_11",
       "target": "task_11_6"
@@ -3401,7 +4386,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L193",
+      "source_location": "L229",
       "weight": 1.0,
       "source": "stage_11",
       "target": "task_11_7"
@@ -3411,10 +4396,60 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L193",
+      "source_location": "L230",
       "weight": 1.0,
       "source": "stage_11",
       "target": "task_11_8"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L223",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_11_1",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L224",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_11_2",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L225",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_11_3",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L226",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_11_4",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L227",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_11_5",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -3427,6 +4462,26 @@
       "target": "p132"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L228",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_11_6",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L229",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_11_7",
+      "target": "TK"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.9,
@@ -3435,6 +4490,16 @@
       "weight": 1.0,
       "source": "task_11_8",
       "target": "p133"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L230",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_11_8",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -3451,7 +4516,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L208",
+      "source_location": "L238",
       "weight": 1.0,
       "source": "stage_12",
       "target": "task_12_1"
@@ -3461,7 +4526,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L208",
+      "source_location": "L247",
       "weight": 1.0,
       "source": "stage_12",
       "target": "task_12_10"
@@ -3471,7 +4536,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L208",
+      "source_location": "L239",
       "weight": 1.0,
       "source": "stage_12",
       "target": "task_12_2"
@@ -3481,7 +4546,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L208",
+      "source_location": "L240",
       "weight": 1.0,
       "source": "stage_12",
       "target": "task_12_3"
@@ -3491,7 +4556,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L208",
+      "source_location": "L241",
       "weight": 1.0,
       "source": "stage_12",
       "target": "task_12_4"
@@ -3501,7 +4566,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L208",
+      "source_location": "L242",
       "weight": 1.0,
       "source": "stage_12",
       "target": "task_12_5"
@@ -3511,7 +4576,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L208",
+      "source_location": "L243",
       "weight": 1.0,
       "source": "stage_12",
       "target": "task_12_6"
@@ -3521,7 +4586,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L208",
+      "source_location": "L244",
       "weight": 1.0,
       "source": "stage_12",
       "target": "task_12_7"
@@ -3531,7 +4596,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L208",
+      "source_location": "L245",
       "weight": 1.0,
       "source": "stage_12",
       "target": "task_12_8"
@@ -3541,7 +4606,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L208",
+      "source_location": "L246",
       "weight": 1.0,
       "source": "stage_12",
       "target": "task_12_9"
@@ -3555,6 +4620,106 @@
       "weight": 1.0,
       "source": "task_12_1",
       "target": "p60"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L238",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_12_1",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L239",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_12_2",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L240",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_12_3",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L241",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_12_4",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L242",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_12_5",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L243",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_12_6",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L244",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_12_7",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L245",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_12_8",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L246",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_12_9",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L247",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_12_10",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -3571,7 +4736,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L225",
+      "source_location": "L255",
       "weight": 1.0,
       "source": "stage_13",
       "target": "task_13_1"
@@ -3581,7 +4746,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L225",
+      "source_location": "L256",
       "weight": 1.0,
       "source": "stage_13",
       "target": "task_13_2"
@@ -3591,7 +4756,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L225",
+      "source_location": "L257",
       "weight": 1.0,
       "source": "stage_13",
       "target": "task_13_3"
@@ -3601,7 +4766,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L225",
+      "source_location": "L258",
       "weight": 1.0,
       "source": "stage_13",
       "target": "task_13_4"
@@ -3611,7 +4776,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L225",
+      "source_location": "L259",
       "weight": 1.0,
       "source": "stage_13",
       "target": "task_13_5"
@@ -3621,7 +4786,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L225",
+      "source_location": "L260",
       "weight": 1.0,
       "source": "stage_13",
       "target": "task_13_6"
@@ -3631,7 +4796,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L225",
+      "source_location": "L261",
       "weight": 1.0,
       "source": "stage_13",
       "target": "task_13_7"
@@ -3641,7 +4806,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L225",
+      "source_location": "L262",
       "weight": 1.0,
       "source": "stage_13",
       "target": "task_13_8"
@@ -3651,10 +4816,20 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L225",
+      "source_location": "L263",
       "weight": 1.0,
       "source": "stage_13",
       "target": "task_13_9"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L255",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_13_1",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -3667,6 +4842,56 @@
       "target": "p89"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L256",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_13_2",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L257",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_13_3",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L258",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_13_4",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L259",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_13_5",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L260",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_13_6",
+      "target": "TK"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.9,
@@ -3675,6 +4900,36 @@
       "weight": 1.0,
       "source": "task_13_7",
       "target": "p91"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L261",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_13_7",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L262",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_13_8",
+      "target": "Temel"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L263",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_13_9",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -3691,7 +4946,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L241",
+      "source_location": "L271",
       "weight": 1.0,
       "source": "stage_14",
       "target": "task_14_1"
@@ -3701,7 +4956,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L241",
+      "source_location": "L272",
       "weight": 1.0,
       "source": "stage_14",
       "target": "task_14_2"
@@ -3711,7 +4966,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L241",
+      "source_location": "L273",
       "weight": 1.0,
       "source": "stage_14",
       "target": "task_14_3"
@@ -3721,7 +4976,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L241",
+      "source_location": "L274",
       "weight": 1.0,
       "source": "stage_14",
       "target": "task_14_4"
@@ -3731,7 +4986,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L241",
+      "source_location": "L275",
       "weight": 1.0,
       "source": "stage_14",
       "target": "task_14_5"
@@ -3741,7 +4996,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L241",
+      "source_location": "L276",
       "weight": 1.0,
       "source": "stage_14",
       "target": "task_14_6"
@@ -3751,7 +5006,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L241",
+      "source_location": "L277",
       "weight": 1.0,
       "source": "stage_14",
       "target": "task_14_7"
@@ -3761,17 +5016,97 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L241",
+      "source_location": "L278",
       "weight": 1.0,
       "source": "stage_14",
       "target": "task_14_8"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L271",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_14_1",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L272",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_14_2",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L273",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_14_3",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L274",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_14_4",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L275",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_14_5",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L276",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_14_6",
+      "target": "Temel"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L277",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_14_7",
+      "target": "Temel"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L278",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_14_8",
+      "target": "Temel"
     },
     {
       "relation": "i\u00e7erir",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L256",
+      "source_location": "L286",
       "weight": 1.0,
       "source": "stage_15",
       "target": "task_15_1"
@@ -3781,7 +5116,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L256",
+      "source_location": "L287",
       "weight": 1.0,
       "source": "stage_15",
       "target": "task_15_2"
@@ -3791,7 +5126,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L256",
+      "source_location": "L288",
       "weight": 1.0,
       "source": "stage_15",
       "target": "task_15_3"
@@ -3801,7 +5136,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L256",
+      "source_location": "L289",
       "weight": 1.0,
       "source": "stage_15",
       "target": "task_15_4"
@@ -3811,7 +5146,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L256",
+      "source_location": "L290",
       "weight": 1.0,
       "source": "stage_15",
       "target": "task_15_5"
@@ -3821,7 +5156,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L256",
+      "source_location": "L291",
       "weight": 1.0,
       "source": "stage_15",
       "target": "task_15_6"
@@ -3831,7 +5166,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L256",
+      "source_location": "L292",
       "weight": 1.0,
       "source": "stage_15",
       "target": "task_15_7"
@@ -3841,7 +5176,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L256",
+      "source_location": "L293",
       "weight": 1.0,
       "source": "stage_15",
       "target": "task_15_8"
@@ -3852,7 +5187,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L268",
+      "source_location": "L294",
       "source": "stage_15",
       "target": "task_15_9"
     },
@@ -3862,7 +5197,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L269",
+      "source_location": "L295",
       "source": "stage_15",
       "target": "task_15_10"
     },
@@ -3872,7 +5207,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L270",
+      "source_location": "L296",
       "source": "stage_15",
       "target": "task_15_11"
     },
@@ -3882,7 +5217,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L271",
+      "source_location": "L297",
       "source": "stage_15",
       "target": "task_15_12"
     },
@@ -3892,7 +5227,7 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L272",
+      "source_location": "L298",
       "source": "stage_15",
       "target": "task_15_13"
     },
@@ -3902,9 +5237,49 @@
       "confidence_score": 1.0,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L273",
+      "source_location": "L299",
       "source": "stage_15",
       "target": "task_15_14"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L300",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "i\u00e7erir",
+      "source": "stage_15",
+      "target": "task_15_15"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L301",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "i\u00e7erir",
+      "source": "stage_15",
+      "target": "task_15_16"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L286",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_1",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L287",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_2",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -3917,6 +5292,16 @@
       "target": "p49"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L288",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_3",
+      "target": "TK"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.9,
@@ -3925,6 +5310,16 @@
       "weight": 1.0,
       "source": "task_15_4",
       "target": "p161"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L289",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_4",
+      "target": "TK"
     },
     {
       "relation": "ili\u015fkilidir",
@@ -3937,6 +5332,16 @@
       "target": "p69"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L290",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_5",
+      "target": "TK"
+    },
+    {
       "relation": "ili\u015fkilidir",
       "confidence": "INFERRED",
       "confidence_score": 0.9,
@@ -3947,11 +5352,41 @@
       "target": "p19"
     },
     {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L291",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_6",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L292",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_7",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L293",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_8",
+      "target": "TK"
+    },
+    {
       "relation": "i\u00e7erir",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L277",
+      "source_location": "L309",
       "weight": 1.0,
       "source": "stage_16",
       "target": "task_16_1"
@@ -3961,7 +5396,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L277",
+      "source_location": "L310",
       "weight": 1.0,
       "source": "stage_16",
       "target": "task_16_2"
@@ -3971,7 +5406,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L277",
+      "source_location": "L311",
       "weight": 1.0,
       "source": "stage_16",
       "target": "task_16_3"
@@ -3981,7 +5416,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L277",
+      "source_location": "L312",
       "weight": 1.0,
       "source": "stage_16",
       "target": "task_16_4"
@@ -3991,7 +5426,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L277",
+      "source_location": "L313",
       "weight": 1.0,
       "source": "stage_16",
       "target": "task_16_5"
@@ -4001,7 +5436,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L277",
+      "source_location": "L314",
       "weight": 1.0,
       "source": "stage_16",
       "target": "task_16_6"
@@ -4011,7 +5446,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L277",
+      "source_location": "L315",
       "weight": 1.0,
       "source": "stage_16",
       "target": "task_16_7"
@@ -4021,10 +5456,90 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L277",
+      "source_location": "L316",
       "weight": 1.0,
       "source": "stage_16",
       "target": "task_16_8"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L309",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_16_1",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L310",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_16_2",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L311",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_16_3",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L312",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_16_4",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L313",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_16_5",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L314",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_16_6",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L315",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_16_7",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L316",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_16_8",
+      "target": "TK"
     },
     {
       "relation": "i\u00e7erir",
@@ -4227,6 +5742,16 @@
       "target": "sms_mode"
     },
     {
+      "relation": "modelini geli\u015ftirir",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L14",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "source": "p15",
+      "target": "\u0130zzet"
+    },
+    {
       "relation": "kaydeder",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
@@ -4275,6 +5800,16 @@
       "weight": 1.0,
       "source": "p32",
       "target": "p43"
+    },
+    {
+      "relation": "modelini geli\u015ftirir",
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L15",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "source": "p32",
+      "target": "Temel"
     },
     {
       "relation": "kullan\u0131r",
@@ -4482,7 +6017,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L182",
+      "source_location": "L206",
       "source": "sms_mode",
       "target": "task_10_10"
     },
@@ -4492,7 +6027,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L183",
+      "source_location": "L207",
       "source": "sms_mode",
       "target": "task_10_11"
     },
@@ -4502,7 +6037,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L184",
+      "source_location": "L208",
       "source": "sms_mode",
       "target": "task_10_12"
     },
@@ -4512,7 +6047,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L185",
+      "source_location": "L209",
       "source": "sms_mode",
       "target": "task_10_13"
     },
@@ -4522,7 +6057,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L186",
+      "source_location": "L210",
       "source": "sms_mode",
       "target": "task_10_14"
     },
@@ -4532,7 +6067,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L187",
+      "source_location": "L211",
       "source": "sms_mode",
       "target": "task_10_15"
     },
@@ -4542,7 +6077,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L188",
+      "source_location": "L212",
       "source": "sms_mode",
       "target": "task_10_16"
     },
@@ -4552,7 +6087,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L189",
+      "source_location": "L213",
       "source": "sms_mode",
       "target": "task_10_17"
     },
@@ -4562,7 +6097,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L268",
+      "source_location": "L294",
       "source": "sms_mode",
       "target": "task_15_9"
     },
@@ -4572,7 +6107,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L269",
+      "source_location": "L295",
       "source": "sms_mode",
       "target": "task_15_10"
     },
@@ -4582,7 +6117,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L270",
+      "source_location": "L296",
       "source": "sms_mode",
       "target": "task_15_11"
     },
@@ -4592,7 +6127,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L271",
+      "source_location": "L297",
       "source": "sms_mode",
       "target": "task_15_12"
     },
@@ -4722,7 +6257,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L63",
+      "source_location": "L84",
       "source": "offline",
       "target": "task_2_8"
     },
@@ -4732,7 +6267,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L64",
+      "source_location": "L85",
       "source": "offline",
       "target": "task_2_9"
     },
@@ -4742,7 +6277,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L65",
+      "source_location": "L86",
       "source": "offline",
       "target": "task_2_10"
     },
@@ -4752,7 +6287,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L66",
+      "source_location": "L87",
       "source": "offline",
       "target": "task_2_11"
     },
@@ -4762,7 +6297,7 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L272",
+      "source_location": "L298",
       "source": "offline",
       "target": "task_15_13"
     },
@@ -4772,11 +6307,301 @@
       "confidence_score": 0.9,
       "weight": 1.0,
       "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
-      "source_location": "L273",
+      "source_location": "L299",
       "source": "offline",
       "target": "task_15_14"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L84",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_2_8",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L85",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_2_9",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L86",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_2_10",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L87",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_2_11",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L206",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_10",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L207",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_11",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L208",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_12",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L209",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_13",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L210",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_14",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L211",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_15",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L212",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_16",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L213",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_10_17",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L294",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_9",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L295",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_10",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L296",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_11",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L297",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_12",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L298",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_13",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L299",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "task_15_14",
+      "target": "TK"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L88",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "TK",
+      "target": "task_2_12"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L214",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "\u0130zzet",
+      "target": "task_10_18"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L215",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "\u0130zzet",
+      "target": "task_10_19"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L300",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "\u0130zzet",
+      "target": "task_15_15"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L146",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "Temel",
+      "target": "task_6_9"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L147",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "Temel",
+      "target": "task_6_10"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L301",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "Temel",
+      "target": "task_15_16"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L66",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "Musa",
+      "target": "task_1_7"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L67",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "Musa",
+      "target": "task_1_8"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L68",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "Musa",
+      "target": "task_1_9"
+    },
+    {
+      "source_file": "EsitAI-Ekip-Yol-Haritasi.md",
+      "source_location": "L69",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "weight": 1.0,
+      "relation": "sorumludur",
+      "source": "Musa",
+      "target": "task_1_10"
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "c69e9d2d3f6ba15976ffa7a2b73e97fe6e230019"
+  "built_at_commit": "0ec1b235ce00682a2cfe300ea4ab612d3645a6f8"
 }
