@@ -84,6 +84,9 @@ def transaction():
           create table if not exists jobs(id text primary key,owner text,kind text,due integer,topic text,
             state text,sim integer,body text,remote text, created integer);
           create table if not exists callbacks(key text primary key,response text);
+          create table if not exists trial_turns(
+            job text primary key, token_hash text unique not null, step text not null,
+            turn integer not null, expires integer not null);
           create table if not exists delivery(message text, event text primary key, kind text, parts integer);
           create table if not exists blocked(owner text,kind text,primary key(owner,kind));
         """)

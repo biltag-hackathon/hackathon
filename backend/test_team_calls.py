@@ -1,7 +1,10 @@
 import hashlib
 import json
+import re
 import uuid
+from xml.etree import ElementTree
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from twilio.request_validator import RequestValidator
@@ -66,13 +69,15 @@ def panel(tmp_path, monkeypatch):
         path.chmod(0o600)
     sent = []
 
-    def provider(resource="", *, form=None):
+    def provider(resource="", *, form=None, realtime=False):
         if not resource:
             return {"type": "Trial", "status": "active"}
         if form is not None:
             sent.append(form)
             return {"sid": sid, "status": "queued"}
         assert resource == "/Calls/" + sid
+        if realtime:
+            return live_call()
         return {"status": "ringing"}
 
     monkeypatch.setattr(team_calls, "provider", provider)
@@ -138,9 +143,10 @@ def test_manual_call_retries_status_and_callback(panel):
         ).status_code
         == 429
     )
-    assert panel == [
-        {"From": caller, "To": line, "Url": "https://example.invalid/webhooks/voice"}
-    ]
+    assert len(panel) == 1 and panel[0]["From"] == caller and panel[0]["To"] == line
+    assert re.fullmatch(
+        r"https://example\.invalid/webhooks/voice\?ticket=[\w-]{43}", panel[0]["Url"]
+    )
     assert "Başlamak" in webhook(sid).text
     assert webhook("CAother").status_code == 403
     assert not channels.run_one()
@@ -156,3 +162,107 @@ def test_paid_or_blocked_lines_never_dial(panel, monkeypatch):
     )
     assert action("call", **request).json()["detail"] == "trial_required"
     assert not panel
+
+
+def live_call():
+    return {
+        "from": caller,
+        "to": line,
+        "sid": sid,
+        "account_sid": "ACtest",
+        "direction": "outbound-api",
+        "status": "in-progress",
+    }
+
+
+def trial_start(panel):
+    request = {"target": channels.digest("test"), "request_id": str(uuid.uuid4())}
+    assert action("call", **request).status_code == 200
+    return request, panel[0]["Url"]
+
+
+def proxy(url, **form):
+    ticket = url.split("?ticket=")[1]
+    return client.post("/team/voice", headers={"X-Esitai-Ticket": ticket}, data=form)
+
+
+def next_url(res):
+    assert res.status_code == 200
+    action_url = ElementTree.fromstring(res.text).find("Gather").attrib["action"]
+    assert re.fullmatch(
+        r"https://example\.invalid/webhooks/voice\?ticket=[\w-]{43}", action_url
+    )
+    return action_url
+
+
+def test_trial_proxy_full_lesson(panel):
+    _, url = trial_start(panel)
+    assert client.post("/webhooks/voice", data={"CallSid": sid}).status_code == 403
+    assert client.post("/team/voice").status_code == 403
+    assert proxy(url, CallSid="CAwrong").status_code == 403
+    assert proxy(url, To=caller).status_code == 403
+    first = proxy(url)
+    assert "Başlamak" in first.text
+    assert proxy(url).status_code == 403
+    second = next_url(first)
+    assert url != second
+    prompt = proxy(second, Digits="1", CallSid=sid)
+    assert "kodunu" in prompt.text
+    question = proxy(next_url(prompt), Digits="4321")
+    assert "seçenek" in question.text
+    assert "Şimdi" in proxy(next_url(question), Digits="4").text
+
+
+def test_trial_proxy_wrong_pin(panel):
+    _, url = trial_start(panel)
+    code = proxy(next_url(proxy(url)), Digits="1")
+    result = proxy(next_url(code), Digits="1234")
+    assert "doğrulanamadı" in result.text and "Gather" not in result.text
+
+
+@pytest.mark.parametrize(
+    "mismatch",
+    [
+        {"status": "completed"},
+        {"sid": "CAwrong"},
+        {"account_sid": "ACother"},
+        {"to": caller},
+        {"from": line},
+        {"direction": "inbound"},
+    ],
+)
+def test_trial_proxy_requires_matching_live_call(panel, monkeypatch, mismatch):
+    request, url = trial_start(panel)
+    monkeypatch.setattr(team_calls, "provider", lambda *a, **kw: live_call() | mismatch)
+    assert proxy(url).status_code == 403
+    if mismatch.get("status") == "completed":
+        assert action("status", **request).json() == {"state": "unreached"}
+
+
+def test_trial_proxy_closed_and_expired(panel, monkeypatch):
+    _, url = trial_start(panel)
+    monkeypatch.setenv("ESITAI_TEAM_CALLS", "0")
+    assert proxy(url).status_code == 403
+    monkeypatch.setenv("ESITAI_TEAM_CALLS", "1")
+    with access.transaction() as db:
+        db.execute("update trial_turns set expires=0")
+    assert proxy(url).status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("error", "code"), [(httpx.ConnectError, 503), (httpx.ReadTimeout, 502)]
+)
+def test_provider_never_reposts_after_transport_error(monkeypatch, error, code):
+    monkeypatch.setenv("TWILIO_ACCOUNT_SID", "ACtest")
+    monkeypatch.setenv("TWILIO_AUTH_TOKEN", "test")
+    sent = []
+
+    def fail(self, request):
+        sent.append(request.method)
+        raise error("offline")
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", fail)
+    with pytest.raises(team_calls.HTTPException) as exc:
+        team_calls.provider("/Calls", form={"To": line})
+    assert exc.value.status_code == code
+    assert sent == ["POST"]

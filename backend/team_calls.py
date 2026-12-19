@@ -5,16 +5,20 @@ import hmac
 import json
 import os
 import re
+import secrets
 import time
 from pathlib import Path
 from typing import Literal
+from urllib.parse import parse_qs, parse_qsl, urlsplit
+from xml.etree import ElementTree
 
 import httpx
-from fastapi import APIRouter, Depends, Header, HTTPException, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
 
 from access import blocked, consent, enabled, enqueue, pilot, transaction
-from channels import base, digest, valid_pin
+from channels import base, digest, valid_pin, voice_turn
 
 router = APIRouter(prefix="/team")
 PRIVATE = Path.home() / ".config" / "esitai"
@@ -65,18 +69,24 @@ class Action(BaseModel):
     request_id: str = Field(default="", pattern=r"^[0-9a-f-]{36}$")
 
 
-def provider(resource="", *, form=None):
+def provider(resource="", *, form=None, realtime=False):
     sid = os.environ["TWILIO_ACCOUNT_SID"]
     url = "https://api.twilio.com/2010-04-01/Accounts/" + sid + resource + ".json"
     try:
-        result = httpx.request(
-            "GET" if form is None else "POST",
-            url,
-            auth=(sid, os.environ["TWILIO_AUTH_TOKEN"]),
-            data=form,
-            timeout=5,
+        # Retry only TCP/TLS establishment. Never repeat a POST after writing it.
+        with httpx.Client(
+            transport=httpx.HTTPTransport(retries=1 if realtime else 2),
+            timeout=httpx.Timeout(1.5, connect=0.8)
+            if realtime
+            else httpx.Timeout(5, connect=1.5),
             follow_redirects=False,
-        )
+        ) as client:
+            result = client.request(
+                "GET" if form is None else "POST",
+                url,
+                auth=(sid, os.environ["TWILIO_AUTH_TOKEN"]),
+                data=form,
+            )
         if result.is_error:
             code = result.json().get("code")
             if result.is_client_error:
@@ -89,6 +99,8 @@ def provider(resource="", *, form=None):
         if not isinstance(data, dict):
             raise HTTPException(502)
         return data
+    except (httpx.ConnectError, httpx.ConnectTimeout):
+        raise HTTPException(503, "twilio_connect")
     except (httpx.HTTPError, ValueError, AttributeError):
         raise HTTPException(502)
 
@@ -104,7 +116,116 @@ def call_status(job, owner):
     if row["state"] != "accepted":
         return {"state": row["state"]}
     info = provider("/Calls/" + row["remote"])
+    if info.get("status") == "completed":
+        with transaction() as db:
+            if not db.execute(
+                "select 1 from callbacks where key=?",
+                (f"voice:{row['remote']}:start:0",),
+            ).fetchone():
+                return {"state": "unreached"}
     return {"state": info.get("status", "unknown")}
+
+
+def trial_url(db, job, step, turn):
+    # A new opaque capability for each Gather. No phone, PIN or account secret in URLs.
+    token = secrets.token_urlsafe(32)
+    now = int(time.time())
+    db.execute("delete from trial_turns where expires<=?", (now,))
+    db.execute(
+        "insert into trial_turns values(?,?,?,?,?)",
+        (job, hashlib.sha256(token.encode()).hexdigest(), step, turn, now + 120),
+    )
+    return base() + "/webhooks/voice?ticket=" + token
+
+
+def trial_turn(token, params):
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    with transaction() as db:
+        row = db.execute(
+            "select t.job,t.step,t.turn,j.remote,j.owner from trial_turns t "
+            "join jobs j on t.job=j.id where t.token_hash=? and t.expires>? "
+            "and j.kind='call' and j.state='accepted' and j.id like 'team-%' "
+            "and j.created>?",
+            (token_hash, int(time.time()), int(time.time()) - 630),
+        ).fetchone()
+        if not row or blocked(db, row["owner"], "call"):
+            raise HTTPException(403)
+    p = pilot(owner=row["owner"])
+    sid = row["remote"]
+    if not consent(p, "call") or p.get("adultTrialConsent") is not True or not sid:
+        raise HTTPException(403)
+    expected = {
+        "CallSid": sid,
+        "AccountSid": os.environ["TWILIO_ACCOUNT_SID"],
+        "From": os.environ["TWILIO_FROM"],
+        "To": p["number"],
+        "Direction": "outbound-api",
+    }
+    if any(k in params and params[k] != v for k, v in expected.items()):
+        raise HTTPException(403)
+    # Trial proxy requests can lack the original Twilio headers. Confirm the
+    # exact live call with Twilio using the stored SID, never a supplied SID.
+    info = provider("/Calls/" + sid, realtime=True)
+    if info.get("status") != "in-progress" or any(
+        info.get(field) != expected[key]
+        for field, key in (
+            ("sid", "CallSid"),
+            ("account_sid", "AccountSid"),
+            ("from", "From"),
+            ("to", "To"),
+            ("direction", "Direction"),
+        )
+    ):
+        raise HTTPException(403)
+    with transaction() as db:
+        if (
+            pilot(owner=row["owner"]) != p
+            or blocked(db, row["owner"], "call")
+            or not db.execute(
+                "delete from trial_turns where token_hash=? and expires>?",
+                (token_hash, int(time.time())),
+            ).rowcount
+        ):
+            raise HTTPException(403)
+    value = params.get("Digits") or params.get("SpeechResult", "")
+    xml = voice_turn(p, sid, row["step"], row["turn"], value)
+    # Derive the next step solely from our own generated TwiML.
+    response = ElementTree.fromstring(xml)
+    gather = response.find("Gather")
+    if gather is not None:
+        action = parse_qs(urlsplit(gather.attrib["action"]).query)
+        with transaction() as db:
+            gather.set(
+                "action",
+                trial_url(db, row["job"], action["step"][0], int(action["turn"][0])),
+            )
+        xml = ElementTree.tostring(response, encoding="unicode")
+    return Response(
+        xml, media_type="application/xml", headers={"Cache-Control": "no-store"}
+    )
+
+
+@router.post("/voice")
+async def trial_voice(request: Request, x_esitai_ticket: str = Header(default="")):
+    if (
+        os.getenv("ESITAI_TEAM_CALLS") != "1"
+        or os.getenv("TWILIO_TRIAL") != "1"
+        or not enabled("call")
+        or not re.fullmatch(r"[A-Za-z0-9_-]{43}", x_esitai_ticket)
+        or request.url.query
+    ):
+        raise HTTPException(403)
+    raw = await request.body()
+    if len(raw) > 32768:
+        raise HTTPException(413)
+    try:
+        pairs = parse_qsl(raw.decode(), keep_blank_values=True, max_num_fields=150)
+    except ValueError:
+        raise HTTPException(400)
+    params = dict(pairs)
+    if len(params) != len(pairs):
+        raise HTTPException(403)
+    return await run_in_threadpool(trial_turn, x_esitai_ticket, params)
 
 
 def dial(p, job, actor):
@@ -129,13 +250,14 @@ def dial(p, job, actor):
             raise HTTPException(429, "quota")
         # The standard worker must never pick up an interactive request.
         db.execute("update jobs set state='sending' where id=?", (job,))
+        url = trial_url(db, job, "start", 0)
     try:
         result = provider(
             "/Calls",
             form={
                 "From": os.environ["TWILIO_FROM"],
                 "To": p["number"],
-                "Url": base() + "/webhooks/voice",
+                "Url": url,
             },
         )
         remote = result.get("sid")
@@ -146,9 +268,15 @@ def dial(p, job, actor):
     except HTTPException as exc:
         # No automatic retries if Twilio may already have accepted the call.
         with transaction() as db:
+            db.execute("delete from trial_turns where job=?", (job,))
             db.execute(
                 "update jobs set state=? where id=?",
-                ("failed" if exc.status_code == 422 else "unknown", job),
+                (
+                    "failed"
+                    if exc.status_code == 422 or exc.detail == "twilio_connect"
+                    else "unknown",
+                    job,
+                ),
             )
         raise
     with transaction() as db:
