@@ -135,7 +135,7 @@ header {
 }
 .eyebrow,
 .tag {
-  font-size: 0.75em;
+  font-size: max(0.875rem, 0.75em);
   font-weight: 850;
   letter-spacing: 0.11em;
   color: var(--pine);
@@ -189,7 +189,7 @@ h2 {
   font-size: 1.58em;
 }
 .count {
-  font-size: 0.85em;
+  font-size: max(0.875rem, 0.85em);
   color: #51625c;
   gap: 14px;
 }
@@ -259,7 +259,7 @@ progress::-webkit-progress-value {
   color: #263f39;
   padding: 5px 9px;
   border-radius: 8px;
-  font-size: 0.65em;
+  font-size: max(0.875rem, 0.65em);
 }
 .check {
   left: auto;
@@ -284,7 +284,7 @@ h3 {
 }
 .meta {
   color: #5a6963;
-  font-size: 0.87em;
+  font-size: max(0.875rem, 0.87em);
   font-weight: 650;
 }
 .arrow {
@@ -388,7 +388,7 @@ h3 {
     flex-wrap: wrap;
   }
   .line {
-    font-size: 0.78em;
+    font-size: max(0.875rem, 0.78em);
     margin: 18px 0;
     gap: 8px;
   }
@@ -417,7 +417,7 @@ h3 {
     top: auto;
   }
   .hero .primary {
-    font-size: 0.87em;
+    font-size: max(0.875rem, 0.87em);
     padding: 13px 15px;
     gap: 10px;
     margin-top: 24px;
@@ -455,7 +455,7 @@ h3 {
     font-size: 1.04em;
   }
   .meta {
-    font-size: 0.79em;
+    font-size: max(0.875rem, 0.79em);
   }
   .heading {
     margin: 25px 0 16px;
@@ -465,7 +465,7 @@ h3 {
     font-size: 1.23em;
   }
   .count {
-    font-size: 0.72em;
+    font-size: max(0.875rem, 0.72em);
     display: block;
     text-align: right;
   }
@@ -634,7 +634,7 @@ h3 {
     gap: 6px;
   }
   .large .accountButton {
-    font-size: 0.75em;
+    font-size: max(0.875rem, 0.75em);
   }
 }
 .classPage {
@@ -768,7 +768,7 @@ h3 {
 .roomCode span {
   display: block;
   color: #51625c;
-  font-size: 0.8em;
+  font-size: max(0.875rem, 0.8em);
 }
 .roomCode strong {
   letter-spacing: 0.09em;
@@ -1317,8 +1317,10 @@ h3 {
   background: #edf2ec;
   color: var(--pine);
   border-radius: 9px;
-  font-size: 0.86em;
+  font-size: max(0.875rem, 0.86em);
   padding: 5px 8px;
+  flex: none;
+  white-space: nowrap;
 }
 .tutorTopics button[aria-pressed="true"] {
   background: var(--pine);
@@ -1477,7 +1479,7 @@ h3 {
     gap: 4px;
   }
   .tutorTopics button {
-    font-size: 0.8em;
+    font-size: max(0.875rem, 0.8em);
     flex: 1;
     padding: 6px;
     min-height: 44px;
@@ -1508,7 +1510,7 @@ h3 {
     display: none;
   }
   .tutorTopics button {
-    font-size: 0.74em;
+    font-size: max(0.875rem, 0.74em);
   }
 }
 .tutorChat,
@@ -1530,7 +1532,7 @@ h3 {
   }
   .tutorStats,
   .tutorLesson {
-    font-size: 0.8em;
+    font-size: max(0.875rem, 0.8em);
   }
   .tutorHeading h1 {
     font-size: 1.25em;
@@ -1710,7 +1712,7 @@ h3 {
   outline: none;
 }
 .mapNeeds {
-  font-size: 0.85em;
+  font-size: max(0.875rem, 0.85em);
   gap: 6px;
 }
 .mapNeeds button,
@@ -1780,7 +1782,7 @@ h3 {
     gap: 7px;
   }
   .mapNodes button {
-    font-size: 0.84em;
+    font-size: max(0.875rem, 0.84em);
     overflow-wrap: anywhere;
     padding: 10px 6px;
   }
@@ -1963,10 +1965,10 @@ h3 {
   }
   .evalBand ol {
     gap: 6px;
-    font-size: 0.86em;
+    font-size: max(0.875rem, 0.86em);
   }
   .evaluation > .tutorHeading {
-    font-size: 0.85em;
+    font-size: max(0.875rem, 0.85em);
   }
 }
 
@@ -2160,7 +2162,7 @@ h3 {
     padding: 14px;
   }
   .matTabs button {
-    font-size: 0.8em;
+    font-size: max(0.875rem, 0.8em);
   }
   .sourceStart {
     width: 100%;
@@ -2226,7 +2228,7 @@ h3 {
   color: #435f54;
 }
 .reachGrid small {
-  font-size: 0.86em;
+  font-size: max(0.875rem, 0.86em);
 }
 .reachGrid button,
 .reachTabs button {
@@ -2279,7 +2281,7 @@ h3 {
     padding: 15px;
   }
   .reachTabs button {
-    font-size: 0.83em;
+    font-size: max(0.875rem, 0.83em);
     padding: 5px;
   }
   .reach form input {
@@ -2845,7 +2847,7 @@ main.shell:focus-visible {
   font-size: 0.93em;
 }
 .radar small {
-  font-size: 0.84em;
+  font-size: max(0.875rem, 0.84em);
 }
 .radar :is(button, select, input, textarea) {
   padding: 10px 14px;
@@ -2911,7 +2913,7 @@ main.shell:focus-visible {
 }
 .rHero .rKicker {
   letter-spacing: 0.16em;
-  font-size: 0.75em;
+  font-size: max(0.875rem, 0.75em);
   color: #b4ebd1;
   font-weight: 850;
   margin-bottom: 8px;
@@ -3095,7 +3097,7 @@ main.shell:focus-visible {
   .rTabs button {
     flex: 1 1 43%;
     padding: 8px 4px;
-    font-size: 0.86em;
+    font-size: max(0.875rem, 0.86em);
   }
   .rHero .rRow {
     display: grid;
@@ -3158,7 +3160,7 @@ main.shell:focus-visible {
   gap: 7px;
   color: #b8f2d6;
   letter-spacing: 0.12em;
-  font-size: 0.8em;
+  font-size: max(0.875rem, 0.8em);
   font-weight: 850;
   margin-bottom: 10px;
 }
@@ -3227,7 +3229,7 @@ main.shell:focus-visible {
   padding: 22px;
 }
 .labCard small {
-  font-size: 0.78em;
+  font-size: max(0.875rem, 0.78em);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -3510,7 +3512,7 @@ nav button svg {
   object-fit: contain;
 }
 .hero .eyebrow {
-  font-size: 0.73em;
+  font-size: max(0.875rem, 0.73em);
   letter-spacing: 0.13em;
   color: #95f3db;
   gap: 10px;
@@ -3784,7 +3786,7 @@ progress::-webkit-progress-value {
     font-size: 1.04em;
   }
   .meta {
-    font-size: 0.78em;
+    font-size: max(0.875rem, 0.78em);
   }
 }
 @media (max-width: 1160px) {
@@ -3824,7 +3826,7 @@ progress::-webkit-progress-value {
   nav button {
     flex: 1;
     padding: 7px 2px;
-    font-size: 0.86em;
+    font-size: max(0.875rem, 0.86em);
   }
 }
 @media (max-width: 700px) {
@@ -3845,7 +3847,7 @@ progress::-webkit-progress-value {
     min-width: 0;
     flex-direction: var(--tab-flow, column);
     gap: 3px;
-    font-size: 0.8em;
+    font-size: max(0.875rem, 0.8em);
     padding: 6px 1px;
   }
   nav.flex button[aria-current] svg {
@@ -3931,7 +3933,7 @@ progress::-webkit-progress-value {
   .line {
     margin: 14px 0;
     flex-wrap: wrap;
-    font-size: 0.81em;
+    font-size: max(0.875rem, 0.81em);
   }
   .status {
     padding: 5px 9px;
@@ -3979,7 +3981,7 @@ progress::-webkit-progress-value {
     flex: 1;
   }
   .hero .eyebrow {
-    font-size: 0.65em;
+    font-size: max(0.875rem, 0.65em);
   }
   .large .cardbody {
     min-width: 0;
@@ -4023,7 +4025,7 @@ progress::-webkit-progress-value {
 }
 @media (max-width: 363px) {
   .hero .primary {
-    font-size: 0.8em;
+    font-size: max(0.875rem, 0.8em);
     padding: 12px 10px;
   }
   .hero {

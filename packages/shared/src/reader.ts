@@ -11,7 +11,9 @@ export const controls = {
   targets: ["Büyük düğmeler", "Large buttons"],
   descriptions: ["Görsel betimleme", "Image descriptions"],
   captions: ["Altyazı", "Captions"],
+  sign: ["İşaret dili ve görsel destek", "Sign language & visual cues"],
   slow: ["Yavaş anlatım", "Slower speech"],
+  calm: ["Sakin mod (animasyon yok)", "Calm mode (no animation)"],
 };
 export type Flag = keyof typeof controls;
 export const flags = Object.keys(controls) as Flag[];
@@ -26,7 +28,9 @@ export const defaults: Reader = {
   targets: false,
   descriptions: false,
   captions: true,
+  sign: false,
   slow: false,
+  calm: false,
   language: "tr",
 };
 export function restoreReader(value: unknown, large: boolean): Reader {

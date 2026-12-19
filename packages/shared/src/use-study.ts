@@ -226,6 +226,7 @@ export function useStudy(s: App, model: Learner, speaker: Speaker) {
     forward,
     back: () => move(Math.max(0, section - 1)),
     active: lesson || quiz || result,
+    apply,
     toggle,
     reset: () => apply(defaults),
     language: (language: Reader["language"]) => apply({ ...r, language }),

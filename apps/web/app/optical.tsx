@@ -164,8 +164,21 @@ export default function Optical({ back }: { back: () => void }) {
       v.srcObject = null;
     };
   }, [t.scanning]);
+  const warning = (
+    <div className="oqSeizure" role="note">
+      <strong>Işığa duyarlılık uyarısı</strong>
+      <p>
+        Yayın hızla değişen siyah-beyaz desenler gösterir. Işığa duyarlı
+        kişilerle paylaşmak için PQR dosyasını kullanabilirsin.
+      </p>
+      <button aria-pressed={config.fps <= 3} onClick={() => change({ fps: 3 })}>
+        Düşük hız (3 kare/sn)
+      </button>
+    </div>
+  );
   const controls = (
     <div className="oqSettings">
+      {warning}
       <fieldset>
         <legend>Hızlı ayarlar</legend>
         <div>
@@ -374,6 +387,7 @@ export default function Optical({ back }: { back: () => void }) {
                 >
                   <Download /> Dosyayı kaydet
                 </a>
+                {warning}
                 <button onClick={t.rebroadcast}>
                   <Send /> {media.pqr ? "Yayını başlat" : "Yeniden yayınla"}
                 </button>

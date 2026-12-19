@@ -39,7 +39,8 @@ function layout() {
     "section,article,aside,form,fieldset,nav,button,input,textarea,select,label,summary,h1,h2,h3,p,div,span",
   )) {
     const b = box(el);
-    if (!b.width || !b.height || el.closest("svg")) continue;
+    // .srOnly: yalnız ekran okuyucunun duyduğu, bilerek 1 piksele sığdırılmış metin
+    if (!b.width || !b.height || el.closest("svg, .srOnly")) continue;
     const name =
       el.className ||
       el.getAttribute("aria-label") ||

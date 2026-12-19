@@ -146,7 +146,7 @@
   color: #06756b;
 }
 .mixStats span {
-  font-size: 0.76em;
+  font-size: max(0.875rem, 0.76em);
   color: #405b68;
 }
 .mixStats strong {
@@ -183,7 +183,7 @@
   gap: 4px;
 }
 .mixShelves button {
-  font-size: 0.82em;
+  font-size: max(0.875rem, 0.82em);
   padding: 7px;
   flex: auto;
 }
@@ -258,7 +258,7 @@
     font-size: 1.03em;
   }
   .mixEntry span span {
-    font-size: 0.84em;
+    font-size: max(0.875rem, 0.84em);
   }
   .mixEntry svg {
     width: 24px;
@@ -266,7 +266,7 @@
     padding: 4px;
   }
   .mixVials button {
-    font-size: 0.8em;
+    font-size: max(0.875rem, 0.8em);
     padding: 8px 2px;
   }
   .laboratory .mixVials img {
