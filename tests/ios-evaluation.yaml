@@ -1,0 +1,73 @@
+appId: host.exp.Exponent
+---
+- runFlow:
+    when:
+      visible:
+        id: tab-classes
+    commands:
+      - tapOn:
+          id: account
+      - tapOn:
+          id: logout
+      - assertVisible: "Giriş yap"
+- tapOn:
+    id: account
+- tapOn:
+    id: email
+- inputText: "${EMAIL}"
+- tapOn:
+    id: password
+- inputText: "${PASSWORD}"
+- tapOn:
+    id: submit
+- waitForAnimationToEnd
+- tapOn:
+    text: "Sonra"
+    optional: true
+- tapOn:
+    id: tab-assistant
+- tapOn:
+    id: eval-open
+- assertVisible: "Anlatım öncesi.*"
+- tapOn:
+    id: eval-option-0
+- tapOn:
+    id: eval-submit
+- tapOn:
+    id: eval-option-2
+- tapOn:
+    id: eval-submit
+- assertVisible: "Birlikte inceleyelim"
+- scrollUntilVisible:
+    element:
+      id: eval-read
+    centerElement: true
+- tapOn:
+    id: eval-read
+- assertVisible: "Anlatım sonrası.*"
+- tapOn:
+    id: eval-option-0
+- tapOn:
+    id: eval-submit
+- tapOn:
+    id: tab-progress
+- tapOn:
+    id: tab-assistant
+- tapOn:
+    id: eval-open
+- assertVisible: "Anlatım sonrası · 2 / 2"
+- tapOn:
+    id: eval-option-1
+- tapOn:
+    id: eval-submit
+- assertVisible: "Hatırlama sorusu planlandı"
+- tapOn:
+    id: eval-back
+- tapOn:
+    id: assistant-history
+- assertVisible: ".*1 doğru arttı.*"
+- tapOn:
+    id: account
+- tapOn:
+    id: logout
+- assertVisible: "Giriş yap"

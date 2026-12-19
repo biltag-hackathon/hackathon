@@ -1,0 +1,313 @@
+.laboratory .mixEntry {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 20px;
+  border: 1px solid #174863;
+  overflow: hidden;
+  background: #12304b;
+  color: #fff;
+  padding: 0 24px 0 0;
+  border-radius: 19px;
+}
+.laboratory .mixEntry img {
+  width: 164px;
+  align-self: stretch;
+  object-fit: cover;
+}
+.mixEntry > span {
+  padding: 12px 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.mixEntry strong {
+  font-size: 1.3em;
+}
+.mixEntry span span {
+  color: #a7eee5;
+  font-size: 0.93em;
+}
+.mixEntry svg {
+  height: 32px;
+  width: 32px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--ink);
+  background: #ffd171;
+  padding: 6px;
+}
+.mixDesk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.mixPanel {
+  min-width: 0;
+  background: white;
+  padding: 20px;
+  border-radius: 22px;
+  border: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+  box-shadow: var(--lift);
+}
+.mixBar,
+.mixButtons,
+.mixShelves {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.mixBar {
+  justify-content: space-between;
+}
+.mixBar > strong {
+  color: var(--pine);
+  font-variant-numeric: tabular-nums;
+}
+.mixBar h2 {
+  font-size: 1.19em;
+}
+.mixPanel p {
+  font-size: 0.94em;
+  line-height: 1.5;
+}
+.mixPanel button {
+  font-size: 0.88em;
+  border-color: #b4cacf;
+  padding: 9px 12px;
+  line-height: 1.3;
+}
+.mixPanel button svg {
+  flex: none;
+}
+.mixPanel .mixBar button {
+  min-width: 48px;
+}
+.mixButtons > button {
+  flex: 1 1 auto;
+}
+.mixPanel [data-tool="add"] {
+  background: #006d60;
+  color: #fff;
+  border-color: #006d60;
+  font-size: 1em;
+}
+.mixPanel [data-tool^="stir"] {
+  background: #ffd16a;
+  color: #162e3b;
+  border-color: #efbb46;
+}
+.mixPanel > button[data-tool="stir-bottom"] {
+  display: none;
+}
+.mixStage {
+  width: 100%;
+  aspect-ratio: 460/260;
+  position: relative;
+  isolation: isolate;
+  background: #12304b;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.mixStage > img,
+.mixStage > div {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.mixStage > span {
+  position: absolute;
+  bottom: 0;
+  padding: 6px;
+  background: white;
+}
+.mixStats {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.mixStats div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  background: #eff6fa;
+  padding: 11px;
+  border-radius: 12px;
+}
+.mixStats svg {
+  color: #06756b;
+}
+.mixStats span {
+  font-size: 0.76em;
+  color: #405b68;
+}
+.mixStats strong {
+  font-size: 1em;
+  font-variant-numeric: tabular-nums;
+}
+.mixResult,
+.mixKey {
+  background: #e5f6f1;
+  color: #065648;
+  padding: 14px;
+  display: grid;
+  gap: 6px;
+  border-radius: 14px;
+}
+.mixKey {
+  background: #fff2cd;
+  color: #78501b;
+}
+.mixTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  background: #edf3f7;
+  border-radius: 15px;
+  padding: 4px;
+}
+.mixTabs button {
+  padding: 6px 2px;
+  background: transparent;
+  border: 1px solid transparent;
+}
+.mixShelves {
+  gap: 4px;
+}
+.mixShelves button {
+  font-size: 0.82em;
+  padding: 7px;
+  flex: auto;
+}
+.mixVials {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.laboratory .mixVials img {
+  width: 64px;
+}
+.mixVials button {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  padding: 12px 4px;
+  background: #f8fafc;
+  border-color: #dce7ed;
+}
+.mixPanel .mixVials button[aria-pressed="true"] {
+  background: #e1f6ed;
+  color: #005247;
+  border-color: #008776;
+  box-shadow: inset 0 0 0 1px #008776;
+}
+.mixPanel small {
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+  line-height: 1.52;
+}
+.contrast .mixPanel button {
+  border: 2px solid #111;
+}
+.contrast .mixPanel button[aria-pressed="true"] {
+  background: #ffeb66;
+  color: black;
+}
+.large .mixStats,
+.large .mixTabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 1080px) {
+  .mixStats,
+  .mixTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 880px) {
+  .mixDesk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mixPanel > button[data-tool="stir-bottom"] {
+    display: flex;
+  }
+}
+@media (max-width: 540px) {
+  .mixPanel {
+    padding: 13px;
+    gap: 10px;
+  }
+  .mixVials {
+    gap: 5px;
+  }
+  .laboratory .mixEntry {
+    gap: 10px;
+    padding-right: 9px;
+  }
+  .laboratory .mixEntry img {
+    width: 28%;
+  }
+  .mixEntry strong {
+    font-size: 1.03em;
+  }
+  .mixEntry span span {
+    font-size: 0.84em;
+  }
+  .mixEntry svg {
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+  }
+  .mixVials button {
+    font-size: 0.8em;
+    padding: 8px 2px;
+  }
+  .laboratory .mixVials img {
+    width: 42px;
+  }
+  .mixButtons button {
+    padding: 8px;
+  }
+  .mixShelves button {
+    flex: 1 1 28%;
+  }
+}
+
+.mixPanel .mixJump {
+  display: none;
+}
+.mixStage canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+@media (max-width: 880px) {
+  .mixPanel .mixJump {
+    display: inline-flex;
+  }
+  .laboratory:has(.mixDesk) .labHead {
+    padding: 14px 18px;
+    gap: 10px;
+  }
+  .laboratory:has(.mixDesk) .labTag {
+    display: none;
+  }
+  .laboratory:has(.mixDesk) .labHead h1 {
+    font-size: 1.35em;
+  }
+  .mixPanel .mixStats div {
+    grid-template-columns: auto 1fr;
+    gap: 3px 6px;
+    padding: 8px;
+  }
+  .mixPanel .mixStats svg {
+    grid-row: span 2;
+    align-self: center;
+  }
+}

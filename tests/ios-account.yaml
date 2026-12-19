@@ -1,0 +1,60 @@
+appId: host.exp.Exponent
+---
+- tapOn:
+    id: account
+- tapOn:
+    id: switch
+- tapOn: "${ROLE}"
+- tapOn:
+    id: name
+- inputText: "Test Kullanici"
+- tapOn:
+    id: email
+- inputText: "${EMAIL}"
+- tapOn:
+    id: password
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "91%,58%"
+      - waitForAnimationToEnd
+      - tapOn:
+          id: password
+- inputText: "${PASSWORD}"
+- tapOn:
+    id: submit
+- waitForAnimationToEnd
+- tapOn:
+    text: "Sonra"
+    optional: true
+- assertVisible: "${ROLE}"
+- assertVisible: "0 / 3 tamamlandı"
+- tapOn:
+    id: account
+- tapOn:
+    id: logout
+- assertVisible: "Giriş yap"
+- tapOn:
+    id: account
+- tapOn:
+    id: email
+- inputText: "${EMAIL}"
+- tapOn:
+    id: password
+- inputText: "${PASSWORD}"
+- tapOn:
+    id: submit
+- waitForAnimationToEnd
+- tapOn:
+    text: "Sonra"
+    optional: true
+- assertVisible: "${ROLE}"
+- tapOn:
+    id: account
+- assertVisible: "Test Kullanici"
+- tapOn:
+    id: logout
+- assertVisible: "Giriş yap"

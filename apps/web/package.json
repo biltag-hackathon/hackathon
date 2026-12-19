@@ -1,0 +1,29 @@
+{
+  "name": "@esitai/web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node offline.mjs",
+    "preview": "serve out -l tcp://127.0.0.1:3100"
+  },
+  "dependencies": {
+    "@esitai/shared": "*",
+    "@fontsource-variable/manrope": "^5.2.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@react-three/fiber": "^9.8.2",
+    "@tailwindcss/postcss": "^4.1.0",
+    "idb-keyval": "^6.2.2",
+    "lucide-react": "^1.0.0",
+    "next": "16.5.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "tailwindcss": "^4.1.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react-dom": "^19",
+    "serve": "^14.2.4"
+  }
+}
