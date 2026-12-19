@@ -1,13 +1,22 @@
 import { create } from "qrcode";
-import { fountain, type Config, type FileData } from "./optical";
+import { fountain, type Config, type FileData, type Packet } from "./optical";
 export type Pixels = { width: number; height: number; data: Uint8Array };
-export function drawCodes(texts: string[]): Pixels {
+export function drawCodes(texts: Packet[]): Pixels {
   const codes = texts.map(
     (text) =>
-      create([{ mode: "byte", data: new TextEncoder().encode(text) }], {
-        errorCorrectionLevel: "M",
-        maskPattern: 3,
-      }).modules,
+      create(
+        [
+          {
+            mode: "byte",
+            data:
+              typeof text === "string" ? new TextEncoder().encode(text) : text,
+          },
+        ],
+        {
+          errorCorrectionLevel: "M",
+          maskPattern: 3,
+        },
+      ).modules,
   );
   const span = Math.max(...codes.map((c) => c.size)) + 10,
     columns = Math.min(2, codes.length);
@@ -59,7 +68,7 @@ export function broadcast(
       period -
       Math.min(period * 0.4, at ? Math.max(0, time - at) : 0);
     try {
-      const batch: string[] = [];
+      const batch: Packet[] = [];
       for (let i = 0; i < config.lanes; i++) batch.push(await next(index + i));
       if (!active) return;
       paint(drawCodes(batch));

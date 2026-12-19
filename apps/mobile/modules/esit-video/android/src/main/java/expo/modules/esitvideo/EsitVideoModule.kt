@@ -21,6 +21,7 @@ class EsitVideoModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("EsitVideo")
+    Constant("binaryQR") { true }
     View(OpticalCamera::class) {
       Events("onCodes","onFailure")
       OnViewDestroys { view -> view.stop() }
@@ -30,8 +31,11 @@ class EsitVideoModule : Module() {
       val input = Uri.parse(uri)
       require(input.scheme == "file")
       val metadata = MediaMetadataRetriever()
+      val small = id.startsWith("compact-")
+      val duration: Long
       val audio = try {
         metadata.setDataSource(context, input)
+        duration = metadata.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0
         metadata.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO) == "yes"
       } finally { metadata.release() }
       val output = File.createTempFile("esitai-qr-", ".mp4", context.cacheDir)
@@ -42,12 +46,16 @@ class EsitVideoModule : Module() {
           promise.reject("VIDEO", "Video hazırlanamadı.", error)
         }
         try {
+          val longClip = duration > 120000
+          val height = if (small) 216 else if (longClip) 288 else 360
+          val fps = if (small) 12f else if (longClip) 15f else 18f
+          val bitrate = if (small) 135000 else if (longClip) 225000 else 360000
           val item = MediaItem.Builder().setUri(input)
           val video = EditedMediaItem.Builder(item.build()).setEffects(Effects(emptyList(), listOf(
-            Presentation.createForShortSide(360), FrameDropEffect.createDefaultFrameDropEffect(18f)
+            Presentation.createForShortSide(height), FrameDropEffect.createDefaultFrameDropEffect(fps)
           ))).build()
           val encoder = DefaultEncoderFactory.Builder(context)
-            .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(360000).build()).build()
+            .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(bitrate).build()).build()
           val transformer = Transformer.Builder(context)
             .setEncoderFactory(encoder)
             .setVideoMimeType(MimeTypes.VIDEO_H264)

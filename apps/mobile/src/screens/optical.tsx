@@ -13,6 +13,7 @@ import { requireNativeView } from "expo";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as Picker from "expo-image-picker";
+import { getDocumentAsync } from "expo-document-picker";
 import { Asset, requestPermissionsAsync } from "expo-media-library";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { shareAsync } from "expo-sharing";
@@ -28,7 +29,15 @@ import {
 } from "@shopify/react-native-skia";
 import { Camera, Images, Radio, ShieldCheck } from "lucide-react-native";
 import { Text } from "./type";
-import { encoder, nativeSink, nativePrepare } from "./optical-media";
+import {
+  encoder,
+  nativeSink,
+  nativePrepare,
+  nativeJournal,
+  nativeOpenPqr,
+  savePqr,
+} from "./optical-media";
+import { toByteArray } from "base64-js";
 import {
   initial,
   boardPreset,
@@ -36,13 +45,14 @@ import {
   eta,
   densities,
   density,
+  payload,
   mediaTypes,
 } from "@esitai/shared/src/optical";
 import { useOptical, modes, type Mode } from "@esitai/shared/src/use-optical";
 import type { Pixels } from "@esitai/shared/src/optical-display";
 import type { Reader } from "@esitai/shared/src/reader";
 const MultiCamera =
-  Platform.OS === "android" && encoder
+  encoder && (Platform.OS === "android" || encoder.binaryQR)
     ? requireNativeView<{
         style: typeof StyleSheet.absoluteFill;
         onCodes: (event: { nativeEvent: { texts: string[] } }) => void;
@@ -94,7 +104,7 @@ export default function Optical({
   r: Reader;
   top: () => void;
 }) {
-  const { height } = useWindowDimensions();
+  const { height, width: screenWidth, scale } = useWindowDimensions();
   const [image, setImage] = useState<SkImage>();
   const paint = useCallback(({ width, height, data }: Pixels) => {
     const frame = Skia.Image.MakeImage(
@@ -110,12 +120,13 @@ export default function Optical({
     if (!frame) throw Error("QR görüntüsü oluşturulamadı.");
     setImage(frame);
   }, []);
-  const t = useOptical(nativeSink, paint),
+  const t = useOptical(nativeSink, paint, nativeJournal),
     { media, config, change } = t;
   const [choice, choose] = useState<Picker.ImagePickerAsset>();
   const [mode, setMode] = useState<Mode>(0),
     [wide, expand] = useState(false);
   const [message, note] = useState("");
+  const [saving, setSaving] = useState<number>();
   const [permission, request] = useCameraPermissions();
   const movie = choice?.type === "video",
     canCompress = !movie || !!encoder;
@@ -172,6 +183,35 @@ export default function Optical({
       setMode(file.type === "video" && !encoder ? 1 : 0);
     } catch {
       note("Dosya açılamadı. Cihaza kayıtlı bir dosya seç.");
+    }
+  }
+  async function pickPqr() {
+    try {
+      const selection = await getDocumentAsync({
+        type: "*/*",
+        copyToCacheDirectory: true,
+        multiple: false,
+      });
+      if (selection.canceled) return;
+      reset();
+      await t.prepare((signal, progress) =>
+        nativeOpenPqr(selection.assets[0].uri, signal, progress),
+      );
+    } catch {
+      note("PQR dosyası açılamadı.");
+    }
+  }
+  async function exportPqr() {
+    if (!media || saving !== undefined) return;
+    setSaving(0);
+    note("");
+    try {
+      note(await savePqr(media, config, setSaving));
+    } catch (e) {
+      if (!/cancel/i.test(String(e)))
+        note("PQR kaydedilemedi. Boş alanı ve klasör iznini kontrol et.");
+    } finally {
+      setSaving(undefined);
     }
   }
   async function scan() {
@@ -267,6 +307,12 @@ export default function Optical({
       <View style={c.row}>
         {button("Telefon", () => change(initial), "phone")}
         {button("Akıllı tahta", () => change(boardPreset), "board")}
+        {button(
+          "Otomatik hız",
+          () => t.calibrate(Math.min(screenWidth - 64, height * 0.7) * scale),
+          "auto",
+          t.auto,
+        )}
       </View>
       <Text style={font(15, true)}>Aynı anda göster</Text>
       <View style={c.row}>
@@ -306,7 +352,9 @@ export default function Optical({
           ),
         )}
       </View>
-      <Text style={font(15, true)}>Veri yoğunluğu · {config.width} bayt</Text>
+      <Text style={font(15, true)}>
+        Veri yoğunluğu · {payload(config)} bayt
+      </Text>
       <View style={c.row}>
         {density.map((width, i) =>
           button(
@@ -317,8 +365,25 @@ export default function Optical({
           ),
         )}
       </View>
+      <Text style={font(15, true)}>Paket biçimi</Text>
+      <View style={c.row}>
+        {button(
+          "Uyumlu",
+          () => change({ binary: false }),
+          "compatible",
+          !config.binary,
+        )}
+        {button(
+          "Hızlı · +%33 veri",
+          () => change({ binary: true }),
+          "binary",
+          !!config.binary,
+        )}
+      </View>
       {label(
-        "Yoğunluğu değiştirirsen alıcıların baştan taraması gerekir. Okuma yavaşsa kare hızını düşür.",
+        (config.binary
+          ? "Hızlı mod için güncel web veya yerel EşitAI okuyucusu gerekir. Expo Go için Uyumlu seç. "
+          : "") + "Yoğunluk veya biçim değişirse alıcılar baştan taramalı.",
       )}
     </>
   );
@@ -366,7 +431,12 @@ export default function Optical({
                 <MultiCamera
                   style={StyleSheet.absoluteFill}
                   onCodes={(e) => {
-                    for (const text of e.nativeEvent.texts) void t.accept(text);
+                    for (const text of e.nativeEvent.texts)
+                      void t.accept(
+                        text.startsWith("B:")
+                          ? toByteArray(text.slice(2))
+                          : text,
+                      );
                   }}
                   onFailure={() =>
                     t.cameraError("Kamera açılamadı. İzinleri kontrol et.")
@@ -391,9 +461,10 @@ export default function Optical({
           {title("Alınıyor · %" + t.percent)}
           {progress(t.percent)}
           {label(t.status)}
-          {label(
-            "Tüm kodları kadraja al. Kaçırılan kareler onarım paketleriyle tamamlanır.",
-          )}
+          {!!t.metrics && label(t.metrics)}
+          {label(t.advice)}
+          {!encoder?.binaryQR &&
+            label("Bu kamera için göndericide Uyumlu biçimini seç.")}
           {button(
             t.scanning ? "Duraklat" : "Taramaya devam et",
             t.scanning ? t.pauseScan : scan,
@@ -433,7 +504,7 @@ export default function Optical({
                 "share",
               )}
               {button(
-                "Yeniden yayınla",
+                media.pqr ? "Yayını başlat" : "Yeniden yayınla",
                 () => {
                   note("");
                   t.rebroadcast();
@@ -451,12 +522,31 @@ export default function Optical({
                 show
               )}
               {label(
-                bytes(media.size) + " · İlk tur ≈ " + eta(t.stats.seconds),
+                bytes(media.size) +
+                  " · İlk tur ≈ " +
+                  eta(t.stats.seconds) +
+                  " · Yayın " +
+                  t.throughput,
               )}
               {controls}
             </>
           )}
-          {button(t.received ? "Kapat" : "Yayını bitir", reset, "end")}
+          {button(
+            saving === undefined
+              ? "PQR kaydet"
+              : "Kaydediliyor · %" + Math.round(saving * 100),
+            exportPqr,
+            "pqr-save",
+            false,
+            saving !== undefined,
+          )}
+          {button(
+            t.received ? "Kapat" : "Yayını bitir",
+            reset,
+            "end",
+            false,
+            saving !== undefined,
+          )}
         </View>
       ) : choice ? (
         <View style={c.panel}>
@@ -470,7 +560,7 @@ export default function Optical({
                 () => setMode(i as Mode),
                 "mode-" + i,
                 mode === i,
-                !canCompress && !i,
+                !canCompress && i !== 1,
               ),
             )}
           </View>
@@ -479,7 +569,9 @@ export default function Optical({
               ? "Expo Go videonun tamamını orijinal biçimde gönderir. Sıkıştırma EşitAI cihaz sürümünde kullanılabilir."
               : mode === 1
                 ? "Dosya içeriği aynen korunur."
-                : "Dosya bu cihazda sıkıştırılır. Alıcı sıkıştırılmış kopyayı alır.",
+                : mode === 2
+                  ? "Daha küçük kopya için çözünürlük düşürülür. Süre ve ses korunur."
+                  : "Dosya bu cihazda sıkıştırılır. Alıcı sıkıştırılmış kopyayı alır.",
           )}
           {button(
             "Yayını başlat",
@@ -505,12 +597,18 @@ export default function Optical({
               "Öğrenciler aynı anda veya farklı zamanlarda yayına katılabilir.",
             )}
             {button("Fotoğraf veya video seç", pick, "pick", true)}
+            {button("PQR aç", pickPqr, "pqr-open")}
+            {label(
+              "PQR, dosyayı ve yayın ayarlarını saklar. İnternetsiz tekrar açabilirsin.",
+            )}
           </View>
           <View style={[c.panel, { backgroundColor: "#1c2959" }]}>
             <Camera color="#b3f7e7" size={30} />
             <Text style={font(21, true, "white")}>Al</Text>
             <Text style={font(15, false, "white")}>
-              Kameranı diğer ekrandaki hareketli QR kodlarına tut.
+              Yarım kalan aktarımı sürdürmek için aynı yayını tekrar tara.
+              Paketler cihazda tutulur. Yeni bir dosya tarayınca önceki kayıt
+              silinir.
             </Text>
             {button("Kamerayı aç", scan, "scan")}
           </View>

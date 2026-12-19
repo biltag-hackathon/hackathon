@@ -3,6 +3,10 @@ import {
   initial,
   inspect,
   plan,
+  payload,
+  calibratedWidth,
+  type Packet,
+  type Journal,
   Receiver,
   eta,
   type Config,
@@ -11,11 +15,12 @@ import {
   type Sink,
   type Info,
   type FileData,
+  type Pqr,
 } from "./optical";
 import { broadcast, type Pixels } from "./optical-display";
-export const modes = ["Sıkıştır", "Orijinal"] as const;
-export type Mode = 0 | 1;
-export type Asset<T> = T & Source & { release: () => void };
+export const modes = ["Sıkıştır", "Orijinal", "En küçük"] as const;
+export type Mode = 0 | 1 | 2;
+export type Asset<T> = T & Source & { release: () => void; pqr?: Pqr };
 type Engine<T> = {
   prepare: (
     signal: AbortSignal,
@@ -26,6 +31,7 @@ type Engine<T> = {
 export function useOptical<T>(
   sink: Engine<T>["sink"],
   paint: (frame: Pixels) => void,
+  journal?: () => Journal,
 ) {
   const [config, setConfig] = useState(initial);
   const [media, setMedia] = useState<Asset<T> & FileData>();
@@ -36,6 +42,9 @@ export function useOptical<T>(
   const [scanning, scan] = useState(false);
   const [error, warn] = useState("");
   const [remaining, estimate] = useState("");
+  const [speed, setSpeed] = useState(0);
+  const samples = useRef<{ time: number; rank: number }[]>([]);
+  const [auto, setAuto] = useState(false);
   const [head, move] = useState({ index: 0, fps: 0 });
   const generation = useRef(0);
   const index = useRef(0),
@@ -53,7 +62,9 @@ export function useOptical<T>(
   }
   useEffect(() => dispose, []);
   function reset() {
+    if (session.current) void session.current.forget();
     dispose();
+    setSpeed(0);
     move({ index: 0, fps: 0 });
     setMedia(undefined);
     play(false);
@@ -98,35 +109,50 @@ export function useOptical<T>(
         asset.release();
         return;
       }
+      if (asset.pqr) {
+        if (asset.pqr.hash !== info.hash)
+          throw Error(
+            "PQR doğrulanamadı. Dosya içeriği değişmiş veya bozulmuş.",
+          );
+        setConfig(asset.pqr.config);
+        setAuto(false);
+        setReceived(true);
+      }
       current.current = asset;
       setMedia({ ...asset, ...info });
       progressTo(undefined);
-      play(true);
+      play(!asset.pqr);
     } catch (e) {
       asset?.release();
       if (!signal.aborted) fail(e);
     }
   }
   function startScan() {
+    samples.current = [];
+    session.current?.resetMetrics();
+    setSpeed(0);
+    estimate("");
     if (!session.current) {
       reset();
-      let last = 0,
-        start = 0;
+      let last = 0;
       session.current = new Receiver(
         sink,
         (r) => {
           const now = Date.now();
-          if (!start) start = now;
           if (now - last > 150 || r.rank === r.packets) {
             read(r);
             last = now;
-            if (r.rank > 2)
-              estimate(
-                eta(
-                  (((now - start) / 1000) * (r.packets - r.rank)) /
-                    (r.rank - 1),
-                ),
-              );
+            if (r.rank === r.resumed) return;
+            const history = samples.current;
+            history.push({ time: now, rank: r.rank });
+            while (history.length > 2 && history[0].time < now - 4000)
+              history.shift();
+            const elapsed = (now - history[0].time) / 1000;
+            if (elapsed >= 0.5) {
+              const rate = (r.rank - history[0].rank) / elapsed;
+              setSpeed(rate * r.width);
+              estimate(eta((r.packets - r.rank) / rate));
+            }
           }
         },
         (f) => {
@@ -138,6 +164,7 @@ export function useOptical<T>(
           setReceived(true);
         },
         fail,
+        journal?.(),
       );
     }
     warn("");
@@ -146,9 +173,18 @@ export function useOptical<T>(
   function pauseScan() {
     scan(false);
   }
-  const accept = useRef((s: string) => session.current?.push(s)).current;
+  useEffect(() => {
+    if (!scanning || !reading) return;
+    const timer = setTimeout(() => {
+      setSpeed(0);
+      estimate("");
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [reading, scanning]);
+  const accept = useRef((s: Packet) => session.current?.push(s)).current;
   function change(patch: Partial<Config>) {
-    if (patch.width && patch.width !== config.width) {
+    if (patch.fps || patch.width || patch.lanes) setAuto(false);
+    if (payload({ ...config, ...patch }) !== payload(config)) {
       generation.current++;
       index.current = 0;
       move({ index: 0, fps: 0 });
@@ -156,6 +192,12 @@ export function useOptical<T>(
     if (patch.fps) move((h) => ({ ...h, fps: 0 }));
     setConfig((c) => ({ ...c, ...patch }));
   }
+  // Calibrate against actual painted frames without changing the packet size mid-file.
+  useEffect(() => {
+    if (!auto || !playing || !head.fps || head.fps >= config.fps - 1) return;
+    setConfig((c) => ({ ...c, fps: Math.max(2, head.fps - 1) }));
+    move((h) => ({ ...h, fps: 0 }));
+  }, [auto, playing, head.fps, config.fps]);
   useEffect(() => {
     if (!playing || !media) return;
     const start = index.current,
@@ -188,6 +230,37 @@ export function useOptical<T>(
         (remaining ? " · Yaklaşık " + remaining : "")
     : "İlk kare bekleniyor";
   return {
+    auto,
+    calibrate(pixels: number) {
+      if (auto) {
+        setAuto(false);
+        return;
+      }
+      change({
+        fps: 30,
+        ...(!media ? { width: calibratedWidth(pixels, config.lanes) } : {}),
+      });
+      setAuto(true);
+    },
+    throughput:
+      (
+        (payload(config) * config.lanes * (head.fps || config.fps)) /
+        1024
+      ).toFixed(1) + " KiB/sn",
+    metrics: reading
+      ? [
+          scanning ? (speed / 1024).toFixed(1) + " KiB/sn" : null,
+          reading.loss !== undefined ? "Tahmini kayıp %" + reading.loss : null,
+          reading.resumed ? reading.resumed + " paket geri yüklendi" : null,
+          !reading.persistent ? "Bu oturum geçici" : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "",
+    advice:
+      reading && (reading.loss ?? 0) > 18
+        ? "Ekrana yaklaş veya yayın hızını azalt."
+        : "Kodların tamamını kadraja al. Onarım paketleri eksikleri tamamlar.",
     config,
     change,
     media,

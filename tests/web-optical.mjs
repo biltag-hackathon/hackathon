@@ -47,11 +47,25 @@ try {
   );
   await press(teacher, "Telefon");
   await press(teacher, "4 QR");
+  if (process.env.QR_BINARY) await press(teacher, "Hızlı · +%33 veri");
   await press(teacher, "Yayını başlat");
   await teacher.waitForFunction(
     () => document.querySelector(".oqBoard canvas")?.width > 100,
   );
   await shot(teacher, "send");
+  async function pqr(page) {
+    const download = page.waitForEvent("download");
+    await press(page, "PQR indir");
+    const saved = await download;
+    assert.match(saved.suggestedFilename(), /\.pqr$/);
+    const data = await readFile(await saved.path());
+    assert.equal(data.subarray(0, 4).toString(), "PQR1");
+    assert.ok(data.subarray(64).equals(await readFile(file)));
+    return data;
+  }
+  const saved = await pqr(teacher);
+  assert.equal(saved[4], 4);
+  assert.equal(saved[6], Number(!!process.env.QR_BINARY));
   await press(teacher, "Tahta görünümü");
   await teacher.locator(".oqWide").waitFor();
   await press(teacher, "Küçült");
@@ -82,8 +96,19 @@ try {
     await press(p, "Kamerayı aç");
     return p;
   }
-  const p = await student(),
-    second = await student();
+  const p = await student();
+  if (process.env.QR_RESUME) {
+    await p
+      .getByText(/paket/)
+      .filter({ hasText: /\d+ \/ \d+ paket/ })
+      .first()
+      .waitFor();
+    await p.reload();
+    await press(p, "QR aktar");
+    await press(p, "Kamerayı aç");
+    await p.getByText(/paket geri yüklendi/).waitFor();
+  }
+  const second = await student();
   await shot(p, "scan");
   for (const receiver of [p, second]) {
     await receiver.getByText("Dosya doğrulandı").waitFor();
@@ -96,6 +121,7 @@ try {
   }
   await second.close();
   await shot(p, "received");
+  await pqr(p);
   await press(p, "Yeniden yayınla");
   await p.locator(".oqBoard canvas").waitFor();
   await p.close();
@@ -111,9 +137,35 @@ try {
     );
   }
   await press(teacher, "Yayını bitir");
+  const loadPqr = (buffer) =>
+    teacher
+      .locator("input[type=file]")
+      .setInputFiles({
+        name: "Ders.PQR",
+        mimeType: "application/octet-stream",
+        buffer,
+      });
+  const corrupted = Buffer.from(saved);
+  corrupted[corrupted.length - 1] ^= 1;
+  await loadPqr(corrupted);
+  await teacher.getByText(/PQR doğrulanamadı/).waitFor();
+  assert.equal(await teacher.locator(".oqBoard canvas,.oqPreview").count(), 0);
+  await loadPqr(saved);
+  await teacher.getByText("Dosya doğrulandı").waitFor();
+  await press(teacher, "Yayını başlat");
+  await teacher.locator(".oqBoard canvas").waitFor();
+  assert.ok((await pqr(teacher)).equals(saved));
+  await press(teacher, "Yayını bitir");
   if (process.env.VIDEO) {
     await teacher.locator("input[type=file]").setInputFiles(process.env.VIDEO);
-    await press(teacher, process.env.ORIGINAL ? "Orijinal" : "Sıkıştır");
+    await press(
+      teacher,
+      process.env.ORIGINAL
+        ? "Orijinal"
+        : process.env.QR_COMPACT
+          ? "En küçük"
+          : "Sıkıştır",
+    );
     await teacher.locator(".oqSettings select").selectOption("810");
     await press(teacher, "Yayını başlat");
     await teacher.locator(".oqBoard canvas").waitFor();
