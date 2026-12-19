@@ -1,4 +1,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.RECEIVE_SMS" />
   <uses-permission android:name="android.permission.SEND_SMS" />
+  <!-- Pilot only: import signed cards the student missed, from the gateway line. -->
+  <uses-permission android:name="android.permission.READ_SMS" />
+  <application>
+    <!-- Keeps gateway cards while the app is closed; off until the student turns it on. -->
+    <receiver
+      android:name="expo.modules.esitsms.CardReceiver"
+      android:exported="true"
+      android:permission="android.permission.BROADCAST_SMS">
+      <intent-filter>
+        <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+      </intent-filter>
+    </receiver>
+  </application>
 </manifest>

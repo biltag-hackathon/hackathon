@@ -15,7 +15,7 @@ from typing import Literal
 import httpx
 import llm
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
 router = APIRouter()
@@ -89,6 +89,7 @@ def transaction():
             turn integer not null, expires integer not null);
           create table if not exists delivery(message text, event text primary key, kind text, parts integer);
           create table if not exists blocked(owner text,kind text,primary key(owner,kind));
+          create table if not exists profiles(owner text primary key,grade integer,app integer not null default 0);
         """)
         db.execute("begin immediate")
         db.execute(
@@ -106,18 +107,33 @@ def signer(db):
     )
 
 
+# Learning fields a card may carry on its optional "@ " line.
+CARD_FIELDS = ("verdict", "attempt", "misconception", "skill", "grade", "question")
+
+
+def line(value):
+    return " ".join(str(value).replace("|", "/").split())
+
+
 def wire(db, owner, row):
     # Logical SMS; SMSGate handles carrier segmentation and Android reassembly.
     text = (
         "EAI1 "
         + " ".join([row["id"], row["topic"], row["kind"], row.get("link", "-")])
         + "\n"
-        + row["text"]
+        + line(row["text"])
     )
     if row["kind"] == "quiz":
         text += "\n" + " | ".join(
-            f"{'ABC'[i]}) {x}" for i, x in enumerate(row["options"])
+            f"{'ABCD'[i]}) {line(x)}" for i, x in enumerate(row["options"][:4])
         )
+    meta = ";".join(
+        f"{k}={re.sub(r'[^A-Za-z0-9_.-]', '', str(row[k]))[:40]}"
+        for k in CARD_FIELDS
+        if row.get(k) not in (None, "")
+    )
+    if meta:
+        text += "\n@ " + meta
     signature = signer(db).sign((owner + "\n" + text).encode())
     return text + "\n#" + base64.b64encode(signature).decode()
 
@@ -265,6 +281,13 @@ def stop(db, owner, kind):
     )
 
 
+def profile(db, owner):
+    row = db.execute(
+        "select grade,app from profiles where owner=?", (owner,)
+    ).fetchone()
+    return {"grade": row[0], "app": bool(row[1])} if row else {"grade": None, "app": False}
+
+
 def latest(db, owner, kind=None):
     row = db.execute(
         "select record from events where owner=? and (? is null or json_extract(record,'$.kind')=?) order by rowid desc limit 1",
@@ -369,7 +392,7 @@ def exchange(db, owner, key, prompt, channel, topic=None):
     answer = re.fullmatch(r"(?:yanit ([a-z0-9_-]{8,40}) )?([abc123])", command)
     if answer:
         q = get_event(db, owner, answer[1]) if answer[1] else latest(db, owner, "quiz")
-        if not q or q["kind"] != "quiz":
+        if not q or q["kind"] != "quiz" or "variant" not in q:
             result = {"kind": "lesson", "text": "Önce SORU yazarak bir soru iste."}
         else:
             topic = q["topic"]
@@ -476,11 +499,21 @@ def disable(kind: Literal["sms", "call"], owner: str = Depends(student)):
 
 
 @router.post("/v1/access/sync")
-def sync(items: list[Input], owner: str = Depends(student)):
+def sync(
+    items: list[Input],
+    owner: str = Depends(student),
+    grade: int | None = Query(default=None, ge=1, le=12),
+):
     if len(items) > 30:
         raise HTTPException(413)
     p = pilot(owner)
     with transaction() as db:
+        # A student who syncs has the app, so SMS replies can carry signed cards.
+        db.execute(
+            """insert into profiles(owner,grade,app) values(?,?,1)
+            on conflict(owner) do update set app=1,grade=coalesce(excluded.grade,grade)""",
+            (owner, grade),
+        )
         receipts = {}
         for item in items:
             result = exchange(

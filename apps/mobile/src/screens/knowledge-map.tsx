@@ -1,3 +1,4 @@
+import { smsSummary } from "@esitai/shared/src/access";
 import { Text } from "./type";
 import { useRef } from "react";
 import { View, StyleSheet, Pressable } from "react-native";
@@ -283,6 +284,7 @@ export function KnowledgeMap(
           owner={props.owner}
           room={props.room}
           trials={m.trials}
+          sms={smsSummary(props.access ?? [])}
           {...props.radar}
           large={large}
         />

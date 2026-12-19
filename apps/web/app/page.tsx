@@ -24,7 +24,15 @@ import {
   RotateCcw,
   WifiOff,
 } from "lucide-react";
-import { createLearningApp, lessons, view, art, mark } from "@esitai/shared";
+import {
+  addScores,
+  createLearningApp,
+  lessons,
+  view,
+  art,
+  mark,
+} from "@esitai/shared";
+import { smsScores } from "@esitai/shared/src/access";
 
 import { subjects, swatches } from "@esitai/shared/src/library";
 import { useLibrary } from "@esitai/shared/src/use-library";
@@ -191,6 +199,14 @@ function Student({
           interests: personal.context.interests,
         }
       : null);
+  // SMS questions follow the student's grade; SMS results count as lesson scores,
+  // which reach the teacher through the existing score sync.
+  reach.setGrade(prefs?.grade ?? s.practice.grade);
+  const smsEarned = useMemo(
+    () => smsScores(reach.saved.events),
+    [reach.saved.events],
+  );
+  useEffect(() => addScores(useApp, smsEarned), [useApp, smsEarned, s.ready]);
   const m = useStudy(s, model, speaker);
   const { r, t, l: lesson } = m;
   const large = r.large;

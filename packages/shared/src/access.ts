@@ -1,6 +1,7 @@
 import nacl from "tweetnacl";
 import { toByteArray } from "base64-js";
 import type { Topic } from "./assistant";
+import { lessons } from "./lessons";
 
 export type AccessEvent = {
   id: string;
@@ -12,6 +13,13 @@ export type AccessEvent = {
   options?: string[];
   choice?: number;
   link?: string;
+  // Learning record from the SMS assistant (İzzet's question bank).
+  verdict?: "dogru" | "yanlis";
+  attempt?: number;
+  misconception?: string;
+  skill?: string;
+  grade?: number;
+  question?: string;
 };
 export type Command = {
   id: string;
@@ -108,6 +116,7 @@ export function segments(text: string) {
   }
   return count;
 }
+const learning = /^@ ((?:[a-z]+=[A-Za-z0-9_.-]{1,40};?)+)$/;
 export function parseCard(
   raw: string,
   owner: string,
@@ -116,17 +125,22 @@ export function parseCard(
   const input = raw.trim().replace(/\r\n/g, "\n");
   const split = input.lastIndexOf("\n#");
   const payload = input.slice(0, split);
-  const [header, text, options, ...extra] = payload.split("\n");
+  const lines = payload.split("\n");
+  const [header, text] = lines;
   const parts =
     /^EAI1 ([a-z0-9_-]{8,40}) (parts|equal|compare) (lesson|quiz|ok|retry) (-|[a-z0-9_-]{8,40})$/.exec(
       header,
     );
+  const kind = parts?.[3];
+  const options = kind === "quiz" ? lines[2] : undefined;
+  const rest = lines.slice(kind === "quiz" ? 3 : 2);
+  const meta = rest.length === 1 ? learning.exec(rest[0]) : null;
   if (
     !key ||
     split < 0 ||
     !text ||
     !parts ||
-    extra.length ||
+    (rest.length && !meta) ||
     input.length > 2000 ||
     !nacl.sign.detached.verify(
       new TextEncoder().encode(owner + "\n" + payload),
@@ -135,7 +149,7 @@ export function parseCard(
     )
   )
     throw Error("signature");
-  const [, id, topic, kind, link] = parts;
+  const [, id, topic, , link] = parts;
   const row: AccessEvent = {
     id,
     topic: topic as Topic,
@@ -147,8 +161,10 @@ export function parseCard(
   if (kind === "quiz") {
     const choices = options?.split(" | ");
     if (
-      choices?.length !== 3 ||
-      choices.some((o, i) => !o.startsWith("ABC"[i] + ") ") || o.length < 4)
+      !choices ||
+      choices.length < 2 ||
+      choices.length > 4 ||
+      choices.some((o, i) => !o.startsWith("ABCD"[i] + ") ") || o.length < 4)
     )
       throw Error("options");
     row.options = choices.map((o) => o.slice(3));
@@ -157,5 +173,83 @@ export function parseCard(
     if (link === "-") throw Error("link");
     row.link = link;
   }
+  for (const pair of meta?.[1].split(";").filter(Boolean) ?? []) {
+    const [name, value] = pair.split("=");
+    if (name === "verdict" && (value === "dogru" || value === "yanlis"))
+      row.verdict = value;
+    else if (name === "attempt" || name === "grade") {
+      const n = Number(value);
+      if (Number.isInteger(n) && n > 0 && n < 100) row[name] = n;
+    } else if (
+      name === "misconception" ||
+      name === "skill" ||
+      name === "question"
+    )
+      row[name] = value;
+  }
   return row;
+}
+/** Split pasted or received text into whole cards; a trailing partial card is returned apart. */
+export function splitCards(raw: string) {
+  const text = raw.replace(/\r\n/g, "\n");
+  const starts = [...text.matchAll(/(^|\n)EAI1 /g)].map(
+    (m) => m.index! + m[1].length,
+  );
+  return starts.map((start, i) => text.slice(start, starts[i + 1]).trim());
+}
+/** SMS question results, one per question, keeping the first attempt's outcome. */
+export function smsResults(events: AccessEvent[]) {
+  const first = new Map<string, AccessEvent>();
+  for (const e of [...events].sort((a, b) => a.time - b.time))
+    if (
+      e.channel === "sms" &&
+      e.question &&
+      e.verdict &&
+      (e.kind === "ok" || e.kind === "retry") &&
+      !first.has(e.question)
+    )
+      first.set(e.question, e);
+  return [...first.values()];
+}
+/**
+ * Lesson scores earned over SMS, on the app's own scale (correct answers out of
+ * the lesson's questions). A topic counts once it has as many SMS questions as
+ * the lesson, so one lucky answer never fills a score.
+ */
+export function smsScores(events: AccessEvent[]) {
+  const scores: Record<string, number> = {};
+  const results = smsResults(events);
+  for (const lesson of lessons) {
+    const rows = results.filter((r) => r.topic === lesson.id);
+    if (rows.length < lesson.questions.length) continue;
+    const right = rows.filter(
+      (r) => r.verdict === "dogru" && r.attempt === 1,
+    ).length;
+    scores[lesson.id] = Math.round(
+      (right / rows.length) * lesson.questions.length,
+    );
+  }
+  return scores;
+}
+export const misconceptionLabels: Record<string, string> = {
+  Y00: "Belirli bir yanılgıya bağlanmıyor",
+  Y01: "Paydası büyük birim kesri büyük sanıyor",
+  Y02: "Payları ve paydaları ayrı topluyor",
+  Y03: "Pay ile paydayı karıştırıyor",
+  Y04: "Parçayı bütün yerine kalanla karşılaştırıyor",
+  Y05: "Denk kesirde ekleme/çıkarma yapıyor",
+  Y06: "Sadeleştirmeyi tek tarafa uyguluyor",
+};
+export function smsSummary(events: AccessEvent[]) {
+  const results = smsResults(events);
+  const mistakes: Record<string, number> = {};
+  for (const r of events)
+    if (r.channel === "sms" && r.kind === "retry" && r.misconception)
+      mistakes[r.misconception] = (mistakes[r.misconception] ?? 0) + 1;
+  return {
+    answered: results.length,
+    firstTry: results.filter((r) => r.verdict === "dogru" && r.attempt === 1)
+      .length,
+    mistakes,
+  };
 }
