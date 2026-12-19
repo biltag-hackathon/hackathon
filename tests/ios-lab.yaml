@@ -3,6 +3,8 @@ appId: host.exp.Exponent
 - tapOn:
     id: tab-home
 - tapOn:
+    id: tab-more
+- tapOn:
     id: tab-lab
 - tapOn:
     id: lab-fall
@@ -49,6 +51,8 @@ appId: host.exp.Exponent
       text: "Önce 1/1 · Sonra 1/1"
 - tapOn:
     id: tab-home
+- tapOn:
+    id: tab-more
 - tapOn:
     id: tab-lab
 - tapOn:

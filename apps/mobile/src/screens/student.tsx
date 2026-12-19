@@ -9,6 +9,7 @@ import {
   AppState,
   useWindowDimensions,
   BackHandler,
+  Modal,
   Pressable,
   ScrollView,
   StatusBar,
@@ -33,6 +34,7 @@ import {
   Check,
   Clock3,
   Type,
+  Ellipsis,
 } from "lucide-react-native";
 import { openDatabaseAsync } from "expo-sqlite";
 import {
@@ -176,10 +178,50 @@ function Student({
   const [picking, setPicking] = useState(false);
   // The fraction pilot belongs to 5th grade; other grades see their courses.
   const fractions = teacher || shelf.grade === undefined || shelf.grade === 5;
-  const tabs = profile ? (teacher ? 8 : 9) : 6;
-  const wrapTabs = width < tabs * 70 * textScale;
-  const columns = wrapTabs ? Math.ceil(tabs / 2) : tabs;
-  const inlineTabs = width / columns > 112 * textScale;
+  // Bottom menu: at most four main tabs plus "Daha fazla" so it fits one row.
+  // Library, lab and games are also on the home page's Keşfet cards.
+  type Tab = readonly [Parameters<typeof go>[0], string, typeof House];
+  const mainTabs: Tab[] = teacher
+    ? [
+        ["home", "Derslerim", House],
+        ["panel", "Panel", LayoutDashboard],
+        ["classes", "Sınıflarım", Users],
+        ["progress", "Sonuçlar", ChartNoAxesColumn],
+      ]
+    : profile
+      ? [
+          ["home", "Derslerim", House],
+          ["classes", "Sınıflarım", Users],
+          ["assistant", "Asistan", MessagesSquare],
+          ["progress", "İlerlemem", ChartNoAxesColumn],
+        ]
+      : [
+          ["home", "Derslerim", House],
+          ["library", "Kütüphane", LibraryBig],
+          ["progress", "İlerlemem", ChartNoAxesColumn],
+        ];
+  const moreTabs: Tab[] = (
+    [
+      ["library", "Kütüphane", LibraryBig],
+      ["games", "Oyunlar", Gamepad2],
+      ["lab", "Sanal laboratuvar", FlaskConical],
+      ["optical", "QR aktar", QrCode],
+      ...(profile && !teacher
+        ? [["profile", "Profilim", UserRound] as const]
+        : []),
+    ] as Tab[]
+  ).filter(([id]) => !mainTabs.some(([t]) => t === id));
+  const [moreOpen, setMoreOpen] = useState(false);
+  const current =
+    screen === "access"
+      ? "assistant"
+      : [...mainTabs, ...moreTabs].some(([t]) => t === screen)
+        ? screen
+        : "home";
+  const visit = (id: Tab[0]) => {
+    if (id === "library") shelf.back();
+    go(id);
+  };
   const large = r.large,
     spaced = r.spacing || r.readable,
     focus = r.focus || r.lite;
@@ -705,111 +747,119 @@ function Student({
         )}
       </ScrollView>
       <View
-        key={wrapTabs ? "two-rows" : "single-row"}
         style={[
           c.row,
           {
             backgroundColor: "white",
-            flexWrap: wrapTabs ? "wrap" : "nowrap",
-            justifyContent: "center",
-            paddingVertical: 8,
-            paddingHorizontal: profile ? 4 : 12,
+            paddingVertical: 6,
+            paddingHorizontal: 6,
+            gap: 4,
             borderTopWidth: StyleSheet.hairlineWidth,
             borderTopColor: "#dbe5eb",
           },
         ]}
       >
-        {(
-          [
-            ["home", "Derslerim", House],
-            ["library", "Kütüphane", LibraryBig],
-            ["games", "Oyunlar", Gamepad2],
-            ["lab", "Lab", FlaskConical],
-            ["optical", "QR aktar", QrCode],
-            ...(teacher ? [["panel", "Panel", LayoutDashboard] as const] : []),
-            ...(profile ? [["classes", "Sınıflarım", Users] as const] : []),
-            ["progress", teacher ? "Sonuçlar" : "İlerlemem", ChartNoAxesColumn],
-            ...(profile && !teacher
-              ? [
-                  ["assistant", "Asistan", MessagesSquare] as const,
-                  ["profile", "Profilim", UserRound] as const,
-                ]
-              : []),
-          ] as const
-        ).map(([id, name, Icon]) => {
-          const active =
-            id ===
-            (screen === "access"
-              ? "assistant"
-              : screen === "games" ||
-                  screen === "library" ||
-                  screen === "lab" ||
-                  screen === "optical" ||
-                  screen === "panel" ||
-                  screen === "profile" ||
-                  screen === "classes" ||
-                  screen === "assistant" ||
-                  progress
-                ? screen
-                : "home");
-          return (
+        {[...mainTabs, ["more", "Daha fazla", Ellipsis] as const].map(
+          ([id, name, Icon]) => {
+            const active =
+              id === "more"
+                ? moreTabs.some(([t]) => t === current) || moreOpen
+                : id === current;
+            return (
+              <Pressable
+                testID={"tab-" + id}
+                accessibilityRole="tab"
+                accessibilityLabel={name}
+                accessibilityState={{ selected: active }}
+                style={{
+                  flex: 1,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingVertical: 6,
+                  gap: 3,
+                  minHeight: r.targets ? 62 : 52,
+                  backgroundColor: active ? "#d5f7ef" : "white",
+                  borderRadius: 14,
+                }}
+                key={id}
+                onPress={() => (id === "more" ? setMoreOpen(true) : visit(id))}
+              >
+                <Icon
+                  size={22}
+                  strokeWidth={active ? 2.5 : 2}
+                  color={active ? pine : "#536778"}
+                />
+                <Text
+                  maxFontSizeMultiplier={1.4}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={[
+                    f(13),
+                    {
+                      color: active ? "#00594f" : "#516475",
+                      fontWeight: active ? "800" : "600",
+                    },
+                  ]}
+                >
+                  {name}
+                </Text>
+              </Pressable>
+            );
+          },
+        )}
+      </View>
+      <Modal
+        visible={moreOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setMoreOpen(false)}
+      >
+        <Pressable
+          accessibilityLabel="Kapat"
+          style={{ flex: 1, backgroundColor: "rgba(10,30,28,0.35)" }}
+          onPress={() => setMoreOpen(false)}
+        />
+        <SafeAreaView
+          edges={["bottom"]}
+          style={{
+            backgroundColor: "white",
+            borderTopLeftRadius: 22,
+            borderTopRightRadius: 22,
+            padding: 16,
+            gap: 6,
+          }}
+          accessibilityViewIsModal
+        >
+          <Text accessibilityRole="header" style={[f(18), c.bold]}>
+            Daha fazla
+          </Text>
+          {moreTabs.map(([id, name, Icon]) => (
             <Pressable
+              key={id}
               testID={"tab-" + id}
-              accessibilityRole="tab"
+              accessibilityRole="button"
               accessibilityLabel={name}
-              accessibilityState={{ selected: active }}
               style={[
                 c.inline,
                 {
-                  flexBasis: wrapTabs
-                    ? columns === 5
-                      ? "20%"
-                      : columns === 4
-                        ? "25%"
-                        : "33.33%"
-                    : 0,
-                  flexGrow: wrapTabs ? 0 : 1,
-                  flexDirection: inlineTabs ? "row" : "column",
-                  justifyContent: "center",
-                  paddingVertical: wrapTabs ? 5 : 8,
-                  gap: 5,
-                  minHeight: r.targets ? 62 : 48,
-                  backgroundColor: active ? "#d5f7ef" : "white",
+                  gap: 14,
+                  minHeight: r.targets ? 62 : 52,
+                  paddingHorizontal: 12,
                   borderRadius: 14,
+                  backgroundColor: id === current ? "#d5f7ef" : "white",
                 },
               ]}
-              key={id}
               onPress={() => {
-                if (id === "library") shelf.back();
-                go(id);
+                setMoreOpen(false);
+                visit(id);
               }}
             >
-              <Icon
-                size={wrapTabs ? 18 : 21}
-                strokeWidth={active ? 2.5 : 2}
-                color={active ? pine : "#536778"}
-              />
-              <Text
-                maxFontSizeMultiplier={1.5}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                style={[
-                  f(wrapTabs && columns === 4 ? 12 : 13),
-                  c.bold,
-                  {
-                    flexShrink: 1,
-                    color: active ? "#00594f" : "#516475",
-                    letterSpacing: -0.25,
-                    fontWeight: active ? "800" : "600",
-                  },
-                ]}
-              >
-                {name}
-              </Text>
+              <Icon size={22} color={pine} />
+              <Text style={[f(16), { fontWeight: "700" }]}>{name}</Text>
             </Pressable>
-          );
-        })}
-      </View>
+          ))}
+        </SafeAreaView>
+      </Modal>
     </>
   );
 }

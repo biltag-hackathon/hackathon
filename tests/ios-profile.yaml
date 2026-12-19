@@ -25,6 +25,8 @@ appId: host.exp.Exponent
     text: "Sonra"
     optional: true
 - tapOn:
+    id: tab-more
+- tapOn:
     id: tab-profile
 - assertVisible: "20 dk"
 - assertVisible: "Spor"

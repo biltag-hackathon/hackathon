@@ -50,6 +50,8 @@ appId: org.esitai.stage15
 - tapOn:
     id: reader-close
 - tapOn:
+    id: tab-more
+- tapOn:
     id: tab-lab
 - tapOn:
     id: lab-fall

@@ -38,6 +38,8 @@ appId: host.exp.Exponent
     id: ask-question
 - assertVisible: "2/5 kesrinin paydası kaçtır?"
 - tapOn:
+    id: tab-more
+- tapOn:
     id: tab-profile
 - tapOn:
     id: tab-assistant
