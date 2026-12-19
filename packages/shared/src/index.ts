@@ -58,6 +58,17 @@ export function mergeScores(...records: Scores[]) {
     }
   return scores;
 }
+/** Merge scores earned elsewhere (SMS) once the learner's record has loaded. */
+export function addScores(
+  store: { getState: () => App; setState: (change: Partial<App>) => void },
+  earned: Scores,
+) {
+  const current = store.getState();
+  if (!current.ready || !Object.keys(earned).length) return;
+  const merged = mergeScores(current.scores, earned);
+  if (Object.keys(merged).some((id) => merged[id] !== current.scores[id]))
+    store.setState({ scores: merged });
+}
 export function score(index: number, answers: number[]) {
   return lessons[index].questions.filter((q, i) => answers[i] === q[2]).length;
 }

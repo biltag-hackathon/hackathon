@@ -18,13 +18,17 @@ def selected():
     return os.getenv("ACCESS_ASSISTANT") == "izzet"
 
 
-def context(pilot):
+def context(pilot, grade=None):
     # Only these optional learning attributes may leave the pilot registry.
-    return {
+    found = {
         key: pilot[key]
         for key in ("sinif_id", "sinif_duzeyi", "ilgi_alani")
         if pilot.get(key)
-    } or None
+    }
+    # The grade the student chose in the app fills in a missing registry grade.
+    if grade and not found.get("sinif_duzeyi"):
+        found["sinif_duzeyi"] = grade
+    return found or None
 
 
 @lru_cache(maxsize=1)
@@ -39,9 +43,81 @@ def engines():
 
 
 def sms_reply(pilot, prompt, message_id):
+    return sms_turn(pilot, prompt, message_id).text
+
+
+@dataclass
+class SmsTurn:
+    """One assistant turn, with the learning record the app and teacher need."""
+
+    messages: list
+    verdict: str
+    answered: dict | None = None
+    asked: dict | None = None
+
+    @property
+    def text(self):
+        return " ".join(" ".join(self.messages).split())
+
+
+# Verdicts that close one attempt at the current question.
+ATTEMPT = ("dogru", "yanlis", "cozum")
+
+
+def question(sms, session, qid):
+    from asistan import guvenlik
+
+    s = next((x for x in session.plan if x["id"] == qid), None) or sms.sorular.get(qid)
+    if not s:
+        return None
+    text = s["soru"] if len(s["soru"]) <= 140 or not s.get("soru_sms") else s["soru_sms"]
+    return {
+        "id": s["id"],
+        "skill": s.get("konu"),
+        "grade": s.get("sinif"),
+        "text": guvenlik.sms_metni(text),
+        "options": [guvenlik.sms_metni(str(v)) for v in s["secenekler"].values()],
+        # Exactly what the student received, to separate it from the feedback.
+        "message": guvenlik.sms_metni(guvenlik.soru_metni(s)),
+    }
+
+
+def sms_turn(pilot, prompt, message_id, grade=None):
     sms, _ = engines()
-    response = sms.isle(pilot["number"], prompt, message_id, context(pilot))
-    return " ".join(" ".join(response.mesajlar).split())
+    from asistan.oturum import numara_ozeti
+    from asistan.yanilgi import y_kodu
+
+    key = numara_ozeti(pilot["number"])
+    with sms.depo.kilit():
+        session = sms.depo.al(key)
+        before, attempts, mistakes = (
+            session.soru_id,
+            session.deneme,
+            len(session.yanilgilar),
+        )
+        response = sms.isle(
+            pilot["number"], prompt, message_id, context(pilot, grade)
+        )
+        session = sms.depo.al(key)
+        turn = SmsTurn(list(response.mesajlar), response.karar)
+        if response.yinelenen:
+            return turn
+        if before and response.karar in ATTEMPT:
+            info = question(sms, session, before)
+            if info:
+                new = session.yanilgilar[mistakes:]
+                turn.answered = {
+                    **info,
+                    "verdict": "dogru" if response.karar == "dogru" else "yanlis",
+                    "attempt": attempts + 1,
+                    "solved": response.karar == "cozum",
+                    "misconception": y_kodu(new[-1]["yanilgi"]) if new else None,
+                }
+        if session.soru_id and (
+            session.soru_id != before or response.karar in ("basla", "komut:basla")
+        ):
+            turn.asked = question(sms, session, session.soru_id)
+        return turn
 
 
 @dataclass(frozen=True)

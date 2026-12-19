@@ -16,7 +16,6 @@ import { lessons } from "@esitai/shared";
 import {
   tabs,
   filters,
-  fields,
   shareLabels,
   type Meter,
   rate,
@@ -49,7 +48,7 @@ export function RadarConsent(props: ConsentProps) {
       </p>
       {m.status && <p>{m.status}</p>}
       <div className="rFilters">
-        {fields.map((f) => (
+        {m.fields.map((f) => (
           <button
             key={f}
             disabled={m.busy || !m.ready}

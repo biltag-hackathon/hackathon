@@ -166,5 +166,7 @@ class BaglamSaglayici:
         duzey = bilgi.sinif_duzeyi if bilgi else None
         yerel = [s for s in self.yerel.values() if s["id"] not in goruldu and (duzey is None or (s.get("sinif") or 0) <= duzey)]
         ilgi = bilgi.ilgi_alani if bilgi else None
-        yerel.sort(key=lambda s: (s.get("zorluk", 1), s.get("tema") != ilgi, s["id"]))
+        # Önce öğrencinin kendi sınıfının soruları, sonra bir alt sınıflar; her grupta kolaydan zora.
+        yerel.sort(key=lambda s: (duzey - (s.get("sinif") or 0) if duzey else 0,
+                                  s.get("zorluk", 1), s.get("tema") != ilgi, s["id"]))
         return plan + yerel

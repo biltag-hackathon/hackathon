@@ -205,13 +205,22 @@ export function Access({ m, back }: { m: AccessModel; back: () => void }) {
           <section>
             <h2>SMS kartı</h2>
             <p>
-              Gelen EAI1 mesajını imzasıyla yapıştır. Eksik parçalar tamamlanana
-              kadar bekler.
+              Gelen EAI1 mesajlarını imzasıyla yapıştır; birden çok kartı aynı
+              anda ekleyebilirsin. Eksik parçalar tamamlanana kadar bekler.
             </p>
+            {m.summary.answered > 0 && (
+              <p role="status">
+                {"SMS ile " +
+                  m.summary.answered +
+                  " soru çözdün, " +
+                  m.summary.firstTry +
+                  " tanesini ilk denemede bildin. Sonuçlar ilerlemene eklenir."}
+              </p>
+            )}
             <textarea
               aria-label="SMS yanıtı"
               rows={3}
-              maxLength={2000}
+              maxLength={8000}
               value={m.paste}
               onChange={(e) => m.setPaste(e.target.value)}
               placeholder="EAI1 …"
@@ -219,6 +228,18 @@ export function Access({ m, back }: { m: AccessModel; back: () => void }) {
             <div className="reachRow">
               <button disabled={busy || !m.paste} onClick={() => m.ingest()}>
                 SMS’i doğrula
+              </button>
+              <button
+                disabled={busy}
+                onClick={async () => {
+                  const text = await navigator.clipboard
+                    ?.readText()
+                    .catch(() => "");
+                  if (text?.includes("EAI1 ")) m.ingest(text.slice(0, 8000));
+                  else m.setPaste(text ?? "");
+                }}
+              >
+                Panodan yapıştır
               </button>
               {s.mode === "net" && (
                 <button disabled={busy} onClick={m.demo}>

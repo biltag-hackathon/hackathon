@@ -8,7 +8,8 @@ import {
   type Summary,
   type Field,
   type Report,
-  fields,
+  type SmsShare,
+  fields as allFields,
   shareLabels,
   summarize,
   methodPairs,
@@ -25,6 +26,8 @@ export type ConsentProps = {
   name: string;
   revision: number;
   trials: Trial[];
+  /** Summary of SMS questions; offered only when the student answered some. */
+  sms?: SmsShare;
 };
 type Share = {
   version: string;
@@ -33,8 +36,9 @@ type Share = {
 };
 export function useConsent(
   db: DB,
-  { owner, room, revision, trials }: ConsentProps,
+  { owner, room, revision, trials, sms }: ConsentProps,
 ) {
+  const fields = allFields.filter((f) => f !== "sms" || !!sms?.answered);
   const [saved, set] = useState<Share | null>(null);
   const [selected, select] = useState<Field[]>([]);
   const [busy, wait] = useState(true),
@@ -57,13 +61,14 @@ export function useConsent(
               fields: selected,
               revision,
               pairs: selected.includes("methods") ? pairs : [],
+              ...(selected.includes("sms") ? { sms } : {}),
             }
           : {}),
       });
       if (!r || r.error) throw Error();
       const next: Share | null = r.data;
       set(next);
-      select(fields.filter((f) => next?.summary[f] !== undefined));
+      select(allFields.filter((f) => next?.summary[f] !== undefined));
       enable(true);
       if (operation !== "read")
         say(next ? "Radar özeti paylaşıldı." : "Radar paylaşımı kaldırıldı.");
@@ -83,12 +88,13 @@ export function useConsent(
     message,
     selected,
     saved,
+    fields,
     checks: pairs[0][0] + pairs[1][0],
     status: saved
       ? "Son paylaşım · " +
         stamp(saved.at) +
         " · " +
-        fields
+        allFields
           .filter((f) => saved.summary[f] !== undefined)
           .map((f) => shareLabels[f])
           .join(", ")
