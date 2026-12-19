@@ -26,9 +26,10 @@ import type { Scores } from "@esitai/shared";
 import { type Book, outcome, summary } from "@esitai/shared/src/booklets";
 import { MapReview } from "./knowledge-map";
 import { client } from "./account";
+import { renk } from "./theme";
 
-const ink = "#162f2c",
-  pine = "#07644e";
+const ink = renk.ink,
+  pine = renk.pine;
 const size = (n: number, large: boolean) => ({
   fontSize: n * (large ? 1.2 : 1),
 });

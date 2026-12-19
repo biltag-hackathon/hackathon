@@ -18,9 +18,10 @@ import {
   type Source,
   type Voice,
 } from "@esitai/shared/src/use-materials";
+import { renk } from "./theme";
 
-const pine = "#07644e",
-  ink = "#162f2c";
+const pine = renk.pine,
+  ink = renk.ink;
 const speech: Voice = {
   speak(text, done, fail) {
     Speech.speak(text, {

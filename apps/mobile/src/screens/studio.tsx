@@ -37,12 +37,13 @@ import { useGames } from "@esitai/shared/src/use-games";
 import { LabBoundary } from "@esitai/shared/src/lab-boundary";
 import { BannerFill } from "./surface";
 import { grades } from "@esitai/shared/src/curriculum";
+import { renk } from "./theme";
 
 const gl = !!requireOptionalNativeModule("ExpoGL");
 type Shelf = ReturnType<typeof useLibrary>;
 type Props = { s: App; r: Reader };
-const ink = "#132e45",
-  pine = "#006b61";
+const ink = renk.ink,
+  pine = renk.teal;
 function style(r: Reader) {
   const font = (size: number, bold = false, color = ink) => ({
     fontSize: size * (r.large ? 1.2 : 1),

@@ -30,6 +30,7 @@ import {
 } from "@esitai/shared/src/booklets";
 import { curriculum, skills } from "@esitai/shared/src/knowledge";
 import { client } from "./account";
+import { renk } from "./theme";
 const device = {
   getItem: (key: string) => Storage.getItem(key),
   setItem: (key: string, data: string) => Storage.setItem(key, data),
@@ -63,7 +64,7 @@ async function pick() {
   if (!result.base64) throw Error();
   return result.base64;
 }
-const pine = "#07644e";
+const pine = renk.pine;
 type Props = DeskProps & { large: boolean };
 function ui(large: boolean) {
   const size = { fontSize: large ? 18 : 15 };

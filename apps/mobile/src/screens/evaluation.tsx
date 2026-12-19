@@ -4,9 +4,10 @@ import { View, Pressable, StyleSheet } from "react-native";
 import { ArrowLeft, Check } from "lucide-react-native";
 import { resultLine } from "@esitai/shared/src/evaluation";
 import { type Coach, sourceName } from "@esitai/shared/src/use-assistant";
+import { renk } from "./theme";
 
-const ink = "#162f2c",
-  pine = "#07644e";
+const ink = renk.ink,
+  pine = renk.pine;
 export function Evaluation({
   coach,
   busy,

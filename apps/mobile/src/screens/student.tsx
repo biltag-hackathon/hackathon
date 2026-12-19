@@ -57,6 +57,7 @@ import {
   scoreSync,
   type Profile,
 } from "@esitai/shared/src/account";
+import { renk } from "./theme";
 
 const db = openDatabaseAsync("esitai.sqlite").then(async (conn) => {
   await conn.execAsync(
@@ -64,8 +65,8 @@ const db = openDatabaseAsync("esitai.sqlite").then(async (conn) => {
   );
   return conn;
 });
-const ink = "#142e3b",
-  pine = "#006d60",
+const ink = renk.inkMavi,
+  pine = renk.teal,
   wash = ["#ffebc7", "#e8e3ff", "#cff2ea"];
 function Optical(
   props: React.ComponentProps<typeof import("./optical").default>,

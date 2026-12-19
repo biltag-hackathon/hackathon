@@ -24,6 +24,7 @@ import type { Profile } from "@esitai/shared/src/account";
 import type { Personalization } from "@esitai/shared/src/use-materials";
 import { SourceEditor, MaterialReader } from "./materials";
 import { client } from "./account";
+import { renk } from "./theme";
 
 const cache: CourseCache = {
   async read(key) {
@@ -34,8 +35,8 @@ const cache: CourseCache = {
     await Storage.setItem(key, JSON.stringify(value));
   },
 };
-const pine = "#07644e",
-  ink = "#162f2c";
+const pine = renk.pine,
+  ink = renk.ink;
 type Props = Personalization & {
   children: React.ReactNode;
   large: boolean;

@@ -23,9 +23,10 @@ import {
 } from "@esitai/shared/src/use-map";
 import { RadarConsent } from "./radar";
 import { client } from "./account";
+import { renk } from "./theme";
 
-const pine = "#07644e",
-  ink = "#162f2c";
+const pine = renk.pine,
+  ink = renk.ink;
 const states = {
   shown: [Check, pine, "#d6f3e5"],
   unknown: [CircleDashed, "#566963", "#eff1f0"],

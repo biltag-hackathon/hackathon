@@ -41,8 +41,9 @@ import {
   type WorkspaceProps,
 } from "@esitai/shared/src/use-radar";
 import { client } from "./account";
-const pine = "#075644",
-  ink = "#152f2d";
+import { renk } from "./theme";
+const pine = renk.pineKoyu,
+  ink = renk.ink;
 const api =
   process.env.EXPO_PUBLIC_API_URL ??
   (__DEV__

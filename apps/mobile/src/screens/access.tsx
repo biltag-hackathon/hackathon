@@ -28,6 +28,7 @@ import {
 } from "@esitai/shared/src/access";
 import { useAccess, type AccessModel } from "@esitai/shared/src/use-access";
 import { client } from "./account";
+import { renk } from "./theme";
 
 const device = {
   getItem: (k: string) => Storage.getItem(k),
@@ -55,8 +56,8 @@ export function useStudentAccess(owner: string | null, active: boolean) {
   }, [m.sync, m.saved.pending.length, active]);
   return m;
 }
-const pine = "#07644e",
-  ink = "#162f2c";
+const pine = renk.pine,
+  ink = renk.ink;
 export function Access({
   m,
   back,

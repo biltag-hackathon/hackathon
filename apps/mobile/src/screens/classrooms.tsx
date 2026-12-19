@@ -30,6 +30,7 @@ import type { Profile } from "@esitai/shared/src/account";
 import { Booklets } from "./booklets";
 import { SharedPlans } from "./learner";
 import { client } from "./account";
+import { renk } from "./theme";
 
 const cache: ClassCache = {
   async read(key) {
@@ -40,8 +41,8 @@ const cache: ClassCache = {
     await Storage.setItem(key, JSON.stringify(rooms));
   },
 };
-const pine = "#07644e",
-  ink = "#162f2c";
+const pine = renk.pine,
+  ink = renk.ink;
 export function Classrooms({
   profile,
   large,

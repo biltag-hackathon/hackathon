@@ -39,6 +39,7 @@ import {
 import { diagram, useFrameTime } from "@esitai/shared/src/lab-figure";
 import { LabBoundary } from "@esitai/shared/src/lab-boundary";
 import { client } from "./account";
+import { renk } from "./theme";
 
 const device = {
   getItem: (k: string) => Storage.getItem(k),
@@ -51,8 +52,8 @@ const device = {
         : "http://127.0.0.1:8100"
       : undefined),
 };
-const pine = "#075644",
-  ink = "#173831";
+const pine = renk.pineKoyu,
+  ink = renk.ink;
 function Scene({ m, reader }: { m: Lab; reader: LabProps["reader"] }) {
   const [reduce, set] = useState(true);
   useEffect(() => {

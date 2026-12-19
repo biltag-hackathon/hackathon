@@ -14,6 +14,7 @@ import { Accessibility, Check, X } from "lucide-react-native";
 import * as Speech from "expo-speech";
 import { spoken } from "@esitai/shared/src/reader";
 import type { Speaker, Study } from "@esitai/shared/src/use-study";
+import { renk } from "./theme";
 
 export const speaker: Speaker = {
   stop: () => {
@@ -23,7 +24,7 @@ export const speaker: Speaker = {
     Speech.speak(text, { language, rate, onDone, onError, onStopped: onError });
   },
 };
-const pine = "#075644";
+const pine = renk.pineKoyu;
 function ui(m: Study) {
   const { r, en } = m;
   const color = r.contrast ? "#000" : "#173731";
