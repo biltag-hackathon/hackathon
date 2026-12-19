@@ -24,20 +24,71 @@ import {
   RotateCcw,
   WifiOff,
 } from "lucide-react";
-import { createLearningApp, lessons, view, art, mark } from "@esitai/shared";
+import {
+  addScores,
+  createLearningApp,
+  lessons,
+  view,
+  art,
+  mark,
+} from "@esitai/shared";
+import { smsScores } from "@esitai/shared/src/access";
 
 import { subjects, swatches } from "@esitai/shared/src/library";
 import { useLibrary } from "@esitai/shared/src/use-library";
 import { Overview, Library, Games, GradePicker, CourseCards } from "./studio";
 import { useBookHistory } from "@esitai/shared/src/use-books";
 
-import { Access, useStudentAccess } from "./access";
+import { useStudentAccess } from "./access-state";
+// SMS ve telefon ekranı yalnız açılınca yüklenir
+const Access = lazy(() =>
+  import("./access").then((m) => ({ default: m.Access })),
+);
 
 import { learnerStore } from "./device-store";
 import { useLearning } from "@esitai/shared/src/use-learning";
+import {
+  defaults as learningDefaults,
+  exampleFor,
+  type Preferences,
+} from "@esitai/shared/src/learning";
 import { useStudy } from "@esitai/shared/src/use-study";
 import { studyLesson } from "@esitai/shared/src/reader";
-import { ReaderSettings, Guide, speaker } from "./reader";
+import { ReaderSettings, speaker } from "./reader";
+// Sesli okuma çubuğu yalnız ders ekranında gerekir
+const Guide = lazy(() => import("./guide"));
+// Ana sayfadaki erişilebilirlik önerisi ilk açılışı ağırlaştırmasın diye ayrı yüklenir
+const AccessWelcome = lazy(() => import("./access-welcome"));
+// Erişim paneli ve sesli komut ilk açılışı ağırlaştırmasın diye sonradan yüklenir
+const AccessPanel = lazy(() =>
+  import("./access-panel").then((m) => ({ default: m.AccessPanel })),
+);
+const VoiceControl = lazy(() =>
+  import("./voice-control").then((m) => ({ default: m.VoiceControl })),
+);
+import { FractionWords, MathText } from "./math-text";
+import { usePersonalContext } from "./personal-context";
+// Kişisel ortam sihirbazı ve şeridi yalnız gerektiğinde yüklenir
+const PersonalOnboarding = lazy(() =>
+  import("./personalize").then((m) => ({ default: m.PersonalOnboarding })),
+);
+const ActiveContextStrip = lazy(() =>
+  import("./personalize").then((m) => ({ default: m.ActiveContextStrip })),
+);
+// İşaret dili bileşenleri yalnız işitme desteği açıkken gerekir: sonradan yüklenir
+const signPanel = () => import("./sign-panel");
+const OptionSignBadge = lazy(() =>
+  signPanel().then((m) => ({ default: m.OptionSignBadge })),
+);
+const SignHomeBanner = lazy(() =>
+  signPanel().then((m) => ({ default: m.SignHomeBanner })),
+);
+const SignLessonPanel = lazy(() =>
+  signPanel().then((m) => ({ default: m.SignLessonPanel })),
+);
+const VisualFeedbackCue = lazy(() =>
+  signPanel().then((m) => ({ default: m.VisualFeedbackCue })),
+);
 
 import { Courses } from "./courses";
 import { Account, client } from "./account";
@@ -122,6 +173,46 @@ function Student({
   );
   const model = useLearning(client, profile, learnerStore);
   const prefs = model.record.settings;
+  const personal = usePersonalContext(profile?.id ?? null);
+  // Erişim paneli ve sesli komut ilk açılışı yavaşlatmasın: öğrenci sayfayla
+  // ilk etkileşime geçince ya da birkaç saniye sonra yüklenir
+  const [extrasReady, setExtrasReady] = useState(false);
+  useEffect(() => {
+    const ready = (e?: Event) => {
+      // İlk tuş Alt+M ise sesli komut yüklenince kendiliğinden açılsın
+      if (e instanceof KeyboardEvent && e.altKey && e.code === "KeyM")
+        (window as { esitaiVoicePending?: boolean }).esitaiVoicePending = true;
+      setExtrasReady(true);
+    };
+    const events = ["pointerdown", "keydown", "selectionchange", "touchstart"];
+    events.forEach((e) =>
+      document.addEventListener(e, ready, { once: true, passive: true }),
+    );
+    const id = setTimeout(() => ready(), 4000);
+    return () => {
+      clearTimeout(id);
+      events.forEach((e) => document.removeEventListener(e, ready));
+    };
+  }, []);
+  const effectivePrefs: Preferences | null =
+    prefs ??
+    (personal.context.interests.length || personal.context.grade
+      ? {
+          ...learningDefaults,
+          grade: personal.context.grade ?? 5,
+          goal: personal.context.goal,
+          minutes: personal.context.minutes,
+          interests: personal.context.interests,
+        }
+      : null);
+  // SMS questions follow the student's grade; SMS results count as lesson scores,
+  // which reach the teacher through the existing score sync.
+  reach.setGrade(prefs?.grade ?? s.practice.grade);
+  const smsEarned = useMemo(
+    () => smsScores(reach.saved.events),
+    [reach.saved.events],
+  );
+  useEffect(() => addScores(useApp, smsEarned), [useApp, smsEarned, s.ready]);
   const m = useStudy(s, model, speaker);
   const { r, t, l: lesson } = m;
   const large = r.large;
@@ -165,7 +256,7 @@ function Student({
   useEffect(() => {
     if (q && choice !== undefined) feedback.current?.focus();
   }, [q, choice]);
-  const shelf = useLibrary(s, prefs, () => window.scrollTo(0, 0));
+  const shelf = useLibrary(s, effectivePrefs, () => window.scrollTo(0, 0));
   const [picking, setPicking] = useState(false);
   // The fraction pilot belongs to 5th grade; other grades see their courses.
   const fractions = teacher || shelf.grade === undefined || shelf.grade === 5;
@@ -204,8 +295,13 @@ function Student({
         r.contrast ? "contrast" : "",
         r.readable ? "easy" : "",
         r.targets ? "targets" : "",
+        r.sign ? "signMode" : "",
+        r.calm ? "calm" : "",
       ].join(" ")}
     >
+      <a className="skipLink" href="#icerik">
+        İçeriğe geç
+      </a>
       <header>
         <div className="shell bar flex items-center justify-between">
           <button className="brand flex items-center" onClick={toHome}>
@@ -216,22 +312,28 @@ function Student({
             {(
               [
                 ["home", "Derslerim", House],
-                ["library", "Kütüphane", LibraryBig],
-                ["games", "Oyunlar", Gamepad2],
-                ["lab", "Lab", FlaskConical],
-                ["optical", "QR aktar", QrCode],
                 ...(teacher
-                  ? [["panel", "Panel", LayoutDashboard] as const]
-                  : []),
-                ...(profile ? [["classes", "Sınıflarım", Users] as const] : []),
+                  ? [
+                      ["panel", "Panel", LayoutDashboard] as const,
+                      ...(profile
+                        ? [["classes", "Sınıflarım", Users] as const]
+                        : []),
+                    ]
+                  : profile
+                    ? [["assistant", "Asistan", MessagesSquare] as const]
+                    : []),
                 [
                   "progress",
                   teacher ? "Sonuçlar" : "İlerlemem",
                   ChartNoAxesColumn,
                 ],
+                ["library", "Kütüphane", LibraryBig],
+                ["games", "Oyunlar", Gamepad2],
+                ["lab", "Lab", FlaskConical],
+                ["optical", "QR aktar", QrCode],
                 ...(profile && !teacher
                   ? [
-                      ["assistant", "Asistan", MessagesSquare] as const,
+                      ["classes", "Sınıflarım", Users] as const,
                       ["profile", "Profilim", UserRound] as const,
                     ]
                   : []),
@@ -239,6 +341,7 @@ function Student({
             ).map(([id, title, Icon]) => (
               <button
                 key={id}
+                className={id === "library" ? "navMoreStart" : undefined}
                 aria-current={active === id ? "page" : undefined}
                 onClick={() => {
                   if (id === "library") shelf.back();
@@ -263,7 +366,11 @@ function Student({
             </strong>
           </div>
           <div className="flex items-center readerActions">
-            <ReaderSettings m={m} />
+            <ReaderSettings
+              m={m}
+              activeNeeds={personal.context.needs}
+              onSelectNeeds={(needs) => personal.applyNeeds(needs, m)}
+            />
             <button
               className="size"
               title="Büyük yazı"
@@ -277,7 +384,7 @@ function Student({
           </div>
         </div>
       </header>
-      <main className="shell" tabIndex={-1} ref={main}>
+      <main id="icerik" className="shell" tabIndex={-1} ref={main}>
         <Suspense
           fallback={
             <p className="loadingView" role="status">
@@ -290,7 +397,7 @@ function Student({
           ) : screen === "optical" ? (
             <Optical back={toHome} />
           ) : screen === "library" ? (
-            <Library s={s} m={shelf} />
+            <Library s={s} m={shelf} reader={r} />
           ) : screen === "games" ? (
             <Games s={s} reader={r} />
           ) : screen === "lab" ? (
@@ -319,6 +426,13 @@ function Student({
               model={model}
               scores={s.scores}
               study={open}
+              readerModel={m}
+              personalContext={personal.context}
+              onSelectNeeds={(needs) => personal.applyNeeds(needs, m)}
+              onOpenWizard={() => {
+                go("home");
+                personal.openWizard();
+              }}
             />
           ) : screen === "panel" && profile && teacher ? (
             <TeacherPanel
@@ -374,24 +488,73 @@ function Student({
                       : "Bu cihazda"}
                 </span>
               </div>
-              {home && !teacher && (shelf.grade === undefined || picking) && (
-                <GradePicker
-                  current={shelf.grade}
-                  choose={(n) => {
-                    shelf.setGrade(n);
-                    setPicking(false);
-                  }}
-                  cancel={picking ? () => setPicking(false) : undefined}
-                />
+              {home && !teacher && personal.wizardOpen ? (
+                <Suspense fallback={null}>
+                  <PersonalOnboarding
+                    name={name}
+                    initial={personal.context}
+                    study={m}
+                    model={model}
+                    setGrade={shelf.setGrade}
+                    onSave={personal.persist}
+                    onClose={personal.closeWizard}
+                  />
+                </Suspense>
+              ) : (
+                <>
+                  {home && !teacher && personal.context.completed ? (
+                    <Suspense fallback={null}>
+                      <ActiveContextStrip
+                        context={personal.context}
+                        onEdit={personal.openWizard}
+                      />
+                    </Suspense>
+                  ) : (
+                    home &&
+                    extrasReady && (
+                      <Suspense fallback={null}>
+                        <AccessWelcome
+                          m={m}
+                          activeNeeds={personal.context.needs}
+                          onSelectNeeds={(needs) =>
+                            personal.applyNeeds(needs, m)
+                          }
+                          onPersonalize={
+                            !teacher ? personal.openWizard : undefined
+                          }
+                        />
+                      </Suspense>
+                    )
+                  )}
+                  {home && !teacher && r.sign && (
+                    <Suspense fallback={null}>
+                      <SignHomeBanner onEdit={personal.openWizard} />
+                    </Suspense>
+                  )}
+                </>
               )}
+              {home &&
+                !teacher &&
+                !personal.wizardOpen &&
+                (shelf.grade === undefined || picking) && (
+                  <GradePicker
+                    current={shelf.grade}
+                    choose={(n) => {
+                      shelf.setGrade(n);
+                      setPicking(false);
+                    }}
+                    cancel={picking ? () => setPicking(false) : undefined}
+                  />
+                )}
               {(home || progress) && (
                 <Overview
                   s={s}
                   shelf={shelf}
                   teacher={teacher}
                   reader={r}
-                  prefs={prefs}
+                  prefs={effectivePrefs}
                   onlyStats={progress}
+                  learner={!!profile && !teacher}
                 />
               )}
               {home || progress ? (
@@ -597,13 +760,34 @@ function Student({
                       : t("DERS 0", "LESSON 0") + (s.index + 1)}
                   </p>
                   <h1 tabIndex={-1} ref={current}>
-                    {q
-                      ? m.prompt
-                      : screen === "lesson"
-                        ? lesson.title
-                        : m.score}
+                    {q ? (
+                      <MathText text={m.prompt} />
+                    ) : screen === "lesson" ? (
+                      lesson.title
+                    ) : (
+                      m.score
+                    )}
                   </h1>
-                  <Guide m={m} answer={s.answer} />
+                  <Suspense fallback={null}>
+                    <Guide m={m} answer={s.answer} />
+                  </Suspense>
+                  {r.sign && (
+                    <Suspense fallback={null}>
+                      <SignLessonPanel
+                        lines={m.lines}
+                        en={m.en}
+                        lessonIndex={screen === "lesson" ? s.index : undefined}
+                        quizState={
+                          q
+                            ? {
+                                answered: choice !== undefined,
+                                correct: choice === correct,
+                              }
+                            : undefined
+                        }
+                      />
+                    </Suspense>
+                  )}
                   {screen === "lesson" ? (
                     <>
                       {r.focus && (
@@ -611,7 +795,11 @@ function Student({
                           {t("Adım", "Step")} {m.step + 1} / 3
                         </div>
                       )}
-                      {m.intro && <p>{lesson.intro}</p>}
+                      {m.intro && (
+                        <p>
+                          <MathText text={lesson.intro} />
+                        </p>
+                      )}
                       {m.figure && (
                         <figure>
                           <div
@@ -627,12 +815,27 @@ function Student({
                             ))}
                           </div>
                           <figcaption>
-                            <strong>{lesson.caption}</strong>
+                            <strong>
+                              <MathText text={lesson.caption} />
+                            </strong>
+                            {r.language !== "en" && (
+                              <FractionWords text={lesson.caption} />
+                            )}
                             {r.descriptions && <p>{m.desc}</p>}
                           </figcaption>
                         </figure>
                       )}
-                      {m.example && <p>{lesson.example}</p>}
+                      {m.example && (
+                        <p>
+                          <MathText
+                            text={
+                              r.language === "en"
+                                ? lesson.example
+                                : exampleFor(s.index, effectivePrefs)
+                            }
+                          />
+                        </p>
+                      )}
                       <div className="readerNext">
                         {m.step > 0 && (
                           <button onClick={m.back}>
@@ -670,7 +873,15 @@ function Student({
                           onClick={() => s.answer(i)}
                         >
                           <span>{"ABC"[i]}</span>
-                          {o}
+                          {r.sign && (
+                            <Suspense fallback={null}>
+                              <OptionSignBadge index={i} />
+                            </Suspense>
+                          )}
+                          <MathText text={o} />
+                          {r.targets && (
+                            <kbd className="keyHint">Alt+{i + 1}</kbd>
+                          )}
                           {choice !== undefined && correct === i && (
                             <Check aria-label={t("Doğru", "Correct")} />
                           )}
@@ -681,8 +892,19 @@ function Student({
                       ))}
                       {choice !== undefined && (
                         <div role="status" tabIndex={-1} ref={feedback}>
+                          {r.sign && (
+                            <Suspense fallback={null}>
+                              <VisualFeedbackCue
+                                correct={choice === correct}
+                                en={m.en}
+                              />
+                            </Suspense>
+                          )}
                           <p>
-                            <strong>{m.answer}</strong> {m.why}
+                            <strong>
+                              <MathText text={m.answer} />
+                            </strong>{" "}
+                            <MathText text={m.why} />
                           </p>
                           <button
                             className="primary"
@@ -721,6 +943,12 @@ function Student({
           )}
         </Suspense>
       </main>
+      {extrasReady && (
+        <Suspense fallback={null}>
+          <AccessPanel preferSign={r.sign} />
+          <VoiceControl />
+        </Suspense>
+      )}
     </div>
   );
 }

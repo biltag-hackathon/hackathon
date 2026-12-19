@@ -23,7 +23,6 @@ import { lessons } from "@esitai/shared";
 import {
   tabs,
   filters,
-  fields,
   shareLabels,
   type Meter,
   rate,
@@ -154,7 +153,7 @@ export function RadarConsent(props: ConsentProps & { large: boolean }) {
           " öğretmenine, adınla birlikte seçtiğin güncel özeti gönder. Sohbet ve tek tek yanıtlar paylaşılmaz. Yeni sonuçlar için tekrar paylaşman gerekir. Test puanlarını art arda paylaşırsan öğretmenin son iki paylaşımı görebilir.",
       )}
       {!!m.status && p(m.status)}
-      {fields.map((f) =>
+      {m.fields.map((f) =>
         b(
           "share-" + f,
           shareLabels[f],

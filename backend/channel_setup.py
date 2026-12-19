@@ -14,6 +14,10 @@ from uuid import UUID
 from access import consent, enabled, pilot
 
 SETTINGS = Path(__file__).with_name(".env.channels")
+BANK = (
+    Path(__file__).resolve().parents[1]
+    / "sms-telefon-asistani/veri/uretilmis/v1/soru_bankasi.jsonl"
+)
 
 
 def init():
@@ -49,6 +53,8 @@ GATEWAY_SIGNING_KEY=
 
 # Yalnızca yerel sunucudaki asistanlar için
 ESITAI_NUMARA_TUZU={secrets.token_hex(32)}
+# 3-5. sınıf, 336 soruluk kesir bankası (İzzet'in v1 verisi)
+ESITAI_SORU_BANKASI='{BANK}'
 ESITAI_MODEL_ZAMAN_ASIMI=5
 ESITAI_RAG_ZAMAN_ASIMI=2
 """

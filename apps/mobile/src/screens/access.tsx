@@ -1,5 +1,11 @@
 import { Text } from "./type";
-import { inbox, direct } from "../../modules/esit-sms/src/EsitSmsModule";
+import {
+  inbox,
+  direct,
+  missed,
+  shares,
+} from "../../modules/esit-sms/src/EsitSmsModule";
+import * as Clipboard from "expo-clipboard";
 import { useEffect, useState, useRef } from "react";
 import {
   AppState,
@@ -48,6 +54,29 @@ const device = {
 };
 export function useStudentAccess(owner: string | null, active: boolean) {
   const m = useAccess(owner, active, client, device);
+  const ingest = useRef(m.ingest);
+  ingest.current = m.ingest;
+  useEffect(() => {
+    if (!m.ready) return;
+    // Cards kept while the app was closed, and SMS text shared from Messages.
+    const collect = () => {
+      const kept = inbox?.takeStored() ?? [];
+      const shared = shares?.sharedText();
+      const text = [...kept, ...(shared?.includes("EAI1 ") ? [shared] : [])];
+      if (text.length) ingest.current(text.join("\n"));
+    };
+    collect();
+    const share = shares?.addListener("onShare", ({ text }) => {
+      if (text.includes("EAI1 ")) ingest.current(text);
+    });
+    const sub = AppState.addEventListener("change", (v) => {
+      if (v === "active") collect();
+    });
+    return () => {
+      sub.remove();
+      share?.remove();
+    };
+  }, [m.ready]);
   useEffect(() => {
     const sub = AppState.addEventListener("change", (v) => {
       if (v === "active" && (active || m.saved.pending.length)) void m.sync();
@@ -229,7 +258,7 @@ export function Access({
         {inbox && s.mode === "sms" && s.number && (
           <>
             {p(
-              "Özel test sürümü. Bu ekran açıkken yalnızca geçit hattından gelen imzalı EşitAI kartları alınır.",
+              "Özel test sürümü. Açıkken geçit hattından gelen imzalı EşitAI kartları uygulama kapalıyken de saklanır ve açınca eklenir.",
             )}
             {b(
               "access-inbox",
@@ -237,6 +266,16 @@ export function Access({
               toggleReceiver,
               listening,
             )}
+            {b("access-missed", "Kaçırılan kartları al", async () => {
+              const cards = await missed(s.number!).catch(() => null);
+              if (cards === null)
+                Alert.alert(
+                  "SMS okunamadı",
+                  "İzin verilmedi. Kartı Mesajlar’dan paylaşabilir ya da yapıştırabilirsin.",
+                );
+              else if (!cards.length) Alert.alert("Kart bulunamadı");
+              else m.ingest(cards.join("\n"));
+            })}
           </>
         )}
         {s.mode === "sms" && s.draft && (
@@ -287,8 +326,16 @@ export function Access({
       <View style={c.card}>
         {title("SMS kartı")}
         {p(
-          "Gelen EAI1 mesajını imzasıyla yapıştır. Eksik parçalar tamamlanana kadar bekler.",
+          "Gelen EAI1 mesajlarını imzasıyla yapıştır ya da Mesajlar’dan EşitAI’ye paylaş. Birden çok kart aynı anda eklenebilir.",
         )}
+        {m.summary.answered > 0 &&
+          p(
+            "SMS ile " +
+              m.summary.answered +
+              " soru çözdün, " +
+              m.summary.firstTry +
+              " tanesini ilk denemede bildin. Sonuçlar ilerlemene eklenir.",
+          )}
         <TextInput
           multiline
           accessibilityLabel="SMS yanıtı"
@@ -298,7 +345,7 @@ export function Access({
           placeholderTextColor="#60746b"
           value={m.paste}
           onChangeText={m.setPaste}
-          maxLength={2000}
+          maxLength={8000}
         />
         <View style={c.row}>
           {b(
@@ -308,6 +355,11 @@ export function Access({
             false,
             !m.paste,
           )}
+          {b("access-clipboard", "Panodan yapıştır", async () => {
+            const text = await Clipboard.getStringAsync().catch(() => "");
+            if (text.includes("EAI1 ")) m.ingest(text.slice(0, 8000));
+            else Alert.alert("Panoda EşitAI SMS kartı yok");
+          })}
           {s.mode === "net" && b("access-demo", "SMS provası", m.demo)}
           {!!s.fragment && b("access-fragment", "Eksik parçayı sil", m.discard)}
         </View>

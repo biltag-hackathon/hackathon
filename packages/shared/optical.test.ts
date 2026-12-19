@@ -9,6 +9,14 @@ import {
   density,
   initial,
   plan,
+  calibratedWidth,
+  payload,
+  pqrHeader,
+  parsePqr,
+  copyChunks,
+  pqrSize,
+  type Packet,
+  type Journal,
   type FileData,
 } from "./src/optical";
 import { drawCodes } from "./src/optical-display";
@@ -28,8 +36,51 @@ async function fixture(length: number) {
   const file = source(bytes);
   return { bytes, file: { ...file, ...(await inspect(file)) } };
 }
-function capture(corrupt = false) {
+test("PQR1 keeps the exact media and board settings across chunk boundaries", async () => {
+  const { file, bytes } = await fixture(524288 + 31);
+  for (const binary of [false, true]) {
+    const config = { lanes: 4 as const, width: 1350, fps: 30, binary };
+    const header = pqrHeader(file, config);
+    assert.equal(header.length, 64);
+    const saved = Buffer.concat([header, bytes]);
+    assert.equal(saved.subarray(0, 4).toString(), "PQR1");
+    assert.deepEqual(parsePqr(saved.subarray(0, pqrSize), saved.length), {
+      config,
+      hash: file.hash,
+    });
+    const chunks: Uint8Array[] = [];
+    await copyChunks(
+      source(saved),
+      async (b) => {
+        chunks.push(b);
+      },
+      pqrSize,
+    );
+    assert.equal(chunks.length, 2);
+    assert.ok(Buffer.concat(chunks).equals(bytes));
+    assert.throws(() => parsePqr(header, saved.length - 1));
+    assert.throws(() => parsePqr(header.slice(0, 10), saved.length));
+    for (const [i, v] of [
+      [0, 0],
+      [4, 3],
+      [5, 31],
+      [6, 2],
+      [8, 255],
+      [48, 1],
+    ]) {
+      const bad = header.slice();
+      bad[i] = v;
+      assert.throws(() => parsePqr(bad, saved.length));
+    }
+  }
+  await assert.rejects(
+    copyChunks({ ...source(bytes), size: bytes.length + 1 }, async () => {}),
+  );
+});
+function capture(corrupt = false, journal?: Journal) {
   let rank = 0,
+    resumed = 0,
+    loss: number | undefined,
     complete: FileData | undefined,
     error: unknown,
     discard = false;
@@ -51,6 +102,8 @@ function capture(corrupt = false) {
     },
     (r) => {
       rank = r.rank;
+      resumed = r.resumed;
+      loss = r.loss;
     },
     (value) => {
       complete = value;
@@ -58,9 +111,101 @@ function capture(corrupt = false) {
     (e) => {
       error = e;
     },
+    journal,
   );
-  return { receiver, state: () => ({ rank, complete, error, discard }) };
+  return {
+    receiver,
+    state: () => ({ rank, resumed, loss, complete, error, discard }),
+  };
 }
+
+test("EA2 carries more bytes in the same module grid, rejects corruption and repairs whole lost frames", async () => {
+  for (const width of density) {
+    const normal = { ...initial, width, lanes: 4 as const },
+      fast = { ...normal, binary: true };
+    const { file, bytes } = await fixture(131 * payload(fast) + 83);
+    assert.equal(3 * payload(fast), 4 * width);
+    const next = fountain(file, fast),
+      first = await next(0);
+    assert.ok(first instanceof Uint8Array);
+    assert.equal(
+      drawCodes([first]).width,
+      drawCodes([await fountain(file, normal)(0)]).width,
+    );
+    const { receiver, state } = capture();
+    for (const index of [3, 10, 45, 50, 105, first.length - 1]) {
+      const bad = first.slice();
+      bad[index] ^= 1;
+      await receiver.push(bad);
+    }
+    assert.equal(state().rank, 0);
+    const groups = new Set<number>();
+    for (let i = 0; i < 4; i++) {
+      const row = await next(i);
+      assert.ok(row instanceof Uint8Array);
+      groups.add(new DataView(row.buffer).getUint32(40));
+    }
+    assert.equal(groups.size, 4);
+    for (let i = 0; i < 600 && !state().complete; i += 4) {
+      if (i % 16 === 4) continue;
+      for (let j = 3; j >= 0; j--) await receiver.push(await next(i + j));
+      if (i === 28) assert.equal(state().loss, 25);
+    }
+    assert.deepEqual(await state().complete?.read(0, file.size), bytes);
+  }
+});
+test("A new scan restores incomplete equations, isolates other files, and clears verified packets", async () => {
+  let key = "";
+  const entries: Packet[] = [];
+  const journal: Journal = {
+    async open(next) {
+      if (key !== next) {
+        key = next;
+        entries.length = 0;
+      }
+    },
+    async load(from) {
+      return entries.slice(from, from + 13);
+    },
+    async save(i, p) {
+      entries[i] = p;
+    },
+    async clear() {
+      entries.length = 0;
+    },
+  };
+  for (const binary of [false, true]) {
+    const config = { ...initial, binary };
+    const { file } = await fixture(150000);
+    const next = fountain(file, config);
+    const first = capture(false, journal);
+    for (let i = 0; i < 73; i++) await first.receiver.push(await next(i));
+    first.receiver.stop();
+    assert.equal(entries.length, 73);
+    const second = capture(false, journal);
+    await second.receiver.push(await next(73));
+    assert.equal(second.state().resumed, 73);
+    for (let i = 74; i < plan(file.size, config).first; i++)
+      await second.receiver.push(await next(i));
+    assert.equal(second.state().complete?.hash, file.hash);
+    assert.equal(entries.length, 0);
+    const third = capture(false, journal);
+    await third.receiver.push(await next(0));
+    third.receiver.stop();
+    const other = capture(false, journal);
+    await other.receiver.push(
+      await fountain((await fixture(30000)).file, config)(0),
+    );
+    assert.equal(other.state().resumed, 0);
+    await other.receiver.forget();
+    assert.equal(entries.length, 0);
+  }
+});
+test("Automatic density respects the space per QR", () => {
+  assert.equal(calibratedWidth(720, 1), 1350);
+  assert.equal(calibratedWidth(720, 4), 240);
+  assert.equal(calibratedWidth(1200, 4), 810);
+});
 test("Fountain repairs missing, duplicated, reordered and foreign optical packets at every density", async () => {
   for (const width of density) {
     const { bytes, file } = await fixture(72 * width + 19);

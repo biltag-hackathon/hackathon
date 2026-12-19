@@ -35,7 +35,15 @@ import {
   Type,
 } from "lucide-react-native";
 import { openDatabaseAsync } from "expo-sqlite";
-import { art, mark, lessons, createLearningApp, view } from "@esitai/shared";
+import {
+  addScores,
+  art,
+  mark,
+  lessons,
+  createLearningApp,
+  view,
+} from "@esitai/shared";
+import { smsScores } from "@esitai/shared/src/access";
 
 import BookStorage from "expo-sqlite/kv-store";
 import { useBookHistory } from "@esitai/shared/src/use-books";
@@ -148,6 +156,14 @@ function Student({
   );
   const model = useLearning(client, profile, storage);
   const prefs = model.record.settings;
+  // SMS questions follow the student's grade; SMS results count as lesson scores,
+  // which reach the teacher through the existing score sync.
+  reach.setGrade(prefs?.grade ?? s.practice.grade);
+  const smsEarned = useMemo(
+    () => smsScores(reach.saved.events),
+    [reach.saved.events],
+  );
+  useEffect(() => addScores(useApp, smsEarned), [useApp, smsEarned, s.ready]);
   const m = useStudy(s, model, speaker);
   const { r } = m;
   const { width, fontScale } = useWindowDimensions();

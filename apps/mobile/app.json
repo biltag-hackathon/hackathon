@@ -32,6 +32,21 @@
           "granularPermissions": []
         }
       ]
-    ]
+    ],
+    "android": {
+      "intentFilters": [
+        {
+          "action": "SEND",
+          "category": [
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "mimeType": "text/plain"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

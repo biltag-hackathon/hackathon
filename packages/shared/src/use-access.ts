@@ -7,6 +7,9 @@ import {
   outgoing,
   parseCard,
   segments,
+  smsSummary,
+  splitCards,
+  type AccessEvent,
   type Saved,
   type Mode,
   type Channel,
@@ -34,6 +37,7 @@ export function useAccess(
   const key = "access-v1-" + owner;
   const [saved, setSaved] = useState<Saved>(empty);
   const state = useRef(empty),
+    grade = useRef<number | undefined>(undefined),
     live = useRef(false),
     lock = useRef(false),
     writes = useRef(Promise.resolve());
@@ -138,7 +142,8 @@ export function useAccess(
             ? before.pending
             : [];
         const feed: Feed & { receipts: Record<string, string> } = await post(
-          "sync",
+          // The grade lets the SMS assistant start from the student's own grade.
+          "sync" + (grade.current ? "?grade=" + grade.current : ""),
           batch,
         );
         if (!live.current) return;
@@ -241,39 +246,57 @@ export function useAccess(
     }
   }
   function ingest(value = paste) {
-    if (!owner || !ready || !value) return false;
+    if (!owner || !ready || !value.trim()) return false;
     const current = state.current,
       raw = (
-        value.startsWith("EAI1 ") ? value : (current.fragment ?? "") + value
+        value.trimStart().startsWith("EAI1 ")
+          ? value
+          : (current.fragment ?? "") + value
       ).replace(/\r\n/g, "\n");
-    if (
-      raw.startsWith("EAI1 ") &&
-      raw.length <= 2000 &&
-      (!raw.includes("\n#") || raw.split("\n#").at(-1)!.trim().length < 88)
-    ) {
-      save({ ...current, fragment: raw });
+    const cards = splitCards(raw);
+    // A card is whole once its signature (88 base64 characters) has arrived.
+    const whole = (c: string) =>
+      c.includes("\n#") && c.split("\n#").at(-1)!.trim().length >= 88;
+    const last = cards.at(-1);
+    const partial = last && !whole(last) ? last : undefined;
+    const rows: AccessEvent[] = [];
+    let failed = 0;
+    for (const card of cards.filter(whole))
+      try {
+        rows.push(parseCard(card, owner, current.publicKey));
+      } catch {
+        failed++;
+      }
+    if (!rows.length && partial && partial.length <= 2000) {
+      save({ ...current, fragment: partial });
       setPaste("");
       setMessage("Eksik SMS saklandı. Kalan parçayı ekle.");
       return false;
     }
-    try {
-      const row = parseCard(raw, owner, current.publicKey);
-      save({
-        ...current,
-        fragment: undefined,
-        events: mergeEvents(
-          current.events,
-          current.events.some((r) => r.id === row.id) ? [] : [row],
-        ),
-        waiting: current.waiting.filter((c) => c.id !== row.id),
-      });
-      setPaste("");
-      setMessage("SMS doğrulandı.");
-      return true;
-    } catch {
+    if (!rows.length) {
       setMessage("SMS doğrulanamadı. Hesabı ve mesajın tamamını kontrol et.");
       return false;
     }
+    const known = new Set(current.events.map((r) => r.id));
+    const ids = new Set(rows.map((r) => r.id));
+    save({
+      ...current,
+      fragment: partial,
+      events: mergeEvents(
+        current.events,
+        rows.filter((r) => !known.has(r.id)),
+      ),
+      waiting: current.waiting.filter((c) => !ids.has(c.id)),
+    });
+    setPaste("");
+    setMessage(
+      (rows.length > 1
+        ? rows.length + " SMS kartı doğrulandı."
+        : "SMS doğrulandı.") +
+        (failed ? " " + failed + " kart doğrulanamadı." : "") +
+        (partial ? " Son kartın eksik parçası bekleniyor." : ""),
+    );
+    return true;
   }
   async function phone(choice = "") {
     if (lock.current) return;
@@ -355,6 +378,11 @@ export function useAccess(
       sync(true, { id: device.id(), simulate: true, topic, text: "SORU" }),
     discard: () =>
       save({ ...state.current, draft: undefined, fragment: undefined }),
+    /** Grade used for the next sync, so SMS questions follow the student's grade. */
+    setGrade: (value?: number) => {
+      grade.current = value;
+    },
+    summary: smsSummary(saved.events),
     text,
     parts: segments(text),
     answerFor: (id: string) => saved.events.find((e) => e.link === id),

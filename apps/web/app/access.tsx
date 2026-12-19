@@ -17,35 +17,9 @@ import {
   planLabels,
   type Mode,
 } from "@esitai/shared/src/access";
-import { useAccess, type AccessModel } from "@esitai/shared/src/use-access";
-import { learnerStore } from "./device-store";
-import { client } from "./account";
-const device = {
-  ...learnerStore,
-  id: () => crypto.randomUUID(),
-  api:
-    process.env.NEXT_PUBLIC_API_URL ??
-    (typeof location !== "undefined" &&
-    ["127.0.0.1", "localhost"].includes(location.hostname)
-      ? "http://127.0.0.1:8100"
-      : undefined),
-  compose: async (number: string, text: string) => {
-    window.location.href =
-      "sms:" + number + "?body=" + encodeURIComponent(text);
-    return "unknown" as const;
-  },
-};
-export function useStudentAccess(owner: string | null, active: boolean) {
-  const m = useAccess(owner, active, client, device);
-  useEffect(() => {
-    const go = () => {
-      if (active || m.saved.pending.length) void m.sync();
-    };
-    window.addEventListener("online", go);
-    return () => window.removeEventListener("online", go);
-  }, [active, m.saved.pending.length, m.sync]);
-  return m;
-}
+import type { AccessModel } from "@esitai/shared/src/use-access";
+// Kanal durumu (hook) ilk açılışta gerekir; ekran bileşeni sonradan yüklenir.
+export { useStudentAccess } from "./access-state";
 export function Access({ m, back }: { m: AccessModel; back: () => void }) {
   const { saved: s, busy, call } = m;
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
@@ -205,13 +179,22 @@ export function Access({ m, back }: { m: AccessModel; back: () => void }) {
           <section>
             <h2>SMS kartı</h2>
             <p>
-              Gelen EAI1 mesajını imzasıyla yapıştır. Eksik parçalar tamamlanana
-              kadar bekler.
+              Gelen EAI1 mesajlarını imzasıyla yapıştır; birden çok kartı aynı
+              anda ekleyebilirsin. Eksik parçalar tamamlanana kadar bekler.
             </p>
+            {m.summary.answered > 0 && (
+              <p role="status">
+                {"SMS ile " +
+                  m.summary.answered +
+                  " soru çözdün, " +
+                  m.summary.firstTry +
+                  " tanesini ilk denemede bildin. Sonuçlar ilerlemene eklenir."}
+              </p>
+            )}
             <textarea
               aria-label="SMS yanıtı"
               rows={3}
-              maxLength={2000}
+              maxLength={8000}
               value={m.paste}
               onChange={(e) => m.setPaste(e.target.value)}
               placeholder="EAI1 …"
@@ -219,6 +202,18 @@ export function Access({ m, back }: { m: AccessModel; back: () => void }) {
             <div className="reachRow">
               <button disabled={busy || !m.paste} onClick={() => m.ingest()}>
                 SMS’i doğrula
+              </button>
+              <button
+                disabled={busy}
+                onClick={async () => {
+                  const text = await navigator.clipboard
+                    ?.readText()
+                    .catch(() => "");
+                  if (text?.includes("EAI1 ")) m.ingest(text.slice(0, 8000));
+                  else m.setPaste(text ?? "");
+                }}
+              >
+                Panodan yapıştır
               </button>
               {s.mode === "net" && (
                 <button disabled={busy} onClick={m.demo}>

@@ -41,6 +41,7 @@ from access import (
     normalize,
     outbound_enabled,
     pilot,
+    profile,
     stop,
     student,
     transaction,
@@ -194,6 +195,8 @@ async def sms(request: Request, background: BackgroundTasks):
         card_answer = (
             previous
             and previous["kind"] == "quiz"
+            # İzzet's questions carry "question"; only app cards use this path.
+            and "question" not in previous
             and normalize(prompt) in ("a", "b", "c", "1", "2", "3")
         )
         if assistant.selected() and not match and not card_answer:
@@ -238,14 +241,89 @@ def remember(db, owner, key, topic, text, channel):
     )
 
 
+# İzzet's question bank skills, mapped to the app's three fraction lessons.
+SKILL_TOPIC = {
+    "pay-payda": "parts",
+    "parca-butun": "parts",
+    "denk-kesir": "equal",
+    "sadelestirme": "equal",
+    # Adding fractions starts from equivalent fractions with a common denominator.
+    "toplama-cikarma": "equal",
+    "karsilastirma": "compare",
+}
+
+
+def sms_rows(db, owner, request_id, turn, topic):
+    """Learning records for one assistant turn: feedback or result, then a new question."""
+    now = int(time.time() * 1000)
+    asked = turn.asked
+    feedback = " ".join(
+        m for m in turn.messages if not asked or m != asked["message"]
+    ).strip()
+    rows = []
+    a = turn.answered
+    if a:
+        quiz = db.execute(
+            """select record from events where owner=? and json_extract(record,'$.kind')='quiz'
+            and json_extract(record,'$.question')=? order by rowid desc limit 1""",
+            (owner, a["id"]),
+        ).fetchone()
+        rows.append(
+            {
+                "id": request_id + "-r",
+                "topic": SKILL_TOPIC.get(a["skill"], topic),
+                "channel": "sms",
+                "time": now,
+                "kind": "ok" if a["verdict"] == "dogru" else "retry",
+                "link": json.loads(quiz[0])["id"] if quiz else "q" + digest(a["id"]),
+                "text": feedback or ("Doğru!" if a["verdict"] == "dogru" else "Tekrar dene."),
+                "verdict": a["verdict"],
+                "attempt": a["attempt"],
+                "misconception": a["misconception"],
+                "skill": a["skill"],
+                "grade": a["grade"],
+                "question": a["id"],
+            }
+        )
+    elif feedback:
+        rows.append(
+            {
+                "id": request_id,
+                "topic": topic,
+                "channel": "sms",
+                "time": now,
+                "kind": "lesson",
+                "text": feedback,
+            }
+        )
+    if asked:
+        rows.append(
+            {
+                "id": request_id + "-q",
+                "topic": SKILL_TOPIC.get(asked["skill"], topic),
+                "channel": "sms",
+                "time": now + 1,
+                "kind": "quiz",
+                "text": asked["text"],
+                "options": asked["options"],
+                "skill": asked["skill"],
+                "grade": asked["grade"],
+                "question": asked["id"],
+            }
+        )
+    return rows
+
+
 def prepare_sms(owner, job, request_id, prompt, topic):
     p = pilot(owner)
     with transaction() as db:
         if not consent(p, "sms") or not enabled("sms") or blocked(db, owner, "sms"):
             db.execute("update jobs set state='cancelled' where id=?", (job,))
             return
+        grade = profile(db, owner)["grade"]
     try:
-        body = assistant.sms_reply(p, prompt, request_id)
+        turn = assistant.sms_turn(p, prompt, request_id, grade)
+        body = turn.text
         if not body or len(body) > 700:
             raise ValueError("Invalid assistant response")
     except Exception:  # noqa: BLE001 - fail closed at the optional model boundary
@@ -265,12 +343,25 @@ def prepare_sms(owner, job, request_id, prompt, topic):
         ):
             db.execute("update jobs set state='cancelled' where id=?", (job,))
             return
+        rows = sms_rows(db, owner, request_id, turn, topic)
+        # Students with the app receive signed cards it can read and verify;
+        # keypad phones keep the plain text. "cards": false opts a line out.
+        if rows and profile(db, owner)["app"] and current.get("cards", True):
+            cards = "\n".join(wire(db, owner, r) for r in rows)
+            if len(cards) <= 1800:
+                body = cards
         queued = db.execute(
             "update jobs set body=?,state='pending' where id=? and state='preparing'",
             (body, job),
         ).rowcount
         if queued:
-            remember(db, owner, request_id, topic, body, "sms")
+            db.executemany(
+                "insert or ignore into events values(?,?,?,?)",
+                [
+                    (owner, r["id"], r["time"], json.dumps(r, ensure_ascii=False))
+                    for r in rows
+                ],
+            )
 
 
 def base():

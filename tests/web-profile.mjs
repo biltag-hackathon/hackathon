@@ -59,9 +59,10 @@ try {
   await tap(s, "Profili yenile");
   await see(s, "30 dk");
   await tap(s, "İlk derse git");
-  await see(s, "8 şutun 3’ü gol oldu. Şutların 3/8’i gol.");
+  // Kesir ekranda 3/8, ekran okuyucuda "sekizde üç" (gizli metin) olarak yer alır
+  await s.getByText(/8 şutun 3’ü gol oldu\. Şutların 3\/8/).first().waitFor();
   await tap(s, "Teste başla");
-  for (const [i, answer] of ["B 9", "A 1/4", "C 3/12"].entries()) {
+  for (const [i, answer] of ["B 9", "A dörtte bir", "C on ikide üç"].entries()) {
     await tap(s, answer);
     await tap(s, i === 2 ? "Sonucu gör" : "Sonraki soru");
   }

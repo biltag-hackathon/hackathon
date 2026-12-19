@@ -321,7 +321,15 @@ def test_izzet_plain_sms_replies_and_app_cards(monkeypatch):
     assert "Ipucu" in outgoing[1][2]
     assert "Dogru" in outgoing[2][2]
     assert outgoing[3][2].startswith("EAI1 abcdef1234")
-    assert len(sync()["events"]) == 4
+    events = sync()["events"]
+    # Start: welcome + question; hint; answer: result + next question; app card.
+    assert [e["kind"] for e in events] == [
+        "lesson", "quiz", "lesson", "ok", "quiz", "quiz"
+    ]
+    first, result = events[1], events[3]
+    assert first["question"] == result["question"] and result["link"] == first["id"]
+    assert result["verdict"] == "dogru" and result["attempt"] == 1
+    assert first["options"] == ["3/12", "12/3", "3/9"]
     assert send("DUR", mid="5").json()["stopped"]
     assert not send("BASLA", mid="6").json()["accepted"]
 
@@ -352,7 +360,8 @@ def test_izzet_twilio_signed_call(monkeypatch):
 def test_two_option_voice_prompts_follow_the_student_profile(monkeypatch):
     monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
     student = access.pilot(owner="ada")
-    student.update(sinif_duzeyi=5, ilgi_alani="hayvanlar")
+    # Grade 3 starts with the two-option question of its own grade.
+    student.update(sinif_duzeyi=3, ilgi_alani="hayvanlar")
     monkeypatch.setattr(channels, "pilot", lambda *args, **kwargs: student)
     call()
     call("ready", 1, "1")
@@ -380,7 +389,8 @@ def test_gemini_sms_and_signed_voice_do_not_send_call_metadata(monkeypatch):
     monkeypatch.setattr(urllib.request, "urlopen", model)
     assert send("BASLA").json()["accepted"]
     assert send("A", mid="2").json()["accepted"]
-    assert "payi güzel buldun" in sync()["events"][-1]["text"]
+    result = next(e for e in sync()["events"] if e["kind"] == "ok")
+    assert "payi güzel buldun" in result["text"]
     call()
     call("ready", 1, "1")
     call("pin", 2, "1234")
@@ -462,9 +472,9 @@ def test_stop_while_sms_is_preparing(monkeypatch):
     def stop_during_reply(*args):
         with access.transaction() as db:
             access.stop(db, "ada", "sms")
-        return "Yanıt"
+        return channels.assistant.SmsTurn(["Yanıt"], "basla")
 
-    monkeypatch.setattr(channels.assistant, "sms_reply", stop_during_reply)
+    monkeypatch.setattr(channels.assistant, "sms_turn", stop_during_reply)
     assert send("BASLA").json()["accepted"]
     assert not channels.run_one()
     assert not sync()["events"]
@@ -606,3 +616,41 @@ def test_spoken_controls_keep_quiz_and_tutor_context(monkeypatch):
 )
 def test_spoken_command_aliases(spoken, key):
     assert channels.assistant.voice_command(spoken) == key
+
+
+def test_izzet_cards_for_app_students_carry_results(monkeypatch):
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    outgoing = []
+    monkeypatch.setattr(
+        channels, "deliver", lambda job, to, body: outgoing.append(body) or job["id"]
+    )
+    seen = []
+    real = channels.assistant.context
+    monkeypatch.setattr(
+        channels.assistant,
+        "context",
+        lambda p, grade=None: seen.append(grade) or real(p, grade),
+    )
+    r = client.post("/v1/access/sync?grade=4", json=[])
+    assert r.status_code == 200
+    feed = r.json()
+    assert send("BASLA", mid="c1").json()["accepted"]
+    assert send("C", mid="c2").json()["accepted"]
+    while channels.run_one():
+        pass
+    assert seen[0] == 4
+    key = Ed25519PublicKey.from_public_bytes(base64.b64decode(feed["publicKey"]))
+    cards = [c for body in outgoing for c in body.split("\nEAI1 ")]
+    # Welcome + question, then the wrong-answer result (same question stays).
+    assert len(cards) == 3 and outgoing[0].startswith("EAI1 ")
+    for card in cards:
+        card = card if card.startswith("EAI1 ") else "EAI1 " + card
+        text, signature = card.rsplit("\n#", 1)
+        key.verify(base64.b64decode(signature), ("ada\n" + text).encode())
+    # Grade 4: the first question comes from the student's own grade.
+    assert "A) 5/8 | B) 3/8 | C) 8/3" in outgoing[0] and "question=soru-0003" in outgoing[0]
+    result = next(c for c in cards if " retry " in c.split("\n")[0])
+    assert "@ verdict=yanlis;attempt=1;misconception=Y03;skill=parca-butun" in result
+    events = sync()["events"]
+    wrong = next(e for e in events if e["kind"] == "retry")
+    assert wrong["misconception"] == "Y03" and wrong["topic"] == "parts"

@@ -15,6 +15,7 @@ import {
   BookOpen,
   Target,
   GraduationCap,
+  MessagesSquare,
 } from "lucide-react";
 import { type App, view, lessons } from "@esitai/shared";
 import {
@@ -39,6 +40,17 @@ import type { Reader } from "@esitai/shared/src/reader";
 import { studyLesson } from "@esitai/shared/src/reader";
 import { labs } from "@esitai/shared/src/lab";
 import { grades } from "@esitai/shared/src/curriculum";
+// İşaret dili bileşenleri yalnız işitme desteği açıkken gerekir: sonradan yüklenir
+const signPanel = () => import("./sign-panel");
+const OptionSignBadge = lazy(() =>
+  signPanel().then((m) => ({ default: m.OptionSignBadge })),
+);
+const SignLessonPanel = lazy(() =>
+  signPanel().then((m) => ({ default: m.SignLessonPanel })),
+);
+const VisualFeedbackCue = lazy(() =>
+  signPanel().then((m) => ({ default: m.VisualFeedbackCue })),
+);
 const Canvas = lazy(() => import("./game-canvas"));
 const img = (svg: string) => "data:image/svg+xml," + encodeURIComponent(svg);
 type Shelf = ReturnType<typeof useLibrary>;
@@ -49,6 +61,7 @@ export function Overview({
   reader,
   teacher,
   onlyStats = false,
+  learner = false,
 }: {
   s: App;
   shelf: Shelf;
@@ -56,6 +69,8 @@ export function Overview({
   reader: Reader;
   teacher: boolean;
   onlyStats?: boolean;
+  /** Giriş yapmış öğrenci: asistan kısayolu gösterilir. */
+  learner?: boolean;
 }) {
   const { nextIndex, done } = view(s);
   const o = learningOverview(
@@ -169,7 +184,9 @@ export function Overview({
                   ? "İLK ADIM"
                   : o.pending
                     ? "KALDIĞIN YER"
-                    : "SIRADAKİ KONU"}
+                    : learner
+                      ? "BUGÜNKÜ DERSİN"
+                      : "SIRADAKİ KONU"}
             </p>
             <h1>{name}</h1>
             <p>
@@ -188,6 +205,15 @@ export function Overview({
                     : "Derse başla"}
               <ArrowRight />
             </button>
+            {learner && (
+              <div className="heroExtras">
+                {prefs && <span>Günlük hedefin · {prefs.minutes} dk</span>}
+                <button onClick={() => s.go("assistant")}>
+                  <MessagesSquare />
+                  Takıldım, asistana sor
+                </button>
+              </div>
+            )}
           </div>
           {!reader.lite && !reader.focus && <img alt="" src={img(vista)} />}
         </section>
@@ -235,13 +261,33 @@ export function Overview({
     </>
   );
 }
-export function Library({ s, m }: { s: App; m: Shelf }) {
+export function Library({
+  s,
+  m,
+  reader,
+}: {
+  s: App;
+  m: Shelf;
+  reader?: Reader;
+}) {
   const { t, question: q, index: i } = m;
   const focus = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (t) focus.current?.focus();
   }, [t, i, m.testing]);
-  if (t)
+  if (t) {
+    const signLines = !m.testing
+      ? [t.title, t.intro, t.example]
+      : q
+        ? m.review
+          ? [
+              m.row[i] === q.correct
+                ? "Doğru!"
+                : "Doğru yanıt: " + q.options[q.correct],
+              q.why,
+            ]
+          : [q.prompt, ...q.options.map((opt, idx) => "ABC"[idx] + ". " + opt)]
+        : [t.title + " tamamlandı · " + m.result + " / " + t.questions.length];
     return (
       <div className="topicReader">
         <button className="returnLink" onClick={m.back}>
@@ -255,6 +301,23 @@ export function Library({ s, m }: { s: App; m: Shelf }) {
           <small>
             {subjects[t.subject]} · {t.title}
           </small>
+          {reader?.sign && (
+            <Suspense fallback={null}>
+              <SignLessonPanel
+                lines={signLines}
+                en={reader.language === "en"}
+                quizState={
+                  m.testing && q
+                    ? {
+                        answered: m.review,
+                        correct: m.row[i] === q.correct,
+                      }
+                    : undefined
+                }
+                textHint={[t.title, t.intro, q?.prompt ?? ""].join(" ")}
+              />
+            </Suspense>
+          )}
           {!m.testing ? (
             <>
               <h1 ref={focus} tabIndex={-1}>
@@ -297,12 +360,25 @@ export function Library({ s, m }: { s: App; m: Shelf }) {
                   }
                 >
                   <span>{"ABC"[j]}</span>
+                  {reader?.sign && (
+                    <Suspense fallback={null}>
+                      <OptionSignBadge index={j} />
+                    </Suspense>
+                  )}
                   {o}
                   {m.review && j === q.correct && <Check />}
                 </button>
               ))}
               {m.review && (
                 <div role="status">
+                  {reader?.sign && (
+                    <Suspense fallback={null}>
+                      <VisualFeedbackCue
+                        correct={q.correct === m.row[i]}
+                        en={reader.language === "en"}
+                      />
+                    </Suspense>
+                  )}
                   <p>
                     <strong>
                       {q.correct === m.row[i]
@@ -339,6 +415,7 @@ export function Library({ s, m }: { s: App; m: Shelf }) {
         </article>
       </div>
     );
+  }
   return (
     <section className="libraryPage">
       <div className="pageIntro">
@@ -491,8 +568,10 @@ export function GradePicker({
 }) {
   return (
     <section className="gradePicker" aria-labelledby="grade-title">
-      <h2 id="grade-title">Kaçıncı sınıftasın?</h2>
-      <p>Derslerini ve konularını sınıfına göre gösterelim.</p>
+      <div className="gradeHead">
+        <h2 id="grade-title">Kaçıncı sınıftasın?</h2>
+        <p>Derslerini ve konularını sınıfına göre gösterelim.</p>
+      </div>
       <div className="filters">
         {grades.map((g) => (
           <button

@@ -11,18 +11,25 @@ import { lessons } from "./lessons";
 import { topics, teach, type Topic } from "./assistant";
 import { steps } from "./learning";
 import type { Scores } from "./index";
+import { misconceptionLabels } from "./access";
 
 export const shareLabels = {
   scores: "Eşitlenen en iyi test puanlarım",
   access: "Cihazlarım ve internet erişimim",
   reading: "Büyük yazı, satır aralığı ve sade görünüm tercihlerim",
   methods: "Bu cihazdaki tamamlanmış yöntem kontrollerinin toplamları",
+  sms: "SMS ile çözdüğüm soruların özeti ve sık yanılgılarım",
 };
 export type Field = keyof typeof shareLabels;
 export const fields = Object.keys(shareLabels) as Field[];
 export type Pair = [number, number, number];
 export type Pairs = [Pair, Pair];
 type Access = { network: string; devices: string[] };
+export type SmsShare = {
+  answered: number;
+  firstTry: number;
+  mistakes: Record<string, number>;
+};
 export type Report = Pupil & {
   at: string | null;
   summary: {
@@ -31,6 +38,7 @@ export type Report = Pupil & {
     access?: Access;
     reading?: string[];
     methods?: Pairs;
+    sms?: SmsShare;
   } | null;
 };
 export type Room = {
@@ -189,6 +197,26 @@ export function details(p: Report) {
           (s === "shown" ? "Beceri gösterildi" : labels[s]),
       );
   }
+  const sms = p.summary?.sms;
+  if (sms?.answered) {
+    rows.push(
+      "SMS soruları · " +
+        sms.answered +
+        " soru, ilk denemede " +
+        sms.firstTry +
+        " doğru",
+    );
+    for (const [code, n] of Object.entries(sms.mistakes)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3))
+      rows.push(
+        "SMS yanılgısı · " +
+          (misconceptionLabels[code] ?? code) +
+          " · " +
+          n +
+          " kez",
+      );
+  }
   if (p.summary?.methods)
     for (const row of methodLines(p.summary.methods))
       if (row.n) rows.push(row.label + " · " + row.note);
@@ -209,6 +237,14 @@ export function details(p: Report) {
   if (p.summary?.reading?.length)
     recommendations.push(
       "Okuma tercihlerine uygun, kısa bölümlerden oluşan bir metin ver.",
+    );
+  const top =
+    sms && Object.entries(sms.mistakes).sort((a, b) => b[1] - a[1])[0];
+  if (top && top[0] !== "Y00")
+    recommendations.push(
+      "SMS yanıtlarında sık görülen yanılgı: " +
+        (misconceptionLabels[top[0]] ?? top[0]).toLocaleLowerCase("tr") +
+        ". Sınıfta bir örnekle ele alın.",
     );
   const need = gaps(p)[0];
   if (need)

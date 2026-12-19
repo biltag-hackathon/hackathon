@@ -6,13 +6,19 @@ public class EsitVideoModule: Module {
 
   public func definition() -> ModuleDefinition {
     Name("EsitVideo")
+    Constant("binaryQR") { true }
+    View(OpticalCamera.self) {
+      Events("onCodes", "onFailure")
+    }
     AsyncFunction("convert") { (uri: String, id: String, promise: Promise) in
       guard let input = URL(string: uri), input.isFileURL else {
         promise.reject("VIDEO", "Geçersiz dosya.")
         return
       }
       let asset = AVURLAsset(url: input)
-      guard let export = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetMediumQuality) else {
+      let compact = id.hasPrefix("compact-") || asset.duration.seconds > 120
+      let preset = compact ? AVAssetExportPresetLowQuality : AVAssetExportPresetMediumQuality
+      guard let export = AVAssetExportSession(asset: asset, presetName: preset) else {
         promise.reject("VIDEO", "Video dönüştürülemiyor.")
         return
       }

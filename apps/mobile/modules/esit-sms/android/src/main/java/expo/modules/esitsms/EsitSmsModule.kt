@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Telephony
+import android.telephony.PhoneNumberUtils
 import android.telephony.SmsManager
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -19,16 +20,17 @@ class EsitSmsModule : Module() {
 
   private val receiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-      if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
       val expected = gateway ?: return
-      val parts = Telephony.Sms.Intents.getMessagesFromIntent(intent) ?: return
-      if (parts.isEmpty() || parts.any { it.originatingAddress != expected }) return
-      val body = parts.joinToString("") { it.messageBody.orEmpty() }
       // JS verifies the account-bound Ed25519 signature before creating a card.
-      if (body.startsWith("EAI1 ") && body.length <= 2000 && body.contains("\n#")) {
-        sendEvent("onCard", mapOf("body" to body))
-      }
+      CardStore.fromIntent(intent, expected)?.let { sendEvent("onCard", mapOf("body" to it)) }
     }
+  }
+
+  private fun shared(intent: Intent): String? {
+    if (intent.action != Intent.ACTION_SEND || intent.type != "text/plain") return null
+    val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return null
+    intent.removeExtra(Intent.EXTRA_TEXT)
+    return text.take(8000)
   }
 
   @Synchronized
@@ -55,17 +57,51 @@ class EsitSmsModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("EsitSms")
-    Events("onCard")
+    Events("onCard", "onShare")
     Constant("pilot") { BuildConfig.PILOT }
     Function("start") { line: String ->
       require(BuildConfig.PILOT && number.matches(line))
       gateway = line
+      // Also keep cards that arrive while the app is closed, until "stop".
+      appContext.reactContext?.let { CardStore.setGateway(it, line) }
       listen()
     }
     Function("stop") {
       gateway = null
+      appContext.reactContext?.let { CardStore.setGateway(it, null) }
       unlisten()
     }
+    Function("takeStored") {
+      val context = appContext.reactContext
+      if (!BuildConfig.PILOT || context == null) emptyList() else CardStore.take(context)
+    }
+    AsyncFunction("readInbox") { line: String, since: Double ->
+      val context = requireNotNull(appContext.reactContext)
+      require(BuildConfig.PILOT && number.matches(line))
+      require(context.checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED)
+      val found = mutableListOf<String>()
+      // Only bodies that start like a card, from the gateway line, are read.
+      context.contentResolver.query(
+        Telephony.Sms.Inbox.CONTENT_URI,
+        arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY),
+        "${Telephony.Sms.DATE} > ? AND ${Telephony.Sms.BODY} LIKE 'EAI1 %'",
+        arrayOf(since.toLong().toString()),
+        "${Telephony.Sms.DATE} DESC",
+      )?.use { rows ->
+        while (found.size < 100 && rows.moveToNext()) {
+          val address = rows.getString(0) ?: continue
+          val body = rows.getString(1) ?: continue
+          @Suppress("DEPRECATION")
+          if (PhoneNumberUtils.compare(address, line) && CardStore.isCard(body)) found.add(body)
+        }
+      }
+      found.reversed()
+    }
+    // Text shared to the app (for example an SMS from Messages), read once.
+    Function("sharedText") {
+      appContext.currentActivity?.intent?.let { shared(it) }
+    }
+    OnNewIntent { intent -> shared(intent)?.let { sendEvent("onShare", mapOf("text" to it)) } }
     OnActivityEntersBackground { unlisten() }
     OnActivityEntersForeground { listen() }
     OnDestroy { unlisten() }

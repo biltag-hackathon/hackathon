@@ -24,12 +24,20 @@ import {
   bytes,
   densities,
   density,
+  payload,
   eta,
   mediaTypes,
 } from "@esitai/shared/src/optical";
 import type { Pixels } from "@esitai/shared/src/optical-display";
 import { modes, useOptical, type Mode } from "@esitai/shared/src/use-optical";
-import { reader, webPrepare, webSink } from "./optical-media";
+import {
+  reader,
+  webPrepare,
+  webSink,
+  webJournal,
+  downloadPqr,
+  openPqr,
+} from "./optical-media";
 import "./optical.css";
 
 export default function Optical({ back }: { back: () => void }) {
@@ -44,15 +52,23 @@ export default function Optical({ back }: { back: () => void }) {
       c.height = height;
     }
     c.getContext("2d", { alpha: false })!.putImageData(
-      new ImageData(new Uint8ClampedArray(data), width, height),
+      new ImageData(
+        new Uint8ClampedArray(
+          data.buffer as ArrayBuffer,
+          data.byteOffset,
+          data.length,
+        ),
+        width,
+        height,
+      ),
       0,
       0,
     );
   }, []);
-  const t = useOptical(webSink, paint),
+  const t = useOptical(webSink, paint, webJournal),
     { media, config, change } = t;
   const [wide, expand] = useState(false),
-    [mode, setMode] = useState<Mode>(0);
+    [mode, setMode] = useState<Mode | 3>(0);
   const [choice, choose] = useState<File>();
   const [starting, start] = useState(false);
   const receiving = t.scanning || !!t.reading;
@@ -126,8 +142,7 @@ export default function Optical({ back }: { back: () => void }) {
           if (v.readyState >= 2 && v.videoWidth && v.currentTime !== last) {
             last = v.currentTime;
             const results = await decode(v);
-            if (active)
-              for (const result of results) void t.accept(result.text);
+            if (active) for (const result of results) void t.accept(result);
           }
           if (active) raf = requestAnimationFrame(loop);
         } catch {
@@ -149,13 +164,36 @@ export default function Optical({ back }: { back: () => void }) {
       v.srcObject = null;
     };
   }, [t.scanning]);
+  const warning = (
+    <div className="oqSeizure" role="note">
+      <strong>Işığa duyarlılık uyarısı</strong>
+      <p>
+        Yayın hızla değişen siyah-beyaz desenler gösterir. Işığa duyarlı
+        kişilerle paylaşmak için PQR dosyasını kullanabilirsin.
+      </p>
+      <button aria-pressed={config.fps <= 3} onClick={() => change({ fps: 3 })}>
+        Düşük hız (3 kare/sn)
+      </button>
+    </div>
+  );
   const controls = (
     <div className="oqSettings">
+      {warning}
       <fieldset>
         <legend>Hızlı ayarlar</legend>
         <div>
           <button onClick={() => change(initial)}>Telefon</button>
           <button onClick={() => change(boardPreset)}>Akıllı tahta</button>
+          <button
+            aria-pressed={t.auto}
+            onClick={() =>
+              t.calibrate(
+                Math.min(innerWidth, innerHeight * 0.88) * devicePixelRatio,
+              )
+            }
+          >
+            Otomatik hız
+          </button>
         </div>
       </fieldset>
       <fieldset>
@@ -190,14 +228,33 @@ export default function Optical({ back }: { back: () => void }) {
         >
           {density.map((n, i) => (
             <option key={n} value={n}>
-              {densities[i]} · {n} bayt
+              {densities[i]} · {payload({ ...config, width: n })} bayt
             </option>
           ))}
         </select>
       </label>
+      <fieldset>
+        <legend>Paket biçimi</legend>
+        <div>
+          <button
+            aria-pressed={!config.binary}
+            onClick={() => change({ binary: false })}
+          >
+            Uyumlu
+          </button>
+          <button
+            aria-pressed={!!config.binary}
+            onClick={() => change({ binary: true })}
+          >
+            Hızlı · +%33 veri
+          </button>
+        </div>
+      </fieldset>
       <p>
-        Okuma yavaşsa hızı veya yoğunluğu azalt. Yoğunluk değişirse alıcılar
-        taramayı baştan başlatmalı.
+        {config.binary
+          ? "Hızlı mod için güncel web veya yerel EşitAI okuyucusu gerekir. Expo Go için Uyumlu seç."
+          : "Uyumlu mod eski sürümlerde de okunur."}{" "}
+        Yoğunluk veya biçim değişirse alıcılar baştan taramalı.
       </p>
     </div>
   );
@@ -246,15 +303,13 @@ export default function Optical({ back }: { back: () => void }) {
             <h2>Alınıyor · %{t.percent}</h2>
             <progress max={100} value={t.percent} />
             <p role="status">{t.status}</p>
+            {t.metrics && <div className="oqInfo">{t.metrics}</div>}
             {t.reading && (
               <b>
                 {t.reading.ext.toUpperCase()} · {bytes(t.reading.size)}
               </b>
             )}
-            <p>
-              Kodların tamamını kadraja al. Kaçırdığın kareler onarım
-              paketleriyle tamamlanır.
-            </p>
+            <p>{t.advice}</p>
             <button
               className="oqMain"
               onClick={t.scanning ? t.pauseScan : t.startScan}
@@ -332,15 +387,16 @@ export default function Optical({ back }: { back: () => void }) {
                 >
                   <Download /> Dosyayı kaydet
                 </a>
+                {warning}
                 <button onClick={t.rebroadcast}>
-                  <Send /> Yeniden yayınla
+                  <Send /> {media.pqr ? "Yayını başlat" : "Yeniden yayınla"}
                 </button>
               </>
             ) : (
               <>
                 <div className="oqInfo">
                   İlk tur ≈ {eta(t.stats.seconds)} · {t.stats.packets} veri
-                  paketi
+                  paketi · Yayın {t.throughput}
                 </div>
                 {controls}
                 <p>
@@ -349,6 +405,9 @@ export default function Optical({ back }: { back: () => void }) {
                 </p>
               </>
             )}
+            <button onClick={() => downloadPqr(media, config)}>
+              <Download /> PQR indir
+            </button>
             <button onClick={reset}>
               <X /> {t.received ? "Kapat" : "Yayını bitir"}
             </button>
@@ -365,10 +424,12 @@ export default function Optical({ back }: { back: () => void }) {
               ref={input}
               type="file"
               hidden
-              accept="image/*,video/*"
+              accept="image/*,video/*,.pqr"
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) {
+                if (f && /\.pqr$/i.test(f.name)) {
+                  void t.prepare(() => openPqr(f));
+                } else if (f) {
                   choose(f);
                   setMode(0);
                 }
@@ -383,11 +444,14 @@ export default function Optical({ back }: { back: () => void }) {
                 <fieldset>
                   <legend>Aktarım biçimi</legend>
                   <div>
-                    {modes.map((name, i) => (
+                    {(choice.type.startsWith("video/")
+                      ? [...modes, "Ders videosu"]
+                      : modes
+                    ).map((name, i) => (
                       <button
                         key={i}
                         aria-pressed={mode === i}
-                        onClick={() => setMode(i as Mode)}
+                        onClick={() => setMode(i as Mode | 3)}
                       >
                         {name}
                       </button>
@@ -395,9 +459,13 @@ export default function Optical({ back }: { back: () => void }) {
                   </div>
                 </fieldset>
                 <p>
-                  {mode === 1
-                    ? "Dosya içeriği aynen korunur."
-                    : "Dosya bu cihazda küçültülür. Alıcı sıkıştırılmış kopyayı alır."}
+                  {mode === 3
+                    ? "Tahta ve slaytlar için 5 kare/sn ve tek kanallı ses kullanır. Hızlı hareketler kesik görünebilir. WebM desteklemeyen cihazlar için Sıkıştır seç."
+                    : mode === 1
+                      ? "Dosya içeriği aynen korunur."
+                      : mode === 2
+                        ? "Daha hızlı aktarım için çözünürlüğü düşürür. Video süresi ve ses korunur."
+                        : "Dosya bu cihazda küçültülür. Alıcı sıkıştırılmış kopyayı alır."}
                 </p>
                 {controls}
                 <button
@@ -415,14 +483,15 @@ export default function Optical({ back }: { back: () => void }) {
             ) : (
               <>
                 <p>
-                  Akıllı tahtada veya telefonunda bir dosya seç. Videoların
-                  tamamını sesiyle birlikte paylaş.
+                  Fotoğraf veya sesli video seç. Yayın sırasında PQR indir ile
+                  dosyayı ve ayarlarını saklayabilir, buradan tekrar
+                  açabilirsin.
                 </p>
                 <button
                   className="oqMain"
                   onClick={() => input.current?.click()}
                 >
-                  <Film /> Fotoğraf veya video seç
+                  <Film /> Fotoğraf, video veya PQR seç
                 </button>
               </>
             )}
@@ -433,8 +502,9 @@ export default function Optical({ back }: { back: () => void }) {
             </div>
             <h2>Al</h2>
             <p>
-              Kameranı hareketli QR kodlarına yönelt. İstediğin anda
-              katılabilir, eksik paketleri sonraki turlarda alabilirsin.
+              Yarım kalan aktarımı sürdürmek için aynı yayını tekrar tara.
+              Paketler bu cihazda tutulur. Yeni bir dosya tarayınca önceki kayıt
+              silinir.
             </p>
             <button
               className="oqMain"

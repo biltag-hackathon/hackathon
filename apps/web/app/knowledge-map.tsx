@@ -1,4 +1,5 @@
 "use client";
+import { smsSummary } from "@esitai/shared/src/access";
 import { useRef } from "react";
 import { get, set } from "idb-keyval";
 import {
@@ -213,6 +214,7 @@ export function KnowledgeMap(props: MapProps) {
           owner={props.owner}
           room={props.room}
           trials={m.trials}
+          sms={smsSummary(props.access ?? [])}
           {...props.radar}
         />
       )}
