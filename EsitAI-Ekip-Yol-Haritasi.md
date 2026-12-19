@@ -152,8 +152,8 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 7.1 | Müfredat ve konu ilişkileri | Musa | Bekliyor | — |
-| 7.2 | Ön koşul bilgilerini belirleme | Musa | Bekliyor | — |
+| 7.1 | Müfredat ve konu ilişkileri | Musa | Devam ediyor | [Kesirler bilgi haritası](veri/7.1-7.2-bilgi-haritasi.md) v0.1: 2–6. sınıf 19 öğrenme çıktısı, [JSON](veri/7.1-7.2-kesirler-bilgi-haritasi.json). Diğer temalar sırada. |
+| 7.2 | Ön koşul bilgilerini belirleme | Musa | Devam ediyor | Kesirler için 51 ön koşul ilişkisi, 48'i programın temel kabullerinden. [Bilgi haritası](veri/7.1-7.2-bilgi-haritasi.md#72--ön-koşullar) |
 | 7.3 | Öğrenme eksikliklerini tespit etme | Temel | Bekliyor | — |
 | 7.4 | Kök neden analizi | Temel | Bekliyor | — |
 | 7.5 | Kavram yanılgılarını belirleme | Temel | Bekliyor | — |
