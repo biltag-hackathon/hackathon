@@ -37,6 +37,7 @@ def setup(tmp_path, monkeypatch):
         "GEMINI_MODEL",
         "GEMINI_REASONING",
         "TWILIO_TRIAL",
+        "TWILIO_TRIAL_INBOUND",
         "ESITAI_GGUF",
         "ESITAI_MODEL_URL",
         "ESITAI_LLM_URL",
@@ -332,16 +333,18 @@ def test_izzet_twilio_signed_call(monkeypatch):
     assert "doğrulanamadı" in call("pin", 2, "0000", sid="other").text
     assert "uygun" in call().text
     assert "kodunu" in call("ready", 1, "1").text
-    first = call("pin", 2, "1234")
+    greeting = call("pin", 2, "1234")
+    assert "Sorunu kendi" in greeting.text and "şut" not in greeting.text
+    first = call("talk", 3, "1")
     assert "şut" in first.text and "A) 3 bölü 12" in first.text
     assert "bir, iki veya üç tuşla" in first.text
-    assert "şut" in call("talk", 3, "5").text
-    answer = call("talk", 4, speech="bir")
+    assert "şut" in call("talk", 4, "5").text
+    answer = call("talk", 5, speech="bir")
     assert "Doğru" in answer.text
-    assert answer.text == call("talk", 4, "2").text
-    assert len(sync()["events"]) == 3
+    assert answer.text == call("talk", 5, "2").text
+    assert len(sync()["events"]) == 4
     assert (
-        ET.fromstring(call("talk", 5, speech="bitir").text).find("Hangup") is not None
+        ET.fromstring(call("talk", 6, speech="bitir").text).find("Hangup") is not None
     )
     assert not channels.run_one()
 
@@ -353,11 +356,12 @@ def test_two_option_voice_prompts_follow_the_student_profile(monkeypatch):
     monkeypatch.setattr(channels, "pilot", lambda *args, **kwargs: student)
     call()
     call("ready", 1, "1")
-    question = call("pin", 2, "1234").text
+    call("pin", 2, "1234")
+    question = call("talk", 3, speech="test").text
     assert "payda" in question and "bir veya iki tuşla" in question
-    retry = call("talk", 3, "3").text
+    retry = call("talk", 4, "3").text
     assert "bir veya iki tuşla" in retry and "ya da C" not in retry
-    assert "Doğru" in call("talk", 4, "2").text
+    assert "Doğru" in call("talk", 5, "2").text
 
 
 def test_gemini_sms_and_signed_voice_do_not_send_call_metadata(monkeypatch):
@@ -380,9 +384,10 @@ def test_gemini_sms_and_signed_voice_do_not_send_call_metadata(monkeypatch):
     call()
     call("ready", 1, "1")
     call("pin", 2, "1234")
-    answer = call("talk", 3, "1")
+    call("talk", 3, "1")
+    answer = call("talk", 4, "1")
     assert "payı güzel buldun" in answer.text
-    assert call("talk", 3, "1").text == answer.text
+    assert call("talk", 4, "1").text == answer.text
     assert len(requests) == 2
     for request in requests:
         assert (
@@ -407,8 +412,48 @@ def test_empty_gemini_response_keeps_voice_lesson_open(monkeypatch):
     call()
     call("ready", 1, "1")
     call("pin", 2, "1234")
-    answer = call("talk", 3, "1")
+    call("talk", 3, "1")
+    answer = call("talk", 4, "1")
     assert "Doğru" in answer.text and "Gather" in answer.text
+
+
+def test_free_question_does_not_grade_or_advance_the_quiz(monkeypatch):
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    student = {**access.pilot(owner="ada"), "sinif_duzeyi": 4, "ilgi_alani": "pizza"}
+    monkeypatch.setattr(channels, "pilot", lambda *a, **kw: student)
+    greeting = call("pin", 2, "1234").text
+    assert "Chirp3-HD-Aoede" in greeting and "Sorunu" in greeting
+    assert "pizza" in call("talk", 3, speech="Payda nedir?").text
+    question = call("talk", 4, "1").text
+    assert "yendi" in question
+    assert "dinliyorum" in call("talk", 5, "6").text
+    assert "pizza" in call("talk", 6, speech="Anlamadım").text
+    assert "yendi" in call("talk", 7, speech="teste dön").text
+    assert not channels.run_one()
+
+
+@pytest.mark.parametrize("sms_ready", [True, False])
+def test_long_voice_explanation_uses_existing_sms_queue_only_once(
+    monkeypatch, sms_ready
+):
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    if not sms_ready:
+        with access.transaction() as db:
+            access.stop(db, "ada", "sms")
+    call("pin", 2, "1234")
+    result = call("talk", 3, speech="Pay ve paydayı adım adım anlat").text
+    assert result == call("talk", 3, speech="tekrar").text
+    assert ("SMS sırasına" in result) == sms_ready
+    assert ("yediye" in result) != sms_ready
+    assert "Gather" in call("talk", 4, "7").text
+    with access.transaction() as db:
+        rows = db.execute(
+            "select body,owner from jobs where kind='sms' and state='pending'"
+        ).fetchall()
+        assert len(rows) == int(sms_ready)
+        if sms_ready:
+            assert rows[0]["owner"] == "ada" and len(rows[0]["body"]) > 175
+            assert "1234" not in rows[0]["body"]
 
 
 def test_stop_while_sms_is_preparing(monkeypatch):
@@ -484,3 +529,80 @@ def test_voice_trial_only_accepts_incoming_calls(monkeypatch):
     assert "geri arama" in call("ready", 1, "2", sid="CA2").text
     assert "Hangup" in call("talk", 10, "1").text
     assert not channels.run_one()
+
+
+def test_adult_trial_consent_is_scoped_to_inbound_voice(monkeypatch):
+    monkeypatch.setenv("ACCESS_LIVE", "0")
+    monkeypatch.setenv("TWILIO_TRIAL", "1")
+    monkeypatch.setenv("TWILIO_TRIAL_INBOUND", "1")
+    p = {**access.pilot(owner="ada"), "guardianConsent": False}
+    assert not access.consent(p, "call")
+    p["adultTrialConsent"] = True
+    assert access.consent(p, "call")
+    assert not access.consent(p, "sms")
+    assert not access.consent({**p, "studentConsent": False}, "call")
+    assert not access.consent({**p, "verified": False}, "call")
+    assert not access.consent({**p, "pin": ""}, "call")
+    assert access.enabled("call") and not access.outbound_enabled("call")
+    assert not access.enabled("sms")
+    monkeypatch.setattr(channels, "pilot", lambda *args, **kwargs: p)
+    assert call(bad=True).status_code == 403
+    assert "Başlamak" in call().text
+    assert "kodunu" in call("ready", 1, "1").text
+    assert "doğrulanamadı" in call("pin", 2, "0000").text
+    monkeypatch.setenv("TWILIO_TRIAL", "0")
+    assert not access.consent(p, "call") and not access.enabled("call")
+
+
+def test_origin_proof_and_voice_only_routes(tmp_path):
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    from voice_gateway import create_app
+
+    key = Ed25519PrivateKey.generate()
+    path = tmp_path / "origin"
+    path.write_bytes(key.private_bytes_raw())
+    app = TestClient(create_app(path))
+    nonce = "ab" * 32
+    proof = app.get("/_voice/proof", params={"nonce": nonce})
+    assert proof.headers["cache-control"] == "no-store"
+    key.public_key().verify(
+        base64.b64decode(proof.content), b"esitai-voice-v1:" + nonce.encode()
+    )
+    assert app.get("/_voice/proof?nonce=other").status_code == 422
+    assert app.post("/webhooks/voice").status_code == 403
+    for path in ("/webhooks/sms", "/v1/access/sync", "/docs", "/openapi.json"):
+        assert app.post(path).status_code == 404
+
+
+def test_spoken_controls_keep_quiz_and_tutor_context(monkeypatch):
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    call("pin", 2, "1234")
+    assert "şut" in call("talk", 3, speech="Bana soru sor.").text
+    assert "Tüm şut" in call("talk", 4, speech="Bir ipucu verir misin?").text
+    assert "şut" in call("talk", 5, speech="Tekrar et.").text
+    assert "dinliyorum" in call("talk", 6, speech="Soru sor!").text
+    answer = call("talk", 7, speech="Pay ve paydayı adım adım anlat.").text
+    assert "Payda" in answer
+    continuation = call("talk", 8, speech="Açıklamanın devamını anlatır mısın?").text
+    assert "Bir kesirde" in continuation
+    assert "Bir kesirde" in call("talk", 9, speech="Tekrar").text
+    assert "şut" in call("talk", 10, speech="Teste dön").text
+
+
+@pytest.mark.parametrize(
+    ("spoken", "key"),
+    [
+        ("İp ucu", "4"),
+        ("İpucu ver", "4"),
+        ("Tekrar", "5"),
+        ("Soruyu tekrar eder misin?", "5"),
+        ("Soru sor", "6"),
+        ("Soru sormak istiyorum", "6"),
+        ("Devam et", "7"),
+        ("Açıklamanın devamı", "7"),
+        ("Devamını oku", "7"),
+    ],
+)
+def test_spoken_command_aliases(spoken, key):
+    assert channels.assistant.voice_command(spoken) == key

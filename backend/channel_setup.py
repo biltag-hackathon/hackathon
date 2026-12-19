@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from access import consent, pilot
+from access import consent, enabled, pilot
 
 SETTINGS = Path(__file__).with_name(".env.channels")
 
@@ -26,7 +26,7 @@ def init():
             f.write("[]\n")
     if not SETTINGS.exists():
         template = f"""# EşitAI • Yerel kanal kurulumu. Anahtarları bu dosyada tutun.
-# 0 iken gerçek mesaj ve arama kapalıdır.
+# Gelen deneme aramaları ayrıca TWILIO_TRIAL_INBOUND ile açılabilir.
 ACCESS_LIVE=0
 ACCESS_ASSISTANT=izzet
 ACCESS_PILOTS='{pilots}'
@@ -34,6 +34,7 @@ PUBLIC_BASE_URL=
 
 # Twilio Voice
 TWILIO_TRIAL=1
+TWILIO_TRIAL_INBOUND=0
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
 TWILIO_FROM=
@@ -122,7 +123,8 @@ def check():
         and not url.query
         and not url.fragment
     )
-    print("Canlı iletişim", "açık" if field("ACCESS_LIVE") == "1" else "kapalı")
+    print("Genel gönderim", "açık" if field("ACCESS_LIVE") == "1" else "kapalı")
+    print("Twilio gelen arama", "açık" if enabled("call") else "kapalı")
     print(
         "Ders akışı",
         "İzzet" if field("ACCESS_ASSISTANT") == "izzet" else "temel kartlar",

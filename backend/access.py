@@ -84,6 +84,9 @@ def transaction():
           create table if not exists jobs(id text primary key,owner text,kind text,due integer,topic text,
             state text,sim integer,body text,remote text, created integer);
           create table if not exists callbacks(key text primary key,response text);
+          create table if not exists trial_turns(
+            job text primary key, token_hash text unique not null, step text not null,
+            turn integer not null, expires integer not null);
           create table if not exists delivery(message text, event text primary key, kind text, parts integer);
           create table if not exists blocked(owner text,kind text,primary key(owner,kind));
         """)
@@ -188,10 +191,19 @@ def pilot(owner=None, number=None):
 
 
 def consent(p, kind):
+    # Adult testers can use the trial voice service. Scheduling and SMS
+    # remain separate from manually initiated team calls.
+    adult_trial = (
+        kind == "call"
+        and os.getenv("TWILIO_TRIAL") == "1"
+        and p is not None
+        and p.get("verified") is True
+        and p.get("adultTrialConsent") is True
+    )
     return bool(
         p
         and p.get("studentConsent") is True
-        and p.get("guardianConsent") is True
+        and (p.get("guardianConsent") is True or adult_trial)
         and p.get(kind) is True
         and (
             kind != "call"
@@ -223,7 +235,14 @@ def enabled(kind):
             "PUBLIC_BASE_URL",
         ]
     )
-    return os.getenv("ACCESS_LIVE") == "1" and all(os.getenv(k) for k in keys)
+    inbound_trial = (
+        kind == "call"
+        and os.getenv("TWILIO_TRIAL") == "1"
+        and os.getenv("TWILIO_TRIAL_INBOUND") == "1"
+    )
+    return (os.getenv("ACCESS_LIVE") == "1" or inbound_trial) and all(
+        os.getenv(k) for k in keys
+    )
 
 
 def outbound_enabled(kind):

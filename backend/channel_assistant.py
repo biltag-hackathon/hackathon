@@ -1,12 +1,17 @@
 """Bridge to the team's local SMS and telephone dialogue engines, without a second public webhook."""
 
 import os
+import re
 import sys
 import time
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
+
+import trial_gemini
+from access import normalize
+from voice_tutor import LISTEN, WELCOME, Reply, Tutor
 
 
 def selected():
@@ -43,6 +48,7 @@ def sms_reply(pilot, prompt, message_id):
 class VoiceTurn:
     start: bool
     answer: str
+    waiting: bool = False
 
 
 # The pilot runs in one process. Serialize callbacks for the same call, including
@@ -54,20 +60,108 @@ def call_lock(sid):
     return _call_locks[hash(sid) % len(_call_locks)]
 
 
-def voice_reply(pilot, sid, turn):
+def voice_command(value):
+    # Only map whole utterances, so a question containing a keyword stays a question.
+    command = " ".join(re.sub(r"[,;:!?.]", " ", normalize(value)).split())
+    command = re.sub(r"^(?:lutfen |rica etsem )| lutfen$", "", command)
+    if re.fullmatch(
+        r"(?:bana )?(?:bir )?ip ?ucu(?: ver| istiyorum| iste| verir misin| verebilir misin)?",
+        command,
+    ):
+        return "4"
+    if re.fullmatch(
+        r"(?:(?:soruyu|odevi|aciklamayi) )?(?:tekrar(?:la| et| eder misin|lar misin| soyle| oku| anlat)?|bir daha (?:oku|soyle|anlat|soyler misin))",
+        command,
+    ):
+        return "5"
+    if re.fullmatch(
+        r"(?:bir )?(?:soru sor(?:acagim|mak istiyorum|abilir miyim)?|sorum var|soru sorma)",
+        command,
+    ):
+        return "6"
+    if re.fullmatch(
+        r"(?:(?:aciklama|anlatim|cevap|cevab|soru)(?:nin|in|nun|un)? )?devam(?:i|ini)?(?: et| oku| anlat| dinle| dinlemek istiyorum| eder misin| anlatir misin)?",
+        command,
+    ):
+        return "7"
+    return command
+
+
+def voice_reply(pilot, sid, turn, *, adult_demo=False, homework_lookup=None):
     _, phone = engines()
     for key, session in list(phone.aramalar.items()):
         if time.time() - session.baslangic > 660:
             phone.aramalar.pop(key, None)
     if turn.start:
         phone.basla(sid, ogrenci=context(pilot))
-        # Readiness was already confirmed before PIN entry.
-        answer = "evet"
+        phone.aramalar[sid].tutor = Tutor(pilot)
+        return Reply(trial_gemini.PROMPT if adult_demo else WELCOME)
+    session = phone.aramalar.get(sid)
+    if not session:
+        return Reply("Oturum sona erdi. Yeniden arayabilirsin.", True)
+    tutor = session.tutor
+    if turn.waiting:
+        return tutor.resolve() if tutor.future else Reply(LISTEN)
+    command = voice_command(turn.answer)
+    if command in ("7", "yedi"):
+        if tutor.homework:
+            if len(tutor.homework) == 1:
+                return Reply("Ödevin sonuna geldik. Başka neyi merak ediyorsun?")
+            tutor.homework.pop(0)
+            return tutor.homework_page()
+        return tutor.more()
+    if command in ("5", "bes") and tutor.homework:
+        return tutor.homework_page()
+    if command in ("4", "dort") and tutor.homework:
+        return Reply(tutor.homework_hint or "Bu ödev için bir ipucu eklenmemiş.")
+    # Account-specific requests never enter a model prompt or the SMS queue.
+    if re.search(r"\b(odev\w*|verilen gorev\w*|atanan calisma\w*)\b", command):
+        if homework_lookup is not None:
+            return tutor.read_homework(homework_lookup(pilot["owner"]))
+        return tutor.read_homework(
+            " ".join(session.odevler) or "Ödev kayıtlarına şu an erişemiyorum."
+        )
+    tutor.homework.clear()
+    tutor.homework_hint = ""
+    if command in ("6", "alti"):
+        tutor.asking = True
+        return Reply(LISTEN)
+    if tutor.asking and command in ("5", "bes"):
+        return Reply(tutor.last or LISTEN)
+    if command in ("4", "dort"):
+        if not session.soru:
+            return Reply("İpucu almak için önce ödevini sor veya teste geç.")
+        tutor.asking = False
+    quiz = command in (
+        "test",
+        "test coz",
+        "test cozelim",
+        "teste don",
+        "teste gec",
+        "bana soru sor",
+        "bana bir soru sor",
+        "soru cozmek istiyorum",
+    ) or (tutor.asking and command in ("1", "bir"))
+    if quiz:
+        tutor.asking = False
+        tutor.code = None
+        tutor.last = ""
+        tutor.rest.clear()
+        answer = "tekrar et" if session.soru else "evet"
+    elif tutor.asking or re.search(
+        r"\b(nedir|neden|niye|nasil|ne demek|anlat\w*|acikla\w*|anlamadim|anlamiyorum|ogrenmek|ornek|merak)\b",
+        command,
+    ):
+        tutor.asking = True
+        return tutor.explain(
+            phone.model,
+            turn.answer,
+            (session.soru or {}).get("konu"),
+            adult_demo=adult_demo,
+        )
     else:
-        if sid not in phone.aramalar:
-            return "Oturum sona erdi. Yeniden arayabilirsin.", True
         answer = {"1": "A", "2": "B", "3": "C", "4": "ipucu", "5": "tekrar et"}.get(
-            turn.answer, turn.answer
+            command, turn.answer
         )
     spoken = answer.strip().lower().strip(".,!?")
     answer = {
@@ -81,7 +175,7 @@ def voice_reply(pilot, sid, turn):
     text = " ".join(reply.mesajlar)
     if reply.kapat:
         phone.bitir(sid)
-        return text, True
+        return Reply(text, True)
     question = phone.aramalar[sid].soru
     if question:
         if reply.karar == "belirsiz":
@@ -90,5 +184,7 @@ def voice_reply(pilot, sid, turn):
         choices = [keys[k] for k in question["secenekler"] if k in keys]
         if choices:
             digits = " veya ".join(filter(None, [", ".join(choices[:-1]), choices[-1]]))
-            text += f" Yanıtını söyle ya da {digits} tuşla. İpucu dört, tekrar beş."
-    return text, False
+            text += f" Yanıtını söyle ya da {digits} tuşla."
+            if reply.karar == "basla":
+                text += " İpucu, tekrar veya soru sor diyebilirsin."
+    return Reply(text)
