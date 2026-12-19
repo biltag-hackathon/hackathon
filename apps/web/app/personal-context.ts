@@ -2,12 +2,11 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Study } from "@esitai/shared/src/use-study";
 import {
-  applySupportNeeds,
   emptyContext,
   parseContext,
   type PersonalContext,
   type SupportNeed,
-} from "@esitai/shared/src/support";
+} from "@esitai/shared/src/support-context";
 
 export const signupFlagKey = "esitai:just-registered";
 
@@ -43,7 +42,10 @@ export function usePersonalContext(ownerId: string | null) {
     (nextNeeds: SupportNeed[], study: Study) => {
       const next: PersonalContext = { ...context, needs: nextNeeds };
       persist(next);
-      study.apply(applySupportNeeds(nextNeeds, study.r));
+      // Profil tanımları ilk açılışta gerekmez: seçim yapılınca yüklenir
+      void import("@esitai/shared/src/support").then((m) =>
+        study.apply(m.applySupportNeeds(nextNeeds, study.r)),
+      );
     },
     [context, persist],
   );

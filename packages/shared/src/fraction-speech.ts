@@ -1,4 +1,4 @@
-import { numberWords } from "./tid-video";
+import { numberWords } from "./number-words";
 
 /**
  * Kesirleri Türkçe okunuşuna çevirir: "3/8" -> "sekizde üç". Ekran okuyucular ve sesli okuma "3/8"i "üç bölü sekiz" ya da tarih

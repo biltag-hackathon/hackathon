@@ -1,12 +1,14 @@
 import { defaults as readerDefaults, type Flag, type Reader } from "./reader";
+import type { SupportNeed } from "./support-context";
 
-export type SupportNeed =
-  | "deaf"
-  | "low_vision"
-  | "dyslexia"
-  | "adhd"
-  | "motor"
-  | "none";
+// Kişisel ortam durumu ilk açılışta gerekir; küçük dosyada tutulur.
+export {
+  emptyContext,
+  parseContext,
+  supportNeedIds,
+  type PersonalContext,
+  type SupportNeed,
+} from "./support-context";
 
 export type SupportProfile = {
   id: SupportNeed;
@@ -108,26 +110,6 @@ export const managedFlags: Flag[] = [
   "slow",
 ];
 
-export type PersonalContext = {
-  needs: SupportNeed[];
-  interests: string[];
-  customHobby: string;
-  grade?: number;
-  goal: string;
-  minutes: number;
-  completed: boolean;
-};
-
-export const emptyContext: PersonalContext = {
-  needs: [],
-  interests: [],
-  customHobby: "",
-  grade: undefined,
-  goal: "learn",
-  minutes: 15,
-  completed: false,
-};
-
 export function toggleSupportNeed(
   current: SupportNeed[],
   target: SupportNeed,
@@ -168,48 +150,4 @@ export function describeNeeds(needs: SupportNeed[]): string {
   if (!list.length)
     return needs.includes("none") ? "Standart görünüm" : "Henüz seçilmedi";
   return list.map((p) => p.shortTitle).join(", ");
-}
-
-export function parseContext(raw: string | null): PersonalContext {
-  if (!raw) return emptyContext;
-  try {
-    const data = JSON.parse(raw) as Partial<PersonalContext>;
-    const validIds = new Set(supportProfiles.map((p) => p.id));
-    const needs = Array.isArray(data.needs)
-      ? data.needs.filter((x): x is SupportNeed =>
-          validIds.has(x as SupportNeed),
-        )
-      : [];
-    const interests = Array.isArray(data.interests)
-      ? data.interests.filter((x): x is string => typeof x === "string")
-      : [];
-    const grade =
-      typeof data.grade === "number" && data.grade >= 1 && data.grade <= 12
-        ? data.grade
-        : undefined;
-    const minutes =
-      typeof data.minutes === "number" &&
-      [5, 10, 15, 20, 30, 45, 60].includes(data.minutes)
-        ? data.minutes
-        : 15;
-    const goal =
-      typeof data.goal === "string" &&
-      ["learn", "review", "practice", "exam"].includes(data.goal)
-        ? data.goal
-        : "learn";
-    return {
-      needs,
-      interests,
-      customHobby:
-        typeof data.customHobby === "string"
-          ? data.customHobby.slice(0, 60)
-          : "",
-      grade,
-      goal,
-      minutes,
-      completed: Boolean(data.completed),
-    };
-  } catch {
-    return emptyContext;
-  }
 }

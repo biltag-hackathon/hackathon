@@ -39,7 +39,11 @@ import { useLibrary } from "@esitai/shared/src/use-library";
 import { Overview, Library, Games, GradePicker, CourseCards } from "./studio";
 import { useBookHistory } from "@esitai/shared/src/use-books";
 
-import { Access, useStudentAccess } from "./access";
+import { useStudentAccess } from "./access-state";
+// SMS ve telefon ekranı yalnız açılınca yüklenir
+const Access = lazy(() =>
+  import("./access").then((m) => ({ default: m.Access })),
+);
 
 import { learnerStore } from "./device-store";
 import { useLearning } from "@esitai/shared/src/use-learning";
@@ -50,7 +54,9 @@ import {
 } from "@esitai/shared/src/learning";
 import { useStudy } from "@esitai/shared/src/use-study";
 import { studyLesson } from "@esitai/shared/src/reader";
-import { ReaderSettings, Guide, speaker } from "./reader";
+import { ReaderSettings, speaker } from "./reader";
+// Sesli okuma çubuğu yalnız ders ekranında gerekir
+const Guide = lazy(() => import("./guide"));
 // Ana sayfadaki erişilebilirlik önerisi ilk açılışı ağırlaştırmasın diye ayrı yüklenir
 const AccessWelcome = lazy(() => import("./access-welcome"));
 // Erişim paneli ve sesli komut ilk açılışı ağırlaştırmasın diye sonradan yüklenir
@@ -504,7 +510,8 @@ function Student({
                       />
                     </Suspense>
                   ) : (
-                    home && (
+                    home &&
+                    extrasReady && (
                       <Suspense fallback={null}>
                         <AccessWelcome
                           m={m}
@@ -761,7 +768,9 @@ function Student({
                       m.score
                     )}
                   </h1>
-                  <Guide m={m} answer={s.answer} />
+                  <Suspense fallback={null}>
+                    <Guide m={m} answer={s.answer} />
+                  </Suspense>
                   {r.sign && (
                     <Suspense fallback={null}>
                       <SignLessonPanel
