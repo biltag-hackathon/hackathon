@@ -15,7 +15,6 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { SvgXml } from "react-native-svg";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { requireOptionalNativeModule } from "expo";
 import {
   ArrowRight,
@@ -26,6 +25,7 @@ import {
   ChevronDown,
   ChevronRight,
   Calculator,
+  X,
   Leaf,
   Languages,
   Landmark,
@@ -356,6 +356,13 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
   // Courses the learner folded away on this screen.
   const [folded, fold] = useState<number[]>([]);
   const [gradeOpen, pickGrade] = useState(false);
+  const filled = (g: number) => catalogue.some((t) => t.level === g);
+  const hasTopics = filled(m.viewing);
+  const nearest =
+    [...grades]
+      .filter(filled)
+      .sort((a, b) => Math.abs(a - m.viewing) - Math.abs(b - m.viewing))[0] ??
+    5;
   useEffect(() => {
     if (!t) return;
     const listener = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -436,43 +443,42 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
   return (
     <>
       {title("Kütüphane")}
-      <View style={[c.row, c.input]}>
-        <Search size={20} color="#496275" />
-        <TextInput
-          style={[font(16), { flex: 1, minHeight: 48 }]}
-          accessibilityLabel="Konu ara"
-          testID="search-topic"
-          value={m.query}
-          onChangeText={m.search}
-          placeholderTextColor="#52697a"
-          placeholder="Konu ara"
-        />
-      </View>
-      <Text style={font(14, true, pine)}>
-        {m.viewing}. sınıf · {m.courses.length} ders ·{" "}
-        {m.courses.reduce((a, c) => a + c.units.length, 0)} ünite
-      </Text>
       <View style={[c.row, { gap: 8 }]}>
+        <View style={[c.row, c.input, { flex: 1 }]}>
+          <Search size={20} color="#496275" />
+          <TextInput
+            style={[font(16), { flex: 1, minHeight: 48 }]}
+            accessibilityLabel="Konu ara"
+            testID="search-topic"
+            value={m.query}
+            onChangeText={m.search}
+            placeholderTextColor="#52697a"
+            placeholder="Konu ara"
+          />
+        </View>
         <Pressable
           testID="library-grade"
           accessibilityRole="button"
-          accessibilityLabel={m.viewing + ". sınıf, sınıfı değiştir"}
+          accessibilityLabel={
+            m.viewing +
+            ". sınıf" +
+            (m.grade === m.viewing ? ", benim sınıfım" : "") +
+            ", sınıfı değiştir"
+          }
           onPress={() => pickGrade(true)}
           style={({ pressed }) => [
             c.row,
             {
-              minHeight: 44,
-              gap: 4,
-              paddingHorizontal: 14,
-              borderRadius: 22,
+              minHeight: 50,
+              gap: 2,
+              paddingHorizontal: 12,
+              borderRadius: 14,
               backgroundColor: "#e1f6ed",
               opacity: pressed ? 0.75 : 1,
             },
           ]}
         >
-          <Text style={font(15, true, pine)}>
-            {m.viewing}. sınıf{m.grade === m.viewing ? " · Benim" : ""}
-          </Text>
+          <Text style={font(15, true, pine)}>{m.viewing}. sınıf</Text>
           <ChevronDown size={18} color={pine} />
         </Pressable>
       </View>
@@ -509,6 +515,27 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
       </ScrollView>
       {!m.sections.length &&
         button("Tüm konuları göster", m.reset, "reset-search")}
+      {!m.narrowed && !hasTopics && (
+        <View
+          style={[
+            c.box,
+            { backgroundColor: "#f1faf7", gap: 10, alignItems: "flex-start" },
+          ]}
+        >
+          <Text style={font(17, true)}>
+            {m.viewing}. sınıf konuları hazırlanıyor
+          </Text>
+          <Text style={font(15)}>
+            Şimdilik {nearest}. sınıfın konularına göz atabilirsin.
+          </Text>
+          {button(
+            nearest + ". sınıfa geç",
+            () => m.browse(nearest),
+            "grade-nearest",
+            true,
+          )}
+        </View>
+      )}
       {m.sections.map((course) => {
         const ready = course.units
             .map((unit, n) => ({ unit, n }))
@@ -516,21 +543,51 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
           soon = course.units
             .map((unit, n) => ({ unit, n }))
             .filter(({ unit }) => !unit.items.length),
+          count = ready.reduce((a, { unit }) => a + unit.items.length, 0),
           closed = folded.includes(course.subject),
-          Chevron = closed ? ChevronRight : ChevronDown;
+          Chevron = closed ? ChevronRight : ChevronDown,
+          [wash, tone] = swatches[course.subject],
+          Icon = subjectIcons[course.subject] ?? BookOpen;
+        if (!count)
+          return (
+            <View
+              key={course.subject}
+              testID={"course-soon-" + course.subject}
+              style={[c.box, c.row, { gap: 12, padding: 14 }]}
+            >
+              <View
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 13,
+                  backgroundColor: wash,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Icon size={22} color={tone} />
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={font(16, true)}>{subjects[course.subject]}</Text>
+                <Text style={font(14, false, "#52697a")}>
+                  Yakında · {course.units.length} ünite
+                </Text>
+                <Text numberOfLines={2} style={font(13, false, "#7a8b95")}>
+                  {course.units.map((u) => u.title).join(" · ")}
+                </Text>
+              </View>
+            </View>
+          );
         return (
           <View key={course.subject} style={{ gap: 10 }}>
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ expanded: !closed }}
               accessibilityLabel={
-                subjects[course.subject] +
-                ", " +
-                ready.reduce((a, { unit }) => a + unit.items.length, 0) +
-                " konu"
+                subjects[course.subject] + ", " + count + " konu"
               }
               testID={"course-toggle-" + course.subject}
-              style={[c.row, { minHeight: 44 }]}
+              style={[c.row, { minHeight: 48, gap: 10 }]}
               onPress={() =>
                 fold((f) =>
                   closed
@@ -539,27 +596,26 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
                 )
               }
             >
+              <View
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 11,
+                  backgroundColor: wash,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Icon size={19} color={tone} />
+              </View>
               <Text
                 accessibilityRole="header"
-                style={[
-                  font(18, true, swatches[course.subject][1]),
-                  {
-                    backgroundColor: swatches[course.subject][0],
-                    paddingVertical: 5,
-                    paddingHorizontal: 12,
-                    borderRadius: 11,
-                    overflow: "hidden",
-                  },
-                ]}
+                style={[font(18, true), { flex: 1 }]}
               >
                 {subjects[course.subject]}
               </Text>
-              <View style={[c.row, { gap: 4 }]}>
-                <Text style={font(14, false, "#52697a")}>
-                  {ready.reduce((a, { unit }) => a + unit.items.length, 0)} konu
-                </Text>
-                <Chevron size={20} color="#52697a" />
-              </View>
+              <Text style={font(14, false, "#52697a")}>{count} konu</Text>
+              <Chevron size={20} color="#52697a" />
             </Pressable>
             {!closed &&
               ready.map(({ unit, n }) => (
@@ -634,19 +690,13 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
                   },
                 ]}
               >
-                <Text style={font(14, true, "#52697a")}>
-                  {ready.length ? "Yakında: " : "Konular hazırlanıyor: "}
-                </Text>
+                <Text style={font(14, true, "#52697a")}>{"Yakında: "}</Text>
                 {soon.map(({ unit }) => unit.title).join(", ")}
               </Text>
             )}
           </View>
         );
       })}
-      <Text style={font(13)}>
-        Ek konuların sonuçları bu cihazda tutulur. Bir dersin başlığına
-        dokunarak onu kapatıp açabilirsin.
-      </Text>
     </>
   );
 }
@@ -666,7 +716,14 @@ function GradeGrid({
 }) {
   const { font } = style(r);
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+    <View
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "space-between",
+        rowGap: 14,
+      }}
+    >
       {grades.map((g) => {
         const active = current === g;
         return (
@@ -678,13 +735,12 @@ function GradeGrid({
             accessibilityState={{ selected: active }}
             onPress={() => choose(g)}
             style={({ pressed }) => ({
-              width: "22%",
-              flexGrow: 1,
-              minHeight: r.targets ? 66 : 58,
+              width: "21%",
+              aspectRatio: 1,
               alignItems: "center",
               justifyContent: "center",
-              borderRadius: 14,
-              borderWidth: 1,
+              borderRadius: 999,
+              borderWidth: active ? 0 : 1.5,
               borderColor: r.contrast ? "black" : active ? pine : "#c9d6dd",
               backgroundColor: active
                 ? r.contrast
@@ -728,7 +784,7 @@ export function GradePicker({
     </View>
   );
 }
-// Bottom sheet for changing grade; closes on choice or on a tap outside.
+// Centered dialog for changing grade; closes on choice or on a tap outside.
 export function GradeSheet({
   r,
   visible,
@@ -753,49 +809,73 @@ export function GradeSheet({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="fade"
       onRequestClose={close}
     >
-      <Pressable
-        testID={prefix + "cancel"}
-        accessibilityLabel="Kapat"
-        style={{ flex: 1, backgroundColor: "rgba(10,30,28,0.35)" }}
-        onPress={close}
-      />
-      <SafeAreaView
-        edges={["bottom"]}
-        accessibilityViewIsModal
+      <View
         style={{
-          backgroundColor: "white",
-          borderTopLeftRadius: 22,
-          borderTopRightRadius: 22,
-          padding: 18,
-          gap: 14,
+          flex: 1,
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 24,
         }}
       >
+        <Pressable
+          testID={prefix + "cancel"}
+          accessibilityLabel="Kapat"
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: "rgba(10,30,28,0.5)" },
+          ]}
+          onPress={close}
+        />
         <View
+          accessibilityViewIsModal
           style={{
-            alignSelf: "center",
-            width: 40,
-            height: 4,
-            borderRadius: 2,
-            backgroundColor: "#d3dcd8",
+            width: "100%",
+            maxWidth: 380,
+            backgroundColor: "white",
+            borderRadius: 26,
+            padding: 22,
+            gap: 18,
+            boxShadow: "0 12px 32px rgba(10,30,28,0.25)",
           }}
-        />
-        <Text accessibilityRole="header" style={font(19, true)}>
-          {title}
-        </Text>
-        <GradeGrid
-          r={r}
-          current={current}
-          mine={mine}
-          prefix={prefix}
-          choose={(n) => {
-            choose(n);
-            close();
-          }}
-        />
-      </SafeAreaView>
+        >
+          <View style={[c.row, { justifyContent: "space-between" }]}>
+            <Text
+              accessibilityRole="header"
+              style={[font(19, true), { flex: 1 }]}
+            >
+              {title}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Kapat"
+              onPress={close}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: "#eef2f0",
+              }}
+            >
+              <X size={20} color={ink} />
+            </Pressable>
+          </View>
+          <GradeGrid
+            r={r}
+            current={current}
+            mine={mine}
+            prefix={prefix}
+            choose={(n) => {
+              choose(n);
+              close();
+            }}
+          />
+        </View>
+      </View>
     </Modal>
   );
 }
