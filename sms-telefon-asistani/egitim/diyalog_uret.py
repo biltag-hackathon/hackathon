@@ -51,46 +51,92 @@ Y_IPUCU = {
     "Y36": "Yolun doğru, hesabını bir daha kontrol et.",
 }
 
-YANLIS_GIRIS = ["Tam değil.", "Yaklaştın ama olmadı.", "Bir daha bakalım.", "Henüz değil.", "Olmadı, ama sorun değil."]
-TEKRAR = ["Tekrar dener misin?", "Bir daha dener misin?", "Şimdi hangisi?", "Yeniden dene."]
-DOGRU_GIRIS = ["Doğru!", "Aferin, doğru!", "Evet, doğru.", "Harika, doğru bildin.", "Çok güzel, doğru."]
-IKINCI_GIRIS = ["Yine olmadı, adım adım gidelim.", "Bu da değil, birlikte bakalım.", "Henüz değil, bir ipucu daha:"]
-ANLAMADIM_OGR = ["anlamadım", "anlamadim", "hiç anlamadım", "ne demek bu", "anlamadım ki"]
-ANLAMADIM_GIRIS = ["Daha basit anlatayım.", "Şöyle düşün:", "Kolay bir yoldan gidelim."]
-BELIRSIZ_OGR = ["bilmiyorum", "galiba", "emin değilim", "hmm", "sanırım"]
+YANLIS_GIRIS = ["Tam değil.", "Yaklaştın ama olmadı.", "Bir daha bakalım.", "Henüz değil.", "Olmadı, ama sorun değil.",
+                "Bu olmadı.", "Hmm, değil.", "Güzel deneme, ama değil.", "Olmadı, birlikte bakalım.", "Henüz doğru değil.",
+                "Az kaldı ama değil.", "Bunu bir daha düşünelim."]
+TEKRAR = ["Tekrar dener misin?", "Bir daha dener misin?", "Şimdi hangisi?", "Yeniden dene.", "Hangi şık olabilir?",
+          "Bir daha bak.", "Tekrar seçer misin?", "Sence hangisi?"]
+DOGRU_GIRIS = ["Doğru!", "Aferin, doğru!", "Evet, doğru.", "Harika, doğru bildin.", "Çok güzel, doğru.", "Süper, doğru!",
+               "Tebrikler, doğru.", "Evet, buldun!", "Bravo, doğru.", "Aynen öyle!", "Doğru cevap, aferin."]
+IKINCI_GIRIS = ["Yine olmadı, adım adım gidelim.", "Bu da değil, birlikte bakalım.", "Henüz değil, bir ipucu daha:",
+                "Olmadı ama pes etmek yok.", "Bu da değil. Şöyle düşün:", "Zor bir soru, bir ipucu daha:"]
+ANLAMADIM_OGR = ["anlamadım", "anlamadim", "hiç anlamadım", "ne demek bu", "anlamadım ki", "anlamadm", "bunu anlamadım",
+                 "nasıl yani", "açıklar mısın", "çok zor", "yapamıyorum", "anlamadim ya"]
+ANLAMADIM_GIRIS = ["Daha basit anlatayım.", "Şöyle düşün:", "Kolay bir yoldan gidelim.", "Sorun değil, adım adım:",
+                   "Birlikte bakalım.", "Merak etme, şöyle:"]
+BELIRSIZ_OGR = ["bilmiyorum", "galiba", "emin değilim", "hmm", "sanırım", "bilmiom", "bilemedim", "?", "hiç fikrim yok",
+                "belki", "tahmin edemiyorum"]
 BELIRSIZ_CVP = ["Sorun değil, tahmin de olur. Şıklardan birini seçer misin?",
                 "Emin olmasan da olur. Hangi şık sana daha doğru geliyor?",
-                "Bir şık seç, birlikte bakalım."]
-KONU_DISI_OGR = ["maç kaç kaç bitti", "bugün hava nasıl", "oyun oynayalım mı", "sen kimsin"]
+                "Bir şık seç, birlikte bakalım.", "Hata yapmak sorun değil. Bir şık yazar mısın?",
+                "Bir tahminde bulun, sonra birlikte kontrol ederiz.", "İstersen IPUCU yaz, istersen bir şık seç."]
+KONU_DISI_OGR = ["maç kaç kaç bitti", "bugün hava nasıl", "oyun oynayalım mı", "sen kimsin", "canım sıkıldı",
+                 "en sevdiğin renk ne", "şarkı söyler misin", "acıktım", "yarın okul var mı", "kaç yaşındasın"]
 KONU_DISI_CVP = ["Ben kesir sorularında yardımcı oluyorum. Soruya dönelim mi?",
                  "Onu bilemem, ama kesirlerde yardım edebilirim. Hangi şık?",
-                 "Şimdi kesir çalışıyoruz. Soruya dönelim mi?"]
+                 "Şimdi kesir çalışıyoruz. Soruya dönelim mi?", "Güzel soru, ama ben kesir asistanıyım. Hadi soruya dönelim.",
+                 "Onu sonra konuşuruz. Şimdi soruyu birlikte çözelim mi?", "Kısa bir soru kaldı, bitirelim mi?"]
 SERBEST = {  # öğrencinin sorusu -> kısa tanım (sorunun cevabını içermez)
     "payda ne demek?": "Payda, bütünün kaç eş parçaya bölündüğünü gösterir. Çizginin altına yazılır.",
     "pay ne demek?": "Pay, bütünden kaç parça aldığımızı gösterir. Çizginin üstüne yazılır.",
     "sadeleştirmek ne demek?": "Sadeleştirmek, payı ve paydayı aynı sayıya bölüp kesri daha küçük sayılarla yazmaktır.",
     "denk kesir ne?": "Denk kesirler aynı miktarı gösterir, ama sayıları farklıdır.",
     "kesir ne demek?": "Kesir, bir bütünün eş parçalarından kaçını aldığımızı gösterir.",
+    "payda neden altta?": "Payda bütünü anlatır, bu yüzden çizginin altına yazılır. Pay ise aldığımız parçadır.",
+    "çeyrek ne demek?": "Çeyrek, bir bütünü 4 eş parçaya bölünce parçalardan biridir.",
+    "yarım ne demek?": "Yarım, bir bütünü 2 eş parçaya bölünce parçalardan biridir.",
+    "genişletmek ne demek?": "Genişletmek, payı ve paydayı aynı sayıyla çarpmaktır. Kesrin değeri değişmez.",
+    "birim kesir ne?": "Payı 1 olan kesirlere birim kesir denir.",
+    "neden aynı sayıya bölüyoruz?": "Payı ve paydayı aynı sayıya bölünce kesrin değeri değişmez, sadece sayılar küçülür.",
 }
-YENI_ORNEK = {  # konu -> başka bir örnek (soru ile aynı sayılar olmamalı; süzgeç kontrol eder)
-    "pay-payda": "Mesela 7 eş parçadan 2'sini alırsan kesir 2/7 olur: 2 pay, 7 payda.",
-    "parca-butun": "Mesela 10 balonun 3'ü kırmızıysa, kırmızılar tüm balonların 3/10'u olur.",
-    "denk-kesir": "Mesela 1/3 ile 2/6 aynı miktardır: payı da paydayı da 2 ile çarptık.",
-    "sadelestirme": "Mesela 6/10'u sadeleştirmek için ikisini de 2'ye bölersin: 3/5.",
-    "karsilastirma": "Mesela pizzanın 1/2'si, 1/6'sından büyüktür: payda büyüdükçe dilim küçülür.",
-    "toplama-cikarma": "Mesela 1/7 + 3/7 = 4/7 olur: paylar toplanır, payda aynı kalır.",
+YENI_ORNEK = {  # konu -> başka örnekler (soru ile aynı sayılar olmamalı; süzgeç kontrol eder)
+    "pay-payda": ["Mesela 7 eş parçadan 2'sini alırsan kesir 2/7 olur: 2 pay, 7 payda.",
+                  "Mesela 9 dilimlik bir pastanın 4 dilimi 4/9'dur: 4 pay, 9 payda."],
+    "parca-butun": ["Mesela 10 balonun 3'ü kırmızıysa, kırmızılar tüm balonların 3/10'u olur.",
+                    "Mesela 11 öğrenciden 5'i kızsa, kızlar sınıfın 5/11'i olur."],
+    "denk-kesir": ["Mesela 1/3 ile 2/6 aynı miktardır: payı da paydayı da 2 ile çarptık.",
+                   "Mesela 2/5 ile 4/10 denktir: ikisini de 2 ile çarptık."],
+    "sadelestirme": ["Mesela 6/10'u sadeleştirmek için ikisini de 2'ye bölersin: 3/5.",
+                     "Mesela 9/15'i ikisini de 3'e bölerek 3/5 yaparsın."],
+    "karsilastirma": ["Mesela pizzanın 1/2'si, 1/6'sından büyüktür: payda büyüdükçe dilim küçülür.",
+                      "Mesela 5/9 ile 2/9'u karşılaştırırken paydalar aynı, payı büyük olan büyüktür."],
+    "toplama-cikarma": ["Mesela 1/7 + 3/7 = 4/7 olur: paylar toplanır, payda aynı kalır.",
+                        "Mesela 5/11 - 2/11 = 3/11 olur: payda değişmez."],
 }
-SONRA_OGR = ["şimdi müsait değilim", "sonra ara", "şu an olmaz", "derse gidiyorum"]
+KONU_ANLATIM = {  # "anlamadım" için konuya göre basit anlatım (sorunun cevabını içermez)
+    "pay-payda": ["Kesirde üstteki sayı pay, alttaki sayı paydadır. Pay aldığımız parçayı, payda bütünü gösterir.",
+                  "Çizginin altı bütünün kaç parçaya bölündüğünü, üstü kaç parça aldığımızı söyler."],
+    "parca-butun": ["Önce bütün kaç eş parçaya bölünmüş, onu bul; bu payda olur. Sonra istenen parçaları say; bu pay olur.",
+                    "Bütünü paydaya, istenen parçayı paya yaz."],
+    "denk-kesir": ["Denk kesir bulmak için payı ve paydayı aynı sayıyla çarparsın ya da bölersin.",
+                   "Kesrin üstünü ve altını aynı sayıyla çarparsan değeri değişmez."],
+    "sadelestirme": ["Sadeleştirmek için payı ve paydayı bölen ortak bir sayı bul, ikisini de ona böl.",
+                     "Üstü ve altı aynı sayıya bölersen kesir küçülür ama değeri değişmez."],
+    "karsilastirma": ["Paydalar aynıysa payı büyük olan büyüktür. Paylar 1 ise paydası küçük olan büyüktür.",
+                      "Bir bütünü daha az parçaya bölersen her parça daha büyük olur."],
+    "toplama-cikarma": ["Paydalar eşitse yalnız payları toplar ya da çıkarırsın, payda aynı kalır.",
+                        "Aynı büyüklükteki parçaları sayıyorsun: payları topla, paydayı değiştirme."],
+}
+
+SONRA_OGR = ["şimdi müsait değilim", "sonra ara", "şu an olmaz", "derse gidiyorum", "yemek yiyorum", "dışarıdayım",
+             "akşam arar mısın", "şimdi değil", "biraz sonra", "uygun değilim", "ödev yapıyorum şimdi", "hayır"]
 SONRA_CVP = ["Tamam, sorun değil. Seni daha sonra tekrar ararım. Görüşmek üzere.",
-             "Anladım, daha sonra ararım. İyi günler."]
-ORTAK_OGR = ["kimsiniz", "o evde yok", "kimi aradınız", "ben annesiyim"]
+             "Anladım, daha sonra ararım. İyi günler.", "Olur, uygun bir zamanda tekrar ararım. Hoşça kal.",
+             "Peki, sonra tekrar ararım. Kolay gelsin.", "Tamam, seni daha sonra ararım. İyi günler."]
+ORTAK_OGR = ["kimsiniz", "o evde yok", "kimi aradınız", "ben annesiyim", "ben babasıyım", "yanlış numara",
+             "kiminle görüşüyorum", "o uyuyor", "kardeşi konuşuyor", "neden arıyorsunuz", "o şu an okulda"]
 ORTAK_CVP = ["Okulun ders asistanıyım. Uygun bir zamanda tekrar ararım. İyi günler.",
-             "Ders asistanından arıyorum, sonra tekrar ararım. İyi günler."]
+             "Ders asistanından arıyorum, sonra tekrar ararım. İyi günler.",
+             "Okulun ders asistanıyım, daha sonra tekrar ararım. Kolay gelsin.",
+             "Bir ders hatırlatması içindi, sonra tekrar ararım. İyi günler."]
+KARSILAMA = ["Merhaba, ben EşitAI ders asistanı. Kesir çalışmak için şimdi müsait misin?",
+             "Merhaba, EşitAI ders asistanı arıyor. Birkaç dakika kesir çalışabilir miyiz?",
+             "İyi günler, ben EşitAI. Kısa bir kesir çalışması için uygun musun?"]
 
 SMS_DAGILIM = {"dogru-cevap": 30, "yanlis-cevap": 35, "ikinci-yanlis": 20, "anlamadim": 20, "belirsiz": 15,
                "serbest-soru": 10, "konu-disi": 10, "yeni-ornek": 10}
 SES_DAGILIM = {"dogru-cevap": 12, "yanlis-cevap": 12, "ikinci-yanlis": 8, "anlamadim": 8, "belirsiz": 6,
-               "konu-disi": 4, "sonra": 5, "ortak-telefon": 5}
+               "konu-disi": 4, "serbest-soru": 3, "yeni-ornek": 3, "sonra": 4, "ortak-telefon": 4}
 KARAR = {"dogru-cevap": "dogru", "yanlis-cevap": "yanlis", "ikinci-yanlis": "yanlis", "anlamadim": "anlamadim",
          "belirsiz": "belirsiz"}
 
@@ -120,8 +166,10 @@ def sorulari_hazirla(yol):
                   "tema": "genel", "zorluk": r.get("zorluk", 1), "kaynak": "musa-1.9-sablon", "lisans": "ekip-ozgun",
                   "kontrol_eden": "bekliyor", "y_kodlari": ys,
                   "yanlislar": {k: Y_KISA.get(v, "diger") for k, v in ys.items()}})
-        if len(s["ipuclari"]) < 2:
-            s["ipuclari"] = s["ipuclari"] + ["Çözümü adım adım düşün."]
+        # rag_sorusunu_cevir'in genel dolgu ipucu yerine konuya göre ikinci ipucu
+        s["ipuclari"] = [i for i in s["ipuclari"] if not i.startswith("Çözümü adım adım")]
+        while len(s["ipuclari"]) < 2:
+            s["ipuclari"].append(KONU_ANLATIM[s["konu"]][len(s["ipuclari"]) % 2])
         sorular.append(s)
     return sorular
 
@@ -129,8 +177,13 @@ def sorulari_hazirla(yol):
 def ogrenci_cevabi(s, harf, kanal, rnd):
     deger = s["secenekler"][harf]
     if kanal == "ses":
-        return rnd.choice([sozle(deger), f"{harf.lower()} şıkkı", sozle(deger) + " galiba"])
-    return rnd.choice([harf, harf.lower(), deger, f"{harf} şıkkı", deger])
+        return rnd.choice([sozle(deger), f"{harf.lower()} şıkkı", sozle(deger) + " galiba", "ıı " + sozle(deger),
+                           "bence " + sozle(deger), sozle(deger) + " mi", "cevap " + sozle(deger)])
+    d = deger
+    duz = d.translate(str.maketrans("çğışöüÇĞİŞÖÜ", "cgisouCGISOU"))
+    bolu = re.sub(r"(\d+)\s*/\s*(\d+)", lambda m: rnd.choice([f"{m[1]} bölü {m[2]}", f"{m[1]} bolu {m[2]}"]), d)
+    return rnd.choice([harf, harf.lower(), d, f"{harf} şıkkı", d, f"cevap {harf}", f"bence {harf.lower()}",
+                       f"{harf.lower()} olmalı", duz, bolu, f"{d} mi", f"{harf}) {d}", f"{harf.lower()} sikki"])
 
 
 def ipucu_yanlis(s, harf, sira=0):
@@ -145,12 +198,17 @@ def diyalog(s, durum, kanal, rnd):
     yanlis_turu = None
     ogr = cvp = None
     if durum == "dogru-cevap":
+        if yanlislar and rnd.random() < 0.35:  # çok turlu: önce yanlış, ipucu, sonra doğru
+            h0 = rnd.choice(yanlislar)
+            ms += [{"rol": "ogrenci", "metin": ogrenci_cevabi(s, h0, kanal, rnd)},
+                   {"rol": "asistan", "metin": f"{rnd.choice(YANLIS_GIRIS)} {ipucu_yanlis(s, h0)} {rnd.choice(TEKRAR)}"}]
         ogr = ogrenci_cevabi(s, s["dogru"], kanal, rnd)
         cvp = f"{rnd.choice(DOGRU_GIRIS)} {ilk_cumle(s['cozum'])}"
     elif durum in ("yanlis-cevap", "ikinci-yanlis"):
         h1 = rnd.choice(yanlislar)
         yanlis_turu = s["yanlislar"].get(h1, "diger")
-        ilk = f"{rnd.choice(YANLIS_GIRIS)} {ipucu_yanlis(s, h1)} {rnd.choice(TEKRAR)}"
+        ip = ipucu_yanlis(s, h1) if rnd.random() < 0.6 else s["ipuclari"][0]
+        ilk = f"{rnd.choice(YANLIS_GIRIS)} {ip} {rnd.choice(TEKRAR)}" if rnd.random() < 0.8 else f"{ip} {rnd.choice(TEKRAR)}"
         ms.append({"rol": "ogrenci", "metin": ogrenci_cevabi(s, h1, kanal, rnd)})
         if durum == "ikinci-yanlis":
             ms.append({"rol": "asistan", "metin": ilk})
@@ -161,8 +219,12 @@ def diyalog(s, durum, kanal, rnd):
             ms.pop()
             ogr, cvp = ms_ogr(s, h1, kanal, rnd), ilk
     elif durum == "anlamadim":
+        if yanlislar and rnd.random() < 0.3:  # yanlıştan sonra "anlamadım"
+            h0 = rnd.choice(yanlislar)
+            ms += [{"rol": "ogrenci", "metin": ogrenci_cevabi(s, h0, kanal, rnd)},
+                   {"rol": "asistan", "metin": f"{rnd.choice(YANLIS_GIRIS)} {s['ipuclari'][0]} {rnd.choice(TEKRAR)}"}]
         ogr = rnd.choice(ANLAMADIM_OGR)
-        cvp = f"{rnd.choice(ANLAMADIM_GIRIS)} {s['ipuclari'][-1]} {rnd.choice(TEKRAR)}"
+        cvp = f"{rnd.choice(ANLAMADIM_GIRIS)} {rnd.choice(KONU_ANLATIM[s['konu']])} {rnd.choice(TEKRAR)}"
     elif durum == "belirsiz":
         ogr, cvp = rnd.choice(BELIRSIZ_OGR), rnd.choice(BELIRSIZ_CVP)
     elif durum == "konu-disi":
@@ -171,10 +233,10 @@ def diyalog(s, durum, kanal, rnd):
         ogr = rnd.choice(list(SERBEST))
         cvp = f"{SERBEST[ogr]} Şimdi soruya dönelim mi?"
     elif durum == "yeni-ornek":
-        ogr = rnd.choice(["başka örnek ver", "bir örnek daha", "örnek verir misin"])
-        cvp = f"{YENI_ORNEK[s['konu']]} Şimdi soruya dön: hangisi?"
+        ogr = rnd.choice(["başka örnek ver", "bir örnek daha", "örnek verir misin", "ornek ver", "bir örnekle anlatır mısın", "başka örnek"])
+        cvp = f"{rnd.choice(YENI_ORNEK[s['konu']])} {rnd.choice(['Şimdi soruya dön: hangisi?', 'Şimdi sen dene.', 'Hadi soruya dönelim.'])}"
     elif durum in ("sonra", "ortak-telefon"):
-        ms = [{"rol": "asistan", "metin": "Merhaba, ben EşitAI ders asistanı. Kesir çalışmak için şimdi müsait misin?"}]
+        ms = [{"rol": "asistan", "metin": rnd.choice(KARSILAMA)}]
         ogr = rnd.choice(SONRA_OGR if durum == "sonra" else ORTAK_OGR)
         cvp = rnd.choice(SONRA_CVP if durum == "sonra" else ORTAK_CVP)
     if kanal == "ses":
@@ -211,8 +273,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("kaynak")
     p.add_argument("cikis")
-    p.add_argument("--sms", type=int, default=150)
-    p.add_argument("--ses", type=int, default=60)
+    p.add_argument("--sms", type=int, default=1200)
+    p.add_argument("--ses", type=int, default=400)
     p.add_argument("--tohum", type=int, default=7)
     a = p.parse_args()
     rnd = random.Random(a.tohum)
@@ -221,7 +283,7 @@ def main():
     n = len(sorular)
     bolum = {s["id"]: ("test" if i < n // 10 else "val" if i < n // 5 else "train") for i, s in enumerate(sorular)}
 
-    kayitlar, atilan = {"sms": [], "ses": []}, Counter()
+    kayitlar, atilan, goruldu = {"sms": [], "ses": []}, Counter(), set()
     for kanal, dagilim in (("sms", SMS_DAGILIM), ("ses", SES_DAGILIM)):
         olcek = (a.sms if kanal == "sms" else a.ses) / sum(dagilim.values())
         for durum, adet in dagilim.items():
@@ -231,14 +293,16 @@ def main():
                 denemeler += 1
                 s = rnd.choice(sorular)
                 ms, yt = diyalog(s, durum, kanal, rnd)
-                if not gecerli_mi(s, durum, ms, kanal):
+                imza = json.dumps(ms, ensure_ascii=False)
+                if imza in goruldu or not gecerli_mi(s, durum, ms, kanal):
                     atilan[f"{kanal}:{durum}"] += 1
                     continue
+                goruldu.add(imza)
                 uretilen += 1
                 kayitlar[kanal].append({
                     "id": f"{kanal}-u{len(kayitlar[kanal]) + 1:04d}", "kanal": kanal, "sinif": s["sinif"],
                     "kazanim": s["kazanim"], "konu": s["konu"], "tema": s["tema"], "durum": durum, "yanlis_turu": yt,
-                    "soru_id": s["id"], "cekirdek_id": s["id"], "mesajlar": ms, "kaynak": "kural-uretimi-v0",
+                    "soru_id": s["id"], "cekirdek_id": s["id"], "mesajlar": ms, "kaynak": "kural-uretimi",
                     "lisans": "ekip-ozgun", "kontrol_eden": "bekliyor", "_bolum": bolum[s["id"]]})
 
     cikis = Path(a.cikis)

@@ -12,7 +12,7 @@ Görevler: 10.18 → 10.2 → 10.4 / 10.5 / 10.3 → 10.19 → 15.15. Model: Gem
 | `degerlendirme/puanla.py` | Otomatik puanlama kuralları. |
 | `degerlendirme/baseline.py` | Modeli diyaloglarda çalıştırıp puanlar. Arka uçlar: `referans`, `llamacpp`, `openai` (vLLM/llama-server), `hf` (+LoRA). |
 | `colab/esitai_gpu_deneme.ipynb` | Colab T4'te bütün asistanı (Ollama + Whisper + EMA) çalıştırıp canlı SMS sohbeti ve telefon simülasyonu, GPU süreleri. |
-| `egitim/diyalog_uret.py`, `veri/uretilmis/v0/` | Musa'nın 1.9 şablon sorularından kural tabanlı eğitim diyalogları (150 SMS + 60 ses, soruya göre 80/10/10). Musa'nın diyalogları gelene kadar ince ayar için; başka yapay zekâ çıktısı yok, her örnek ön kontrol ve süzgeçten geçer. `kontrol_eden: bekliyor`. |
+| `egitim/diyalog_uret.py`, `veri/uretilmis/v1/` | Musa'nın 1.9 şablon sorularından (336 soru) kural tabanlı eğitim diyalogları: 1.200 SMS + 401 ses, çok turlu örnekler, öğrenci yazım çeşitleri (küçük harf, Türkçe karaktersiz, "3 bölü 12", sözle kesir), soruya göre 80/10/10. v0 küçük ilk denemedir. Musa'nın diyalogları gelene kadar ince ayar için; başka yapay zekâ çıktısı yok, her örnek ön kontrol ve süzgeçten geçer. `kontrol_eden: bekliyor`. |
 | `calistir.sh` | Tek komutla model sunucusu + asistan; `deneme` ile uçtan uca SMS/telefon denemesi. |
 | `egitim/esitai_lora_colab.ipynb` | 10.19 Colab defteri: Unsloth ile Gemma 4 E4B QLoRA, önce/sonra değerlendirme, Drive'a kaydetme (LoRA, 16-bit, GGUF). |
 | `egitim/veri_hazirla.py` | Diyalogları eğitim sohbetine çevirir (değerlendirmeyle aynı istem + bağlam paketi). |

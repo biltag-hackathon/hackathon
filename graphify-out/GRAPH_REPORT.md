@@ -1,17 +1,17 @@
 # Graph Report - hackathon  (2026-12-19)
 
 ## Corpus Check
-- 294 files · ~250,579 words
+- 294 files · ~251,314 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 34 file(s) not represented in the graph (top: .jsonl 15, (none) 7, .xml 3)
+- Unclassified: 41 file(s) not represented in the graph (top: .jsonl 22, (none) 7, .xml 3)
 
 ## Summary
-- 2654 nodes · 6310 edges · 125 communities (100 shown, 25 thin omitted)
+- 2654 nodes · 6311 edges · 125 communities (100 shown, 25 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 237 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5fbab5fa`
+- Built from commit: `4721720c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -574,7 +574,7 @@ Nodes (3): HF_HUB_DISABLE_XET, NO_PROXY, calistir.sh script
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `bookletPDF()` connect `screens/booklets.tsx` to `KnowledgeMap`, `EsitAI-Ekip-Yol-Haritasi.md`, `materials.ts`?**
-  _High betweenness centrality (0.427) - this node is a cross-community bridge._
+  _High betweenness centrality (0.432) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `Depo` (e.g. with `varsayilan_servis()` and `ara()`) actually correct?**
   _`Depo` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RAG servis bağımlılıkları`, `expo/tsconfig.base`, `iOS sınıf oluşturma ve kodla katılım` to the rest of the system?**
@@ -582,8 +582,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `api.py` be split into smaller, more focused modules?**
   _Cohesion score 0.10984848484848485 - nodes in this community are weakly interconnected._
 - **Why does `Manrope yazı tipi lisansı` connect `EsitAI-Ekip-Yol-Haritasi.md` to `screens/booklets.tsx`?**
-  _High betweenness centrality (0.426) - this node is a cross-community bridge._
+  _High betweenness centrality (0.431) - this node is a cross-community bridge._
 - **Should `EşitAI | Ekip yol haritası` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
 - **Why does `1.9 | Kesirler ders, soru, çözüm ve yanlış cevap örnekleri (1–8. sınıf)` connect `1.9 | Kesirler ders, soru, çözüm ve yanlış cevap örnekleri (1–8. sınıf)` to `kesir_veri_uret.py`, `EsitAI-Ekip-Yol-Haritasi.md`, `cevap_kontrol.py`?**
-  _High betweenness centrality (0.227) - this node is a cross-community bridge._
+  _High betweenness centrality (0.243) - this node is a cross-community bridge._
