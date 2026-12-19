@@ -126,6 +126,9 @@ export function Overview({
     ? o.inGrade + " / " + o.gradeTotal + " konu"
     : o.count + " / " + catalogue.length + " konu";
   const isNew = !o.next && !done && !s.practice.recent;
+  // The chosen grade may have no topics yet; then the nearest grade is suggested.
+  const otherGrade =
+    !!o.next && shelf.grade !== undefined && o.next.level !== shelf.grade;
   const l = studyLesson(Math.max(0, nextIndex), r, prefs);
   const illustration = !r.lite && !r.focus && !r.large && fontScale <= 1.15;
   const stacked = r.large || fontScale > 1.15 || width < 350;
@@ -181,7 +184,9 @@ export function Overview({
                 ? "İLK ADIM"
                 : o.pending
                   ? "KALDIĞIN YER"
-                  : "SIRADAKİ KONU"}
+                  : otherGrade
+                    ? "ÖNERİLEN KONU"
+                    : "SIRADAKİ KONU"}
           </Text>
         </View>
         <Text style={[font(24, true, "white"), { letterSpacing: -0.8 }]}>
@@ -198,6 +203,17 @@ export function Overview({
           {o.next?.minutes ?? l.minutes} dk ·{" "}
           {o.next?.questions.length ?? l.questions.length} soru
         </Text>
+        {otherGrade && !o.pending && (
+          <Text
+            style={[
+              font(13, false, "#e3f8fb"),
+              { maxWidth: illustration ? "56%" : "100%" },
+            ]}
+          >
+            {shelf.grade}. sınıf konuları hazırlanıyor, yakın sınıftan bir konu
+            seçtik.
+          </Text>
+        )}
         <Pressable
           accessibilityRole="button"
           testID="continue-lesson"
@@ -592,7 +608,10 @@ export function CourseCards({
             style={({ pressed }) => [
               c.box,
               c.row,
-              { padding: 14, opacity: pressed ? 0.75 : 1 },
+              {
+                padding: 14,
+                opacity: pressed ? 0.75 : items.length ? 1 : 0.65,
+              },
             ]}
             onPress={() => {
               shelf.openCourse(course.subject);
@@ -619,7 +638,7 @@ export function CourseCards({
               <Text style={font(13)}>
                 {items.length
                   ? done + " / " + items.length + " konu tamamlandı"
-                  : "İçerikler yakında"}
+                  : "Konular hazırlanıyor"}
               </Text>
             </View>
             <ArrowRight size={18} color={pine} />
