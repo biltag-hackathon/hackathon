@@ -11,6 +11,7 @@ Görevler: 10.18 → 10.2 → 10.4 / 10.5 / 10.3 → 10.19 → 15.15. Model: Gem
 | `degerlendirme/istemler.py` | Sistem istemleri (SMS / ses) ve soru bağlam paketi. Eğitim ve değerlendirme aynı istemi kullanır. |
 | `degerlendirme/puanla.py` | Otomatik puanlama kuralları. |
 | `degerlendirme/baseline.py` | Modeli diyaloglarda çalıştırıp puanlar. Arka uçlar: `referans`, `llamacpp`, `openai` (vLLM/llama-server), `hf` (+LoRA). |
+| `colab/esitai_gpu_deneme.ipynb` | Colab T4'te bütün asistanı (Ollama + Whisper + EMA) çalıştırıp canlı SMS sohbeti ve telefon simülasyonu, GPU süreleri. |
 | `calistir.sh` | Tek komutla model sunucusu + asistan; `deneme` ile uçtan uca SMS/telefon denemesi. |
 | `egitim/esitai_lora_colab.ipynb` | 10.19 Colab defteri: Unsloth ile Gemma 4 E4B QLoRA, önce/sonra değerlendirme, Drive'a kaydetme (LoRA, 16-bit, GGUF). |
 | `egitim/veri_hazirla.py` | Diyalogları eğitim sohbetine çevirir (değerlendirmeyle aynı istem + bağlam paketi). |
@@ -129,6 +130,17 @@ Betik gerekirse paketleri (`requirements.txt`), E4B Q4_K_M GGUF'u ve Whisper tur
 - **SMS:** 4 senaryoda 17 mesaj gönderildi (doğru giden, yanlış + ipucu, serbest soru + ödev, ortak telefon). Komutlar ve başlangıç anında döndü. Modelin yazdığı cevaplar 9–16 sn sürdü. Ortalama 4,4 sn oldu. Süzgeç, doğru cevaba "yanlış" diyen 1 model cevabını yakalayıp yedeğe çevirdi. Model sunucusu düşünce servis durmadı, yedek cevaplarla devam etti (bu da denendi).
 - **Telefon:** Öğrenci sesleri TTS ile üretildi: "evet müsaitim", yanlış cevap "on iki bölü üç", doğru cevap "on ikide üç", "yeter kapatalım". Whisper dördünü de doğru yazdı (güven 0,94–0,99). Arama kuralına uygun kapandı ve öğrenme kaydına Y03 yazıldı. Öğrencinin sözü bitince asistanın ilk sesi komutlarda ~5 sn, model cevaplarında 13–21 sn sürdü. CPU'da Whisper ~5 sn, model ~4 token/sn. **Gerçek telefonda GPU şart:** GPU'da Whisper turbo ~0,2 sn, E4B ~0,5 sn sürer, toplamda ~1–2 sn hedeflenir.
 - Görülen model hataları ince ayarın hedefi: "Ben Sen EşitAI" gibi dil kaymaları, yanlış cevabı yanlış yorumlama ("O bir bölü 3 mü?").
+
+## Colab GPU'da canlı deneme
+
+`colab/esitai_gpu_deneme.ipynb` bütün asistanı Colab'ın T4 GPU'sunda çalıştırır:
+- model Ollama ile (`gemma4:e4b` ya da Drive'daki ince ayarlı GGUF),
+- Whisper turbo,
+- EMA Lightning.
+
+Defterde hazır SMS senaryoları, **canlı SMS sohbeti** (sen yazarsın, asistan cevaplar) ve telefon araması simülasyonu var. Simülasyon her turun süresini ölçer ve asistanın sesini dinletir. İstersen kendi ses kaydını da yükleyebilirsin.
+
+Colab'ı dışarıdan istek alan bir sunucu (tünel + Twilio/SMS webhook'u) olarak kullanmıyoruz. Colab kuralları internete açık web servisi çalıştırmayı yasaklıyor. Ücretsiz sürümde defter arayüzünü atlayıp dışarıdan kullanmak da yasak ve oturum uyarısız kapatılabiliyor. Gerçek pilot sunucusu için GPU'lu bir makinede `ESITAI_MOTOR=vllm ./calistir.sh` çalıştırılır, örneğin Cloud Run GPU ya da kiralık bir GPU. Bu, Taha'nın 1.6 maliyet işine bağlı.
 
 ## Temel'in RAG'ı ve TK ile bağlantı (ödev, bağlam, sınıf)
 
