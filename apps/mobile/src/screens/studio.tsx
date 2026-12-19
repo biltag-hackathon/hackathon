@@ -1,13 +1,14 @@
 import { GameCanvas as Canvas } from "./graphics";
 import { Text } from "./type";
 import { covers } from "./covers";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   View,
   Image,
   Pressable,
   StyleSheet,
   TextInput,
+  ScrollView,
   AccessibilityInfo,
   BackHandler,
   useWindowDimensions,
@@ -20,6 +21,8 @@ import {
   BookOpen,
   ArrowLeft,
   Search,
+  ChevronDown,
+  ChevronRight,
 } from "lucide-react-native";
 import { type App, lessons, view } from "@esitai/shared";
 import type { Preferences } from "@esitai/shared/src/learning";
@@ -329,6 +332,9 @@ export function Overview({
 export function Library({ s, r, m }: Props & { m: Shelf }) {
   const { t, index: i, question: q } = m,
     { font, title, button } = style(r);
+  // Courses the learner folded away on this screen.
+  const [folded, fold] = useState<number[]>([]);
+  const gradeStrip = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useEffect(() => {
     if (!t) return;
     const listener = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -425,17 +431,40 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
         {m.viewing}. sınıf · {m.courses.length} ders ·{" "}
         {m.courses.reduce((a, c) => a + c.units.length, 0)} ünite
       </Text>
-      <View style={[c.row, { flexWrap: "wrap" }]}>
-        {grades.map((g) =>
-          button(
-            g + ". sınıf" + (m.grade === g ? " · Benim" : ""),
-            () => m.browse(g),
-            "grade-" + g,
-            m.viewing === g,
-          ),
-        )}
-      </View>
-      <View style={[c.row, { flexWrap: "wrap" }]}>
+      <ScrollView
+        ref={gradeStrip}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginHorizontal: -4, flexGrow: 0 }}
+        contentContainerStyle={[c.row, { gap: 8, paddingHorizontal: 4 }]}
+      >
+        {grades.map((g) => (
+          <View
+            key={g}
+            onLayout={(e) => {
+              // Keep the chosen grade in view on narrow screens.
+              if (m.viewing === g)
+                gradeStrip.current?.scrollTo({
+                  x: Math.max(0, e.nativeEvent.layout.x - 24),
+                  animated: false,
+                });
+            }}
+          >
+            {button(
+              g + ". sınıf" + (m.grade === g ? " · Benim" : ""),
+              () => m.browse(g),
+              "grade-" + g,
+              m.viewing === g,
+            )}
+          </View>
+        ))}
+      </ScrollView>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginHorizontal: -4, flexGrow: 0 }}
+        contentContainerStyle={[c.row, { gap: 8, paddingHorizontal: 4 }]}
+      >
         {[-1, ...m.gradeSubjects].map((i) =>
           button(
             i < 0 ? "Tüm dersler" : subjects[i],
@@ -450,88 +479,146 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
           "bookmarks",
           m.saved,
         )}
-      </View>
+      </ScrollView>
       {!m.sections.length &&
         button("Tüm konuları göster", m.reset, "reset-search")}
-      {m.sections.map((course) => (
-        <View key={course.subject} style={{ gap: 10 }}>
-          <Text
-            accessibilityRole="header"
-            style={[
-              font(18, true, swatches[course.subject][1]),
-              {
-                backgroundColor: swatches[course.subject][0],
-                alignSelf: "flex-start",
-                paddingVertical: 5,
-                paddingHorizontal: 12,
-                borderRadius: 11,
-                overflow: "hidden",
-              },
-            ]}
-          >
-            {subjects[course.subject]}
-          </Text>
-          {course.units.map((unit, n) => (
-            <View key={unit.id} style={{ gap: 8 }}>
-              <Text accessibilityRole="header" style={font(16, true)}>
-                <Text style={font(12, true, "#52697a")}>
-                  {"ÜNİTE " + (n + 1) + "  "}
-                </Text>
-                {unit.title}
-                {!unit.items.length && (
-                  <Text style={font(13, true, "#52697a")}>{"  · Yakında"}</Text>
-                )}
+      {m.sections.map((course) => {
+        const ready = course.units
+            .map((unit, n) => ({ unit, n }))
+            .filter(({ unit }) => unit.items.length),
+          soon = course.units
+            .map((unit, n) => ({ unit, n }))
+            .filter(({ unit }) => !unit.items.length),
+          closed = folded.includes(course.subject),
+          Chevron = closed ? ChevronRight : ChevronDown;
+        return (
+          <View key={course.subject} style={{ gap: 10 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: !closed }}
+              accessibilityLabel={
+                subjects[course.subject] +
+                ", " +
+                ready.reduce((a, { unit }) => a + unit.items.length, 0) +
+                " konu"
+              }
+              testID={"course-toggle-" + course.subject}
+              style={[c.row, { minHeight: 44 }]}
+              onPress={() =>
+                fold((f) =>
+                  closed
+                    ? f.filter((x) => x !== course.subject)
+                    : [...f, course.subject],
+                )
+              }
+            >
+              <Text
+                accessibilityRole="header"
+                style={[
+                  font(18, true, swatches[course.subject][1]),
+                  {
+                    backgroundColor: swatches[course.subject][0],
+                    paddingVertical: 5,
+                    paddingHorizontal: 12,
+                    borderRadius: 11,
+                    overflow: "hidden",
+                  },
+                ]}
+              >
+                {subjects[course.subject]}
               </Text>
-              {unit.items.map((item) => {
-                const pinned = s.practice.bookmarks.includes(item.id),
-                  score = m.finished[item.id],
-                  name =
-                    item.core >= 0
-                      ? studyLesson(item.core, r).title
-                      : item.title;
-                return (
-                  <View key={item.id} style={[c.row, c.box, { padding: 12 }]}>
-                    <Pressable
-                      style={{ flex: 1, gap: 4 }}
-                      accessibilityRole="button"
-                      testID={"topic-" + item.id}
-                      onPress={() => m.open(item.id)}
-                    >
-                      <Text style={font(17, true)}>{name}</Text>
-                      <Text style={font(14)}>
-                        {item.minutes} dk ·{" "}
-                        {score === undefined
-                          ? (s.practice.drafts[item.id] ?? s.answers[item.id])
-                              ?.length
-                            ? "Devam et"
-                            : item.length + " soru"
-                          : score + "/" + item.length + " doğru"}
-                      </Text>
-                    </Pressable>
-                    <Pressable
-                      style={{
-                        width: 46,
-                        height: 46,
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: pinned }}
-                      accessibilityLabel={name + " kaydet"}
-                      onPress={() => m.bookmark(item.id)}
-                    >
-                      <Bookmark color={pine} fill={pinned ? pine : "none"} />
-                    </Pressable>
-                  </View>
-                );
-              })}
-            </View>
-          ))}
-        </View>
-      ))}
+              <View style={[c.row, { gap: 4 }]}>
+                <Text style={font(14, false, "#52697a")}>
+                  {ready.reduce((a, { unit }) => a + unit.items.length, 0)} konu
+                </Text>
+                <Chevron size={20} color="#52697a" />
+              </View>
+            </Pressable>
+            {!closed &&
+              ready.map(({ unit, n }) => (
+                <View key={unit.id} style={{ gap: 8 }}>
+                  <Text accessibilityRole="header" style={font(16, true)}>
+                    <Text style={font(13, true, "#52697a")}>
+                      {"ÜNİTE " + (n + 1) + "  "}
+                    </Text>
+                    {unit.title}
+                  </Text>
+                  {unit.items.map((item) => {
+                    const pinned = s.practice.bookmarks.includes(item.id),
+                      score = m.finished[item.id],
+                      name =
+                        item.core >= 0
+                          ? studyLesson(item.core, r).title
+                          : item.title;
+                    return (
+                      <View
+                        key={item.id}
+                        style={[c.row, c.box, { padding: 12 }]}
+                      >
+                        <Pressable
+                          style={{ flex: 1, gap: 4 }}
+                          accessibilityRole="button"
+                          testID={"topic-" + item.id}
+                          onPress={() => m.open(item.id)}
+                        >
+                          <Text style={font(17, true)}>{name}</Text>
+                          <Text style={font(14)}>
+                            {item.minutes} dk ·{" "}
+                            {score === undefined
+                              ? (
+                                  s.practice.drafts[item.id] ??
+                                  s.answers[item.id]
+                                )?.length
+                                ? "Devam et"
+                                : item.length + " soru"
+                              : score + "/" + item.length + " doğru"}
+                          </Text>
+                        </Pressable>
+                        <Pressable
+                          style={{
+                            width: 46,
+                            height: 46,
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: pinned }}
+                          accessibilityLabel={name + " kaydet"}
+                          onPress={() => m.bookmark(item.id)}
+                        >
+                          <Bookmark
+                            color={pine}
+                            fill={pinned ? pine : "none"}
+                          />
+                        </Pressable>
+                      </View>
+                    );
+                  })}
+                </View>
+              ))}
+            {!closed && soon.length > 0 && (
+              <Text
+                style={[
+                  font(14, false, "#52697a"),
+                  {
+                    backgroundColor: "#eef1ee",
+                    padding: 10,
+                    borderRadius: 12,
+                  },
+                ]}
+              >
+                <Text style={font(14, true, "#52697a")}>
+                  {ready.length ? "Yakında: " : "Konular hazırlanıyor: "}
+                </Text>
+                {soon.map(({ unit }) => unit.title).join(", ")}
+              </Text>
+            )}
+          </View>
+        );
+      })}
       <Text style={font(13)}>
-        Ek konuların sonuçları bu cihazda tutulur. “Yakında” yazan ünitelerin
-        içerikleri hazırlanıyor.
+        Ek konuların sonuçları bu cihazda tutulur. Bir dersin başlığına
+        dokunarak onu kapatıp açabilirsin.
       </Text>
     </>
   );
