@@ -11,7 +11,9 @@ import re
 
 import numpy as np
 
-from .ses_araclari import TEL_HZ, mulaw_kodla, yeniden_ornekle
+from .ses_araclari import TEL_HZ, AkisSeyreltici, mulaw_kodla, yeniden_ornekle
+
+TEL_KAZANC = 2.0  # EMA çıktısı ~-27 dBFS; telefonda μ-law nicemleme gürültüsünün üstüne çıkmak için
 
 BIRLER = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"]
 ONLAR = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"]
@@ -46,7 +48,8 @@ def kesir_soz(p: int, q: int) -> str:
 
 def konusma_metni(metin: str) -> str:
     """Telefonda okunacak metin: kesirler ve sayılar sözle, şık harfleri ve işaretler okunabilir."""
-    t = re.sub(r"(\d+)\s*/\s*(\d+)", lambda m: kesir_soz(int(m[1]), int(m[2])), metin)
+    t = re.sub(r"Eşit\s?AI|Esit\s?AI", "Eşit Eyay", metin)  # İzzet'in istediği okunuş
+    t = re.sub(r"(\d+)\s*/\s*(\d+)", lambda m: kesir_soz(int(m[1]), int(m[2])), t)
     t = re.sub(r"\s*\b([A-E])\)\s*", r". \1 şıkkı: ", t)
     t = re.sub(r"([.?!])\s*\.", r"\1", t).replace("+", " artı ").replace("=", " eşittir ")
     # "3'ü" -> "üçü", "3'e" -> "üçe": kesme işareti sözle yazınca kalkar (okumada gereksiz duraklama yapmasın)
@@ -89,7 +92,22 @@ def tts_yukle(ad=None):
     return SessizTTS() if ad == "sessiz" else EmaTTS()
 
 
+def _seviye(x):
+    # sabit kazanç + yumuşak sınırlayıcı (parça başına normalize etmek ses seviyesini dalgalandırır)
+    return np.tanh(x * TEL_KAZANC * 1.1) / 1.1
+
+
 def telefon_parcalari(tts, metin):
-    """Twilio'ya gidecek 8 kHz μ-law bayt parçaları."""
-    for p in tts.parcalar(metin):
-        yield mulaw_kodla(yeniden_ornekle(p, tts.hz, TEL_HZ))
+    """Twilio'ya gidecek 8 kHz μ-law bayt parçaları (örtüşmesiz, parça sınırında tık yok)."""
+    if tts.hz % TEL_HZ == 0:
+        s = AkisSeyreltici(tts.hz, TEL_HZ)
+        for p in tts.parcalar(metin):
+            y = s.besle(p)
+            if len(y):
+                yield mulaw_kodla(_seviye(y))
+        y = s.besle(np.zeros(0, np.float32), son=True)
+        if len(y):
+            yield mulaw_kodla(_seviye(y))
+    else:
+        for p in tts.parcalar(metin):
+            yield mulaw_kodla(_seviye(yeniden_ornekle(p, tts.hz, TEL_HZ)))

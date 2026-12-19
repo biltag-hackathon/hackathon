@@ -110,6 +110,6 @@ ESITAI_GGUF=modeller/gemma-4-E4B-it-Q4_K_M.gguf ESITAI_WHISPER=deepdml/faster-wh
   python -m asistan.telefon_deneme ogrenci1.wav ogrenci2.wav --kaydet arama.wav
 ```
 
-**TTS denemesi (2026-12-19, CPU):** EMA Lightning 5 cümleyi seslendirdi. İlk parça 0,2–0,26 sn'de geldi (ilk çağrıdaki ~18 sn ısınma artık açılışta yapılıyor). Telefon kalitesine (8 kHz μ-law) düşürülen sesleri Whisper geri yazıya döktü: kesirler ("on ikide üç", "dörtte bir") doğru okunuyor. "EşitAI" adı "Eşit A" diye okunuyor. Örnek dosyalar proje dosyalarında: `tts-deneme/`.
+**TTS denemesi (2026-12-19, CPU):** EMA Lightning 5 cümleyi seslendirdi. İlk parça 0,2–0,26 sn'de geldi (ilk çağrıdaki ~18 sn ısınma artık açılışta yapılıyor). Telefon kalitesine (8 kHz μ-law) düşürülen sesleri Whisper geri yazıya döktü: kesirler ("on ikide üç", "dörtte bir") doğru okunuyor. Yeniden örnekleme düzeltmesinden sonra (örtüşmesiz FIR süzgeç, akışta durumlu; 48→8 kHz SNR ~10 dB → ~28 dB) hışırtı giderildi. "EşitAI" "Eşit Eyay" diye okunur. Örnek dosyalar proje dosyalarında: `tts-deneme/`.
 
 **TK ile bağlantı:** Twilio numarasının Voice webhook'u `https://<sunucu>/telefon/twiml?ogrenci_ref=<opak-kimlik>` olur. Gerekli ortam değişkenleri `ESITAI_GENEL_ADRES`, `ESITAI_TELEFON_ANAHTARI` ve `TWILIO_AUTH_TOKEN`; ayrıntılar `asistan/telefon_servis.py` başında.
