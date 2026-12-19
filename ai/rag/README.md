@@ -27,7 +27,15 @@ $env:ESITAI_LLM_URL = "http://localhost:11434/v1"
 $env:ESITAI_LLM_MODEL = "gemma4:e4b"
 ```
 
-LLM tanımlı değilse ya da cevap vermezse sistem kopmaz: SMS ve telefonda
+Gemma 4 varsayılan olarak "düşünme" modunda çalışır ve kısa token bütçesini düşünmeye
+harcayıp boş cevap döndürür. İstemci bu yüzden `reasoning_effort: "none"` gönderir
+(`ESITAI_LLM_DUSUNME` ile değiştirilebilir). İşlemcide yavaş çalışıyorsa
+`ESITAI_LLM_TIMEOUT` (sn, varsayılan 60) artırılabilir.
+
+Bu dizüstünde (CPU, Gemma 4 E4B) ölçülen süreler: SMS ve sesli cevap 9-13 sn, uygulama
+cevabı yaklaşık 33 sn. Telefon için 1-2 sn gerektiğinden demo modeli GPU'da çalışmalı.
+
+LLM tanımlı değilse, boş cevap verirse ya da kopuksa sistem durmaz: SMS ve telefonda
 ödevin hazır özetini, uygulamada özetle birlikte ilgili ödev metnini döndürür.
 
 ## Uç noktalar

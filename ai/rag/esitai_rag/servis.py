@@ -16,7 +16,7 @@ from .arama import Sonuc, ara, en_iyi_odevler
 from .depo import Depo, Odev
 from .embedding import Embedder
 from .llm import LLM
-from .metin import ascii_yap, kisalt, parcala
+from .metin import ascii_yap, kisalt, parcala, sade_metin
 
 log = logging.getLogger(__name__)
 
@@ -128,6 +128,7 @@ class RagServisi:
                     azami_token=200,
                 )
                 for satir in yanit.splitlines():
+                    satir = sade_metin(satir)  # "**SMS:** ..." gibi biçimlendirmeleri temizle
                     if satir.upper().startswith("SMS:"):
                         sms = satir[4:].strip() or sms
                     elif satir.upper().startswith("SESLI:") or satir.upper().startswith("SESLİ:"):
@@ -185,7 +186,7 @@ class RagServisi:
     def _sinirla(cevap: Cevap) -> Cevap:
         if cevap.kanal == Kanal.SMS:
             # Türkçe harfler SMS'i 70 karakterlik parçalara düşürür; sadeleştirip kısaltıyoruz.
-            cevap.metin = kisalt(ascii_yap(cevap.metin), SMS_CEVAP_SINIRI)
+            cevap.metin = kisalt(ascii_yap(sade_metin(cevap.metin)), SMS_CEVAP_SINIRI)
         elif cevap.kanal == Kanal.SESLI:
-            cevap.metin = kisalt(cevap.metin, SESLI_SINIRI)
+            cevap.metin = kisalt(sade_metin(cevap.metin), SESLI_SINIRI)
         return cevap

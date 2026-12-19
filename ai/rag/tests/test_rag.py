@@ -1,12 +1,15 @@
+import json
 from datetime import date, timedelta
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from esitai_rag.api import uygulama_olustur
 from esitai_rag.depo import Depo
 from esitai_rag.embedding import KokHashEmbedder
-from esitai_rag.metin import ascii_yap, kisalt, kokler, parcala
+from esitai_rag.llm import OpenAIUyumluLLM
+from esitai_rag.metin import ascii_yap, kisalt, kokler, parcala, sade_metin
 from esitai_rag.servis import SMS_CEVAP_SINIRI, SMS_SINIRI, Kanal, RagServisi
 
 BUGUN = date.today()
@@ -137,6 +140,44 @@ def test_llm_varsa_ozetler_llmden_gelir():
     odev = s.odev_ekle(sinif_id="5A", ders="Matematik", baslik="Kesirler", metin=KESIR_ODEVI)
     assert odev.sms_ozet == "Matematik: kesirler, 3 soru, son gun yarin."
     assert odev.sesli_ozet == "Matematikten kesirler ödevin var."
+
+
+def test_sade_metin_markdown_ve_latex_temizler():
+    assert sade_metin("**Cevap:** $\\frac{3}{12}$ olur.\n- ipucu") == "Cevap: 3/12 olur. ipucu"
+
+
+def test_sesli_cevapta_markdown_kalmaz(servis):
+    servis.llm = SahteLLM("**İpucu:** $\\frac{3}{12}$ kesrinde ortak böleni düşün.")
+    cevap = servis.cevapla("5A", "3/12 nasıl sadeleşir", Kanal.SESLI)
+    assert cevap.metin == "İpucu: 3/12 kesrinde ortak böleni düşün."
+
+
+def _llm_sunucusu(icerik):
+    gelenler = []
+
+    def isle(istek: httpx.Request) -> httpx.Response:
+        gelenler.append(json.loads(istek.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": icerik}}]})
+
+    llm = OpenAIUyumluLLM("http://llm.test/v1", "gemma4:e4b")
+    llm._istemci = httpx.Client(base_url="http://llm.test/v1", transport=httpx.MockTransport(isle))
+    return llm, gelenler
+
+
+def test_llm_istemcisi_dusunmeyi_kapatir():
+    llm, gelenler = _llm_sunucusu("Merhaba")
+    assert llm.sohbet([{"role": "user", "content": "x"}]) == "Merhaba"
+    assert gelenler[0]["reasoning_effort"] == "none"
+
+
+def test_bos_llm_cevabi_hazir_ozete_doner(servis):
+    llm, _ = _llm_sunucusu("")  # düşünme bütçeyi yiyince içerik boş gelir
+    with pytest.raises(ValueError):
+        llm.sohbet([{"role": "user", "content": "x"}])
+    servis.llm = llm
+    cevap = servis.cevapla("5A", "kesir ödevi", Kanal.SMS)
+    assert not cevap.llm_kullanildi
+    assert cevap.metin.startswith("Matematik odevi")
 
 
 # --- API ------------------------------------------------------------------

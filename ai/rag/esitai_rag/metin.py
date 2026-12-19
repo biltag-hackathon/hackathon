@@ -34,6 +34,19 @@ def ascii_yap(metin: str) -> str:
     return metin.translate(_ASCII)
 
 
+def sade_metin(metin: str) -> str:
+    """SMS ve sesli okuma için Markdown ve LaTeX işaretlerini temizler.
+
+    Örn. "**Cevap** $\\frac{3}{12}$" → "Cevap 3/12".
+    """
+    metin = re.sub(r"\\d?frac\{([^{}]*)\}\{([^{}]*)\}", r"\1/\2", metin)
+    metin = re.sub(r"\\(cdot|times)", "x", metin)
+    metin = metin.replace("$", "")
+    metin = re.sub(r"(\*\*|__|`|~~)", "", metin)
+    metin = re.sub(r"^\s*(#+|[-*•]|\d+[.)])\s+", "", metin, flags=re.MULTILINE)
+    return " ".join(metin.split())
+
+
 def kisalt(metin: str, sinir: int) -> str:
     """Metni cümle sınırından keserek `sinir` karaktere indirir."""
     metin = " ".join(metin.split())

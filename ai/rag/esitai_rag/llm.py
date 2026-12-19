@@ -22,24 +22,48 @@ class LLM(Protocol):
 
 
 class OpenAIUyumluLLM:
-    def __init__(self, temel_url: str, model: str, anahtar: str | None = None, zaman_asimi: float = 60) -> None:
+    def __init__(
+        self,
+        temel_url: str,
+        model: str,
+        anahtar: str | None = None,
+        zaman_asimi: float = 60,
+        dusunme: str | None = "none",
+    ) -> None:
+        """`dusunme`: reasoning_effort değeri. Gemma 4 gibi düşünen modeller varsayılan olarak
+        token bütçesini düşünmeye harcar ve boş cevap döndürür; "none" bunu kapatır.
+        Sunucu bu alanı tanımıyorsa None verin."""
         self.model = model
+        self.dusunme = dusunme
         basliklar = {"Authorization": f"Bearer {anahtar}"} if anahtar else {}
         self._istemci = httpx.Client(base_url=temel_url.rstrip("/"), headers=basliklar, timeout=zaman_asimi)
 
     def sohbet(self, mesajlar: list[dict[str, str]], azami_token: int = 400) -> str:
-        yanit = self._istemci.post(
-            "/chat/completions",
-            json={"model": self.model, "messages": mesajlar, "max_tokens": azami_token, "temperature": 0.3},
-        )
+        govde = {"model": self.model, "messages": mesajlar, "max_tokens": azami_token, "temperature": 0.3}
+        if self.dusunme:
+            govde["reasoning_effort"] = self.dusunme
+        yanit = self._istemci.post("/chat/completions", json=govde)
         yanit.raise_for_status()
-        return yanit.json()["choices"][0]["message"]["content"].strip()
+        metin = (yanit.json()["choices"][0]["message"].get("content") or "").strip()
+        if not metin:
+            raise ValueError("Model boş cevap döndürdü")
+        return metin
 
 
 def ortamdan_llm() -> OpenAIUyumluLLM | None:
-    """Ortam değişkenleri tanımlı değilse None döner; sistem LLM'siz modda çalışır."""
+    """Ortam değişkenleri tanımlı değilse None döner; sistem LLM'siz modda çalışır.
+
+    İsteğe bağlı: ESITAI_LLM_TIMEOUT (sn, varsayılan 60), ESITAI_LLM_DUSUNME
+    (reasoning_effort, varsayılan "none"; boş bırakılırsa alan gönderilmez).
+    """
     url = os.environ.get("ESITAI_LLM_URL")
     model = os.environ.get("ESITAI_LLM_MODEL")
     if not url or not model:
         return None
-    return OpenAIUyumluLLM(url, model, os.environ.get("ESITAI_LLM_KEY"))
+    return OpenAIUyumluLLM(
+        url,
+        model,
+        os.environ.get("ESITAI_LLM_KEY"),
+        zaman_asimi=float(os.environ.get("ESITAI_LLM_TIMEOUT", "60")),
+        dusunme=os.environ.get("ESITAI_LLM_DUSUNME", "none") or None,
+    )
