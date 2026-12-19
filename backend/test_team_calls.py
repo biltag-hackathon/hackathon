@@ -220,6 +220,45 @@ def test_trial_proxy_wrong_pin(panel):
     assert "doğrulanamadı" in result.text and "Gather" not in result.text
 
 
+def test_private_tutor_opt_in_and_delayed_answer(panel, monkeypatch):
+    from concurrent.futures import Future
+
+    import trial_gemini
+    import voice_tutor
+
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    monkeypatch.setenv("ESITAI_ADULT_DEMO", "1")
+    channels.assistant.engines.cache_clear()
+    future = Future()
+    submitted = []
+
+    def submit(fn, model, *args):
+        assert isinstance(model, trial_gemini.AdultDemo)
+        submitted.append(args)
+        return future
+
+    monkeypatch.setattr(voice_tutor.WORKERS, "submit", submit)
+    _, url = trial_start(panel)
+    pin = proxy(next_url(proxy(url)), Digits="1")
+    welcome = proxy(next_url(pin), Digits="4321")
+    assert "Google Gemini" in welcome.text
+    local = proxy(next_url(welcome), SpeechResult="Payda nedir")
+    assert "Payda" in local.text and not submitted
+    accepted = proxy(next_url(local), Digits="8")
+    assert "denemesi açık" in accepted.text
+    private = proxy(next_url(accepted), SpeechResult="PIN 4321")
+    assert "Kişisel" in private.text and not submitted
+    pending = proxy(next_url(private), SpeechResult="Güneş neden sıcak?")
+    assert len(submitted) == 1
+    assert all(item not in str(submitted) for item in [line, sid, "4321", caller])
+    target = ElementTree.fromstring(pending.text).find("Redirect").text
+    assert "?ticket=" in target and "step=" not in target
+    future.set_result("Güneşin merkezinde enerji açığa çıkar.")
+    reply = proxy(target)
+    assert "enerji" in reply.text and "Gather" in reply.text
+    assert proxy(target).status_code == 403
+
+
 @pytest.mark.parametrize(
     "mismatch",
     [

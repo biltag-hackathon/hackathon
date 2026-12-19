@@ -1,12 +1,17 @@
 """Bridge to the team's local SMS and telephone dialogue engines, without a second public webhook."""
 
 import os
+import re
 import sys
 import time
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
+
+import trial_gemini
+from access import normalize
+from voice_tutor import LISTEN, WELCOME, Reply, Tutor
 
 
 def selected():
@@ -43,6 +48,7 @@ def sms_reply(pilot, prompt, message_id):
 class VoiceTurn:
     start: bool
     answer: str
+    waiting: bool = False
 
 
 # The pilot runs in one process. Serialize callbacks for the same call, including
@@ -54,20 +60,70 @@ def call_lock(sid):
     return _call_locks[hash(sid) % len(_call_locks)]
 
 
-def voice_reply(pilot, sid, turn):
+def voice_reply(pilot, sid, turn, *, adult_demo=False):
     _, phone = engines()
     for key, session in list(phone.aramalar.items()):
         if time.time() - session.baslangic > 660:
             phone.aramalar.pop(key, None)
     if turn.start:
         phone.basla(sid, ogrenci=context(pilot))
-        # Readiness was already confirmed before PIN entry.
-        answer = "evet"
+        phone.aramalar[sid].tutor = Tutor(pilot)
+        return Reply(trial_gemini.PROMPT if adult_demo else WELCOME)
+    session = phone.aramalar.get(sid)
+    if not session:
+        return Reply("Oturum sona erdi. Yeniden arayabilirsin.", True)
+    tutor = session.tutor
+    if not adult_demo:
+        tutor.demo = False
+    if turn.waiting:
+        return tutor.resolve() if tutor.future else Reply(LISTEN)
+    command = normalize(turn.answer)
+    if adult_demo and command == "8" and not tutor.demo:
+        tutor.demo = True
+        tutor.asking = True
+        tutor.last = ""
+        tutor.rest.clear()
+        return Reply(
+            "Gemini denemesi açık. Kişisel bilgi vermeden ders sorunu sorabilirsin."
+        )
+    if command in (
+        "6",
+        "alti",
+        "soru soracagim",
+        "sorum var",
+        "soru sormak istiyorum",
+        "bir sorum var",
+    ):
+        tutor.asking = True
+        return Reply(LISTEN)
+    if command in ("7", "yedi", "devam", "devamini oku", "devamini anlat"):
+        return tutor.more()
+    if tutor.asking and command in ("5", "bes", "tekrar", "tekrar et", "tekrarla"):
+        return Reply(tutor.last or LISTEN)
+    quiz = command in (
+        "test",
+        "test coz",
+        "test cozelim",
+        "teste don",
+        "teste gec",
+        "soru sor",
+        "bana soru sor",
+        "soru cozmek istiyorum",
+    ) or (tutor.asking and command in ("1", "bir"))
+    if quiz:
+        tutor.asking = False
+        tutor.code = None
+        tutor.rest.clear()
+        answer = "tekrar et" if session.soru else "evet"
+    elif tutor.asking or re.search(
+        r"\b(nedir|neden|niye|nasil|ne demek|anlat\w*|acikla\w*|anlamadim|anlamiyorum|ogrenmek|ornek|merak)\b",
+        command,
+    ):
+        tutor.asking = True
+        return tutor.explain(phone.model, turn.answer, (session.soru or {}).get("konu"))
     else:
-        if sid not in phone.aramalar:
-            return "Oturum sona erdi. Yeniden arayabilirsin.", True
         answer = {"1": "A", "2": "B", "3": "C", "4": "ipucu", "5": "tekrar et"}.get(
-            turn.answer, turn.answer
+            command, turn.answer
         )
     spoken = answer.strip().lower().strip(".,!?")
     answer = {
@@ -81,7 +137,7 @@ def voice_reply(pilot, sid, turn):
     text = " ".join(reply.mesajlar)
     if reply.kapat:
         phone.bitir(sid)
-        return text, True
+        return Reply(text, True)
     question = phone.aramalar[sid].soru
     if question:
         if reply.karar == "belirsiz":
@@ -90,5 +146,7 @@ def voice_reply(pilot, sid, turn):
         choices = [keys[k] for k in question["secenekler"] if k in keys]
         if choices:
             digits = " veya ".join(filter(None, [", ".join(choices[:-1]), choices[-1]]))
-            text += f" Yanıtını söyle ya da {digits} tuşla. İpucu dört, tekrar beş."
-    return text, False
+            text += f" Yanıtını söyle ya da {digits} tuşla."
+            if reply.karar == "basla":
+                text += " İpucu dört, tekrar beş. Soru sormak için altı."
+    return Reply(text)

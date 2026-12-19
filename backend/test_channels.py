@@ -333,16 +333,18 @@ def test_izzet_twilio_signed_call(monkeypatch):
     assert "doğrulanamadı" in call("pin", 2, "0000", sid="other").text
     assert "uygun" in call().text
     assert "kodunu" in call("ready", 1, "1").text
-    first = call("pin", 2, "1234")
+    greeting = call("pin", 2, "1234")
+    assert "Sorunu kendi" in greeting.text and "şut" not in greeting.text
+    first = call("talk", 3, "1")
     assert "şut" in first.text and "A) 3 bölü 12" in first.text
     assert "bir, iki veya üç tuşla" in first.text
-    assert "şut" in call("talk", 3, "5").text
-    answer = call("talk", 4, speech="bir")
+    assert "şut" in call("talk", 4, "5").text
+    answer = call("talk", 5, speech="bir")
     assert "Doğru" in answer.text
-    assert answer.text == call("talk", 4, "2").text
-    assert len(sync()["events"]) == 3
+    assert answer.text == call("talk", 5, "2").text
+    assert len(sync()["events"]) == 4
     assert (
-        ET.fromstring(call("talk", 5, speech="bitir").text).find("Hangup") is not None
+        ET.fromstring(call("talk", 6, speech="bitir").text).find("Hangup") is not None
     )
     assert not channels.run_one()
 
@@ -354,11 +356,12 @@ def test_two_option_voice_prompts_follow_the_student_profile(monkeypatch):
     monkeypatch.setattr(channels, "pilot", lambda *args, **kwargs: student)
     call()
     call("ready", 1, "1")
-    question = call("pin", 2, "1234").text
+    call("pin", 2, "1234")
+    question = call("talk", 3, speech="test").text
     assert "payda" in question and "bir veya iki tuşla" in question
-    retry = call("talk", 3, "3").text
+    retry = call("talk", 4, "3").text
     assert "bir veya iki tuşla" in retry and "ya da C" not in retry
-    assert "Doğru" in call("talk", 4, "2").text
+    assert "Doğru" in call("talk", 5, "2").text
 
 
 def test_gemini_sms_and_signed_voice_do_not_send_call_metadata(monkeypatch):
@@ -381,9 +384,10 @@ def test_gemini_sms_and_signed_voice_do_not_send_call_metadata(monkeypatch):
     call()
     call("ready", 1, "1")
     call("pin", 2, "1234")
-    answer = call("talk", 3, "1")
+    call("talk", 3, "1")
+    answer = call("talk", 4, "1")
     assert "payı güzel buldun" in answer.text
-    assert call("talk", 3, "1").text == answer.text
+    assert call("talk", 4, "1").text == answer.text
     assert len(requests) == 2
     for request in requests:
         assert (
@@ -408,8 +412,48 @@ def test_empty_gemini_response_keeps_voice_lesson_open(monkeypatch):
     call()
     call("ready", 1, "1")
     call("pin", 2, "1234")
-    answer = call("talk", 3, "1")
+    call("talk", 3, "1")
+    answer = call("talk", 4, "1")
     assert "Doğru" in answer.text and "Gather" in answer.text
+
+
+def test_free_question_does_not_grade_or_advance_the_quiz(monkeypatch):
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    student = {**access.pilot(owner="ada"), "sinif_duzeyi": 4, "ilgi_alani": "pizza"}
+    monkeypatch.setattr(channels, "pilot", lambda *a, **kw: student)
+    greeting = call("pin", 2, "1234").text
+    assert "Chirp3-HD-Aoede" in greeting and "Sorunu" in greeting
+    assert "pizza" in call("talk", 3, speech="Payda nedir?").text
+    question = call("talk", 4, "1").text
+    assert "yendi" in question
+    assert "dinliyorum" in call("talk", 5, "6").text
+    assert "pizza" in call("talk", 6, speech="Anlamadım").text
+    assert "yendi" in call("talk", 7, speech="teste dön").text
+    assert not channels.run_one()
+
+
+@pytest.mark.parametrize("sms_ready", [True, False])
+def test_long_voice_explanation_uses_existing_sms_queue_only_once(
+    monkeypatch, sms_ready
+):
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    if not sms_ready:
+        with access.transaction() as db:
+            access.stop(db, "ada", "sms")
+    call("pin", 2, "1234")
+    result = call("talk", 3, speech="Pay ve paydayı adım adım anlat").text
+    assert result == call("talk", 3, speech="tekrar").text
+    assert ("SMS sırasına" in result) == sms_ready
+    assert ("yediye" in result) != sms_ready
+    assert "Gather" in call("talk", 4, "7").text
+    with access.transaction() as db:
+        rows = db.execute(
+            "select body,owner from jobs where kind='sms' and state='pending'"
+        ).fetchall()
+        assert len(rows) == int(sms_ready)
+        if sms_ready:
+            assert rows[0]["owner"] == "ada" and len(rows[0]["body"]) > 175
+            assert "1234" not in rows[0]["body"]
 
 
 def test_stop_while_sms_is_preparing(monkeypatch):

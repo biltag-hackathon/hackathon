@@ -280,6 +280,11 @@ def base():
     return public
 
 
+def say(response, message):
+    voice = env("TWILIO_TURKISH_VOICE") or "Google.tr-TR-Chirp3-HD-Aoede"
+    response.say(message, language="tr-TR", voice=voice)
+
+
 def ask(message, step, turn):
     response = VoiceResponse()
     pin = step == "pin"
@@ -289,17 +294,17 @@ def ask(message, step, turn):
         action=f"{base()}/webhooks/voice?step={step}&turn={turn}",
         method="POST",
         language="tr-TR",
-        timeout=6,
-        speech_timeout="auto",
+        timeout=9 if step == "talk" else 6,
+        speech_timeout=2 if step == "talk" else "auto",
         action_on_empty_result=True,
     )
-    gather.say(message, language="tr-TR", voice="Google.tr-TR-Standard-A")
+    say(gather, message)
     return str(response)
 
 
 def end(message):
     r = VoiceResponse()
-    r.say(message, language="tr-TR", voice="Google.tr-TR-Standard-A")
+    say(r, message)
     r.hangup()
     return str(r)
 
@@ -310,6 +315,9 @@ def spoken(text):
         .replace(">", " büyüktür ")
         .replace("<", " küçüktür ")
         .replace("=", " eşittir ")
+        .replace("×", " çarpı ")
+        .replace("÷", " bölü ")
+        .replace("+", " artı ")
     )
 
 
@@ -376,6 +384,8 @@ def dialogue(db, p, sid, step, turn, value, topic, demo=False):
     if command in ("9", "dokuz", "dur", "kapat"):
         stop(db, owner, "call")
         return finish("Otomatik aramalar kapatıldı.")
+    if not demo and assistant.selected() and step == "wait":
+        return assistant.VoiceTurn(False, "", waiting=True)
     if not command or command in ("bitir", "hayir", "gorusuruz"):
         return finish("Görüşmek üzere.")
     if not demo and assistant.selected() and step in ("pin", "talk"):
@@ -475,7 +485,7 @@ async def voice(request: Request, step: str = "start", turn: int = 0):
     return Response(xml, media_type="application/xml")
 
 
-def voice_turn(p, sid, step, turn, value):
+def voice_turn(p, sid, step, turn, value, *, adult_demo=False):
     owner = p["owner"]
     key = f"voice:{sid}:{step}:{turn}"
     with assistant.call_lock(sid):
@@ -496,10 +506,11 @@ def voice_turn(p, sid, step, turn, value):
                 return reply
 
         try:
-            text, finished = assistant.voice_reply(p, sid, reply)
+            result = assistant.voice_reply(p, sid, reply, adult_demo=adult_demo)
         except Exception:  # noqa: BLE001 - end the call without disclosing provider errors
-            text, finished = "Ders asistanına ulaşılamadı. Lütfen tekrar ara.", True
-        xml = end(spoken(text)) if finished else ask(spoken(text), "talk", turn + 1)
+            result = assistant.Reply(
+                "Ders asistanına ulaşılamadı. Lütfen tekrar ara.", True
+            )
         with transaction() as db:
             current = pilot(owner)
             if (
@@ -509,8 +520,45 @@ def voice_turn(p, sid, step, turn, value):
                 or not enabled("call")
             ):
                 return end("Görüşme sona erdi.")
+            text = result.text
+            if result.sms:
+                queued = (
+                    consent(current, "sms")
+                    and outbound_enabled("sms")
+                    and not blocked(db, owner, "sms")
+                    and len(result.sms) <= 700
+                    and enqueue(
+                        db,
+                        owner,
+                        "sms",
+                        int(time.time()),
+                        topic,
+                        "lesson-" + digest(key),
+                        result.sms,
+                    )
+                )
+                text += (
+                    " Ayrıntıları SMS sırasına ekledim."
+                    if queued
+                    else " Devamını dinlemek için yediye bas."
+                )
+            if result.waiting:
+                response = VoiceResponse()
+                if text:
+                    say(response, text)
+                response.pause(length=1)
+                response.redirect(
+                    f"{base()}/webhooks/voice?step=wait&turn={turn + 1}", method="POST"
+                )
+                xml = str(response)
+            else:
+                xml = (
+                    end(spoken(text))
+                    if result.finished
+                    else ask(spoken(text), "talk", turn + 1)
+                )
+                remember(db, owner, digest(key), topic, text, "voice")
             db.execute("insert into callbacks values(?,?)", (key, xml))
-            remember(db, owner, digest(key), topic, text, "voice")
         return xml
 
 

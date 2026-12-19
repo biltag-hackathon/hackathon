@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
+import trial_gemini
 from access import blocked, consent, enabled, enqueue, pilot, transaction
 from channels import base, digest, valid_pin, voice_turn
 
@@ -188,17 +189,25 @@ def trial_turn(token, params):
         ):
             raise HTTPException(403)
     value = params.get("Digits") or params.get("SpeechResult", "")
-    xml = voice_turn(p, sid, row["step"], row["turn"], value)
+    adult_demo = trial_gemini.available() and row["owner"] in read_private(
+        "arama-ekibi.json"
+    )
+    if adult_demo and value == "8" and not params.get("Digits"):
+        value = "sekiz"
+    xml = voice_turn(p, sid, row["step"], row["turn"], value, adult_demo=adult_demo)
     # Derive the next step solely from our own generated TwiML.
     response = ElementTree.fromstring(xml)
     gather = response.find("Gather")
-    if gather is not None:
-        action = parse_qs(urlsplit(gather.attrib["action"]).query)
+    redirect = response.find("Redirect")
+    if gather is not None or redirect is not None:
+        target = gather.attrib["action"] if gather is not None else redirect.text
+        action = parse_qs(urlsplit(target).query)
         with transaction() as db:
-            gather.set(
-                "action",
-                trial_url(db, row["job"], action["step"][0], int(action["turn"][0])),
-            )
+            url = trial_url(db, row["job"], action["step"][0], int(action["turn"][0]))
+        if gather is not None:
+            gather.set("action", url)
+        else:
+            redirect.text = url
         xml = ElementTree.tostring(response, encoding="unicode")
     return Response(
         xml, media_type="application/xml", headers={"Cache-Control": "no-store"}
