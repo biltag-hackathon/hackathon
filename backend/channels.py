@@ -13,13 +13,21 @@ from typing import Literal
 from urllib.parse import parse_qsl
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Request,
+    Response,
+)
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 from twilio.request_validator import RequestValidator
 from twilio.rest import Client
 from twilio.twiml.voice_response import VoiceResponse
 
-import izzet_asistan
+import channel_assistant as assistant
 from access import (
     QUESTIONS,
     TOPICS,
@@ -31,6 +39,7 @@ from access import (
     get_event,
     latest,
     normalize,
+    outbound_enabled,
     pilot,
     stop,
     student,
@@ -39,12 +48,22 @@ from access import (
 )
 
 router = APIRouter()
+webhooks = APIRouter()
 GATEWAY = "https://api.sms-gate.app/3rdparty/v1/messages"
 env = os.getenv
 
 
 def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()[:24]
+
+
+def pin_hash(value):
+    salt = secrets.token_bytes(16)
+    return (
+        salt.hex()
+        + ":"
+        + hashlib.pbkdf2_hmac("sha256", value.encode(), salt, 600000).hex()
+    )
 
 
 def valid_pin(stored, value):
@@ -65,8 +84,8 @@ def seen(db, key):
     return result[0] if result else None
 
 
-@router.post("/webhooks/sms")
-async def sms(request: Request):
+@webhooks.post("/webhooks/sms")
+async def sms(request: Request, background: BackgroundTasks):
     raw = await request.body()
     stamp = request.headers.get("X-Timestamp", "")
     signature = request.headers.get("X-Signature", "")
@@ -131,6 +150,8 @@ async def sms(request: Request):
         if event != "sms:received":
             raise HTTPException(422)
         sim = payload.get("simNumber")
+        if sim is None and re.fullmatch(r"[1-9]\d?", env("GATEWAY_SIM", "")):
+            sim = int(env("GATEWAY_SIM"))
         message = payload.get("message")
         if (
             type(sim) != int
@@ -141,7 +162,10 @@ async def sms(request: Request):
             raise HTTPException(422)
         if not isinstance(payload.get("sender"), str) or not payload["sender"]:
             raise HTTPException(422)
-        p = pilot(number=payload["sender"])
+        sender = payload["sender"].strip()
+        if re.fullmatch(r"(?:0|90)?5[0-9]{9}", sender):
+            sender = "+90" + sender[-10:]
+        p = pilot(number=sender)
         if not p or not consent(p, "sms") or not enabled("sms"):
             return {"accepted": False}
         owner = p["owner"]
@@ -164,31 +188,23 @@ async def sms(request: Request):
         request_id = match[1] if match else digest(key)
         if get_event(db, owner, request_id):
             return {"duplicate": True}
-        if not match and izzet_asistan.enabled():
-            # Plain SMS from a phone without the app: İzzet's assistant answers in plain text.
-            texts, decision = izzet_asistan.reply(owner, prompt, request_id, p.get("grade"))
-            if texts:
-                previous = latest(db, owner)
-                row = dict(
-                    id=request_id,
-                    topic=previous["topic"] if previous else "parts",
-                    channel="sms",
-                    time=int(time.time() * 1000),
-                    kind="lesson",
-                    text="\n".join(texts),
-                    assistant="izzet",
-                    decision=decision,
-                )
-                db.execute(
-                    "insert into events values(?,?,?,?)",
-                    (owner, request_id, row["time"], json.dumps(row, ensure_ascii=False)),
-                )
-                accepted = [
-                    enqueue(db, owner, "sms", int(time.time()), row["topic"],
-                            key if i == 0 else f"{key}-{i}", text, sim)
-                    for i, text in enumerate(texts)
-                ]
-                return {"accepted": all(accepted)}
+        # EAI commands and references to signed quizzes must stay on the
+        # original three-choice path, including a reply to a scheduled quiz.
+        previous = latest(db, owner)
+        card_answer = (
+            previous
+            and previous["kind"] == "quiz"
+            and normalize(prompt) in ("a", "b", "c", "1", "2", "3")
+        )
+        if assistant.selected() and not match and not card_answer:
+            # The gateway gets an immediate acknowledgement. Never hold the SQLite
+            # write lock across inference, and never send through two gateways.
+            topic = previous["topic"] if previous else "parts"
+            accepted = enqueue(db, owner, "sms", int(time.time()), topic, key, "", sim)
+            if accepted:
+                db.execute("update jobs set state='preparing' where id=?", (key,))
+                background.add_task(prepare_sms, owner, key, request_id, prompt, topic)
+            return {"accepted": accepted}
         row = exchange(
             db, owner, request_id, prompt, "sms", match[2] if match else None
         )
@@ -207,6 +223,56 @@ async def sms(request: Request):
         return {"accepted": accepted}
 
 
+def remember(db, owner, key, topic, text, channel):
+    row = {
+        "id": key,
+        "topic": topic,
+        "channel": channel,
+        "kind": "lesson",
+        "text": text,
+        "time": int(time.time() * 1000),
+    }
+    db.execute(
+        "insert into events values(?,?,?,?)",
+        (owner, key, row["time"], json.dumps(row, ensure_ascii=False)),
+    )
+
+
+def prepare_sms(owner, job, request_id, prompt, topic):
+    p = pilot(owner)
+    with transaction() as db:
+        if not consent(p, "sms") or not enabled("sms") or blocked(db, owner, "sms"):
+            db.execute("update jobs set state='cancelled' where id=?", (job,))
+            return
+    try:
+        body = assistant.sms_reply(p, prompt, request_id)
+        if not body or len(body) > 700:
+            raise ValueError("Invalid assistant response")
+    except Exception:  # noqa: BLE001 - fail closed at the optional model boundary
+        with transaction() as db:
+            db.execute(
+                "update jobs set state='failed' where id=? and state='preparing'",
+                (job,),
+            )
+        return
+    with transaction() as db:
+        current = pilot(owner)
+        if (
+            not consent(current, "sms")
+            or current["number"] != p["number"]
+            or blocked(db, owner, "sms")
+            or not enabled("sms")
+        ):
+            db.execute("update jobs set state='cancelled' where id=?", (job,))
+            return
+        queued = db.execute(
+            "update jobs set body=?,state='pending' where id=? and state='preparing'",
+            (body, job),
+        ).rowcount
+        if queued:
+            remember(db, owner, request_id, topic, body, "sms")
+
+
 def base():
     public = env("PUBLIC_BASE_URL", "").rstrip("/")
     if not public.startswith("https://"):
@@ -218,7 +284,7 @@ def ask(message, step, turn):
     response = VoiceResponse()
     pin = step == "pin"
     gather = response.gather(
-        input="dtmf" if pin else "speech dtmf",
+        input="dtmf" if pin else "dtmf speech",
         num_digits=4 if pin else 1,
         action=f"{base()}/webhooks/voice?step={step}&turn={turn}",
         method="POST",
@@ -256,9 +322,16 @@ def dialogue(db, p, sid, step, turn, value, topic, demo=False):
 
     owner = p["owner"]
     command = normalize(value)
-    if turn > 12 or (not demo and blocked(db, owner, "call")):
+    trial = not demo and env("TWILIO_TRIAL") == "1"
+    if turn > (9 if trial else 12) or (not demo and blocked(db, owner, "call")):
         return finish("Görüşme sona erdi.")
     if step == "start":
+        if trial:
+            return prompt(
+                "Eşit AI. Başlamak için bir, aramaları kapatmak için dokuz.",
+                "ready",
+                1,
+            )
         return prompt(
             "Eşit AI. Şimdi uygun musun? Başlamak için bir, bir saat ertelemek için iki, otomatik aramaları kapatmak için dokuz.",
             "ready",
@@ -270,6 +343,8 @@ def dialogue(db, p, sid, step, turn, value, topic, demo=False):
         if command in ("2", "iki", "ertele"):
             if demo:
                 return finish("Erteleme provası tamamlandı. Arama planlanmadı.")
+            if trial:
+                return finish("Deneme hattından geri arama yapılamıyor.")
             ok = enqueue(
                 db,
                 owner,
@@ -303,6 +378,8 @@ def dialogue(db, p, sid, step, turn, value, topic, demo=False):
         return finish("Otomatik aramalar kapatıldı.")
     if not command or command in ("bitir", "hayir", "gorusuruz"):
         return finish("Görüşmek üzere.")
+    if not demo and assistant.selected() and step in ("pin", "talk"):
+        return assistant.VoiceTurn(step == "pin", value)
     context = seen(db, "context-" + sid)
     last = get_event(db, owner, context) if context else None
     if last:
@@ -351,12 +428,15 @@ def dialogue(db, p, sid, step, turn, value, topic, demo=False):
     return prompt(text, "talk", turn + 1)
 
 
-@router.post("/webhooks/voice")
+@webhooks.post("/webhooks/voice")
 async def voice(request: Request, step: str = "start", turn: int = 0):
     if not enabled("call"):
         raise HTTPException(403)
     raw = await request.body()
-    pairs = parse_qsl(raw.decode(), keep_blank_values=True)
+    try:
+        pairs = parse_qsl(raw.decode(), keep_blank_values=True, max_num_fields=150)
+    except ValueError:
+        raise HTTPException(400)
     params = dict(pairs)
     url = (
         base()
@@ -380,26 +460,48 @@ async def voice(request: Request, step: str = "start", turn: int = 0):
     sid = params.get("CallSid")
     if not sid or not consent(p, "call"):
         return Response(end("Bu hat kayıtlı değil."), media_type="application/xml")
-    with transaction() as db:
-        key = f"voice:{sid}:{step}:{turn}"
-        xml = seen(db, key)
-        if not xml:
-            job = db.execute(
-                "select topic from jobs where remote=? and owner=?", (sid, p["owner"])
-            ).fetchone()
-            prev = latest(db, p["owner"])
-            topic = job[0] if job else (prev["topic"] if prev else "parts")
-            xml = dialogue(
-                db,
-                p,
-                sid,
-                step,
-                turn,
-                params.get("Digits") or params.get("SpeechResult", ""),
-                topic,
-            )
-            db.execute("insert into callbacks values(?,?)", (key, xml))
+    value = params.get("Digits") or params.get("SpeechResult", "")
+    xml = await run_in_threadpool(voice_turn, p, sid, step, turn, value)
     return Response(xml, media_type="application/xml")
+
+
+def voice_turn(p, sid, step, turn, value):
+    owner = p["owner"]
+    key = f"voice:{sid}:{step}:{turn}"
+    with assistant.call_lock(sid):
+        with transaction() as db:
+            if blocked(db, owner, "call"):
+                return end("Otomatik aramalar kapalı.")
+            previous = seen(db, key)
+            if previous:
+                return previous
+            job = db.execute(
+                "select topic from jobs where remote=? and owner=?", (sid, owner)
+            ).fetchone()
+            prev = latest(db, owner)
+            topic = job[0] if job else (prev["topic"] if prev else "parts")
+            reply = dialogue(db, p, sid, step, turn, value, topic)
+            if not isinstance(reply, assistant.VoiceTurn):
+                db.execute("insert into callbacks values(?,?)", (key, reply))
+                return reply
+
+        try:
+            text, finished = assistant.voice_reply(p, sid, reply)
+        except Exception:  # noqa: BLE001 - end the call without disclosing provider errors
+            text, finished = "Ders asistanına ulaşılamadı. Lütfen tekrar ara.", True
+        xml = end(spoken(text)) if finished else ask(spoken(text), "talk", turn + 1)
+        with transaction() as db:
+            current = pilot(owner)
+            if (
+                not consent(current, "call")
+                or current["number"] != p["number"]
+                or blocked(db, owner, "call")
+                or not enabled("call")
+            ):
+                return end("Görüşme sona erdi.")
+            db.execute("insert into callbacks values(?,?)", (key, xml))
+            remember(db, owner, digest(key), topic, text, "voice")
+        return xml
 
 
 class Rehearsal(BaseModel):
@@ -464,15 +566,20 @@ def deliver(job, number, body):
 def run_one():
     """Claim exactly once. Uncertain network outcomes require reconciliation."""
     with transaction() as db:
+        # A restart can interrupt background inference. Never send its empty placeholder.
+        db.execute(
+            "update jobs set state='failed' where state='preparing' and created<?",
+            (int(time.time()) - 900,),
+        )
         job = db.execute(
-            "select * from jobs where state='pending' and due<=? and ((kind='sms' and ?) or (kind='call' and ?)) order by due limit 1",
-            (int(time.time()), enabled("sms"), enabled("call")),
+            "select * from jobs where state='pending' and due<=? and ((kind='sms' and ?) or (kind='call' and ?)) order by due,rowid limit 1",
+            (int(time.time()), outbound_enabled("sms"), outbound_enabled("call")),
         ).fetchone()
         if not job:
             return False
         owner, kind = job["owner"], job["kind"]
         p = pilot(owner)
-        if not enabled(kind):
+        if not outbound_enabled(kind):
             return False
         if (
             not consent(p, kind)
@@ -510,12 +617,7 @@ if __name__ == "__main__":
         value = getpass.getpass("4 haneli kod: ")
         if not re.fullmatch("[0-9]{4}", value):
             raise SystemExit("Geçersiz kod")
-        salt = secrets.token_bytes(16)
-        print(
-            salt.hex()
-            + ":"
-            + hashlib.pbkdf2_hmac("sha256", value.encode(), salt, 600000).hex()
-        )
+        print(pin_hash(value))
     elif env("ACCESS_LIVE") != "1":
         raise SystemExit("Canlı gönderim kapalı.")
     elif command == "once":

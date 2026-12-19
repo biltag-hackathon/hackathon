@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from materials import router as materials_router
 from access import router as access_router
-from channels import router as channels_router
+from channels import router as channels_router, webhooks
 from paper import router as paper_router
 from lab import router as lab_router
 import llm
@@ -18,6 +18,7 @@ app = FastAPI(title="EşitAI yerel demo")
 app.include_router(materials_router)
 app.include_router(access_router)
 app.include_router(channels_router)
+app.include_router(webhooks)
 app.include_router(paper_router)
 app.include_router(lab_router)
 app.add_middleware(

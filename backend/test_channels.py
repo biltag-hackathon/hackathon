@@ -31,6 +31,22 @@ def pin(value):
 
 @pytest.fixture(autouse=True)
 def setup(tmp_path, monkeypatch):
+    for name in (
+        "ACCESS_ASSISTANT",
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "GEMINI_REASONING",
+        "TWILIO_TRIAL",
+        "ESITAI_GGUF",
+        "ESITAI_MODEL_URL",
+        "ESITAI_LLM_URL",
+        "ESITAI_RAG_URL",
+        "ESITAI_SORU_BANKASI",
+        "ESITAI_OGRENCI_ESLEME",
+        "GATEWAY_SIM",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    channels.assistant.engines.cache_clear()
     monkeypatch.setenv("ACCESS_DB", str(tmp_path / "test.sqlite"))
     config = tmp_path / "users.json"
     config.write_text(
@@ -68,7 +84,9 @@ def setup(tmp_path, monkeypatch):
     app.dependency_overrides.clear()
 
 
-def send(text="SORU", mid="1", stamp=None, key="demo", sender=number, device="test"):
+def send(
+    text="SORU", mid="1", stamp=None, key="demo", sender=number, device="test", sim=2
+):
     raw = json.dumps(
         {
             "event": "sms:received",
@@ -78,7 +96,7 @@ def send(text="SORU", mid="1", stamp=None, key="demo", sender=number, device="te
                 "messageId": mid,
                 "message": text,
                 "sender": sender,
-                "simNumber": 2,
+                "simNumber": sim,
             },
         },
         ensure_ascii=False,
@@ -276,3 +294,193 @@ def test_invalid_telephony_setup_disables_channel(monkeypatch):
     monkeypatch.setenv("PUBLIC_BASE_URL", "http://demo.invalid")
     monkeypatch.setenv("GATEWAY_NUMBER", "0000")
     assert sync()["allowed"] == []
+
+
+def test_izzet_plain_sms_replies_and_app_cards(monkeypatch):
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    monkeypatch.setenv("GATEWAY_SIM", "1")
+    outgoing = []
+
+    def fake_delivery(job, recipient, body):
+        outgoing.append((recipient, job["sim"], body))
+        return job["id"]
+
+    monkeypatch.setattr(channels, "deliver", fake_delivery)
+    assert send("BASLA", sender="0" + number[-10:], sim=None).json()["accepted"]
+    assert send("BASLA").json()["duplicate"]
+    assert send("IPUCU", mid="2").json()["accepted"]
+    assert send("A", mid="3").json()["accepted"]
+    assert send("EAI abcdef1234 parts SORU", mid="4").json()["accepted"]
+    assert not outgoing
+    for _ in range(4):
+        assert channels.run_one()
+    assert not channels.run_one()
+    assert outgoing[0][:2] == (number, 1)
+    assert "A) 3/12" in outgoing[0][2]
+    assert "Ipucu" in outgoing[1][2]
+    assert "Dogru" in outgoing[2][2]
+    assert outgoing[3][2].startswith("EAI1 abcdef1234")
+    assert len(sync()["events"]) == 4
+    assert send("DUR", mid="5").json()["stopped"]
+    assert not send("BASLA", mid="6").json()["accepted"]
+
+
+def test_izzet_twilio_signed_call(monkeypatch):
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    assert call(bad=True).status_code == 403
+    assert "doğrulanamadı" in call("talk", 3, "1", sid="other").text
+    assert "doğrulanamadı" in call("pin", 2, "0000", sid="other").text
+    assert "uygun" in call().text
+    assert "kodunu" in call("ready", 1, "1").text
+    first = call("pin", 2, "1234")
+    assert "şut" in first.text and "A) 3 bölü 12" in first.text
+    assert "bir, iki veya üç tuşla" in first.text
+    assert "şut" in call("talk", 3, "5").text
+    answer = call("talk", 4, speech="bir")
+    assert "Doğru" in answer.text
+    assert answer.text == call("talk", 4, "2").text
+    assert len(sync()["events"]) == 3
+    assert (
+        ET.fromstring(call("talk", 5, speech="bitir").text).find("Hangup") is not None
+    )
+    assert not channels.run_one()
+
+
+def test_two_option_voice_prompts_follow_the_student_profile(monkeypatch):
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    student = access.pilot(owner="ada")
+    student.update(sinif_duzeyi=5, ilgi_alani="hayvanlar")
+    monkeypatch.setattr(channels, "pilot", lambda *args, **kwargs: student)
+    call()
+    call("ready", 1, "1")
+    question = call("pin", 2, "1234").text
+    assert "payda" in question and "bir veya iki tuşla" in question
+    retry = call("talk", 3, "3").text
+    assert "bir veya iki tuşla" in retry and "ya da C" not in retry
+    assert "Doğru" in call("talk", 4, "2").text
+
+
+def test_gemini_sms_and_signed_voice_do_not_send_call_metadata(monkeypatch):
+    import io
+    import urllib.request
+
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    requests = []
+
+    def model(request, timeout):
+        requests.append(request)
+        message = {"content": "Doğru, payı güzel buldun!"}
+        return io.BytesIO(json.dumps({"choices": [{"message": message}]}).encode())
+
+    monkeypatch.setattr(urllib.request, "urlopen", model)
+    assert send("BASLA").json()["accepted"]
+    assert send("A", mid="2").json()["accepted"]
+    assert "payi güzel buldun" in sync()["events"][-1]["text"]
+    call()
+    call("ready", 1, "1")
+    call("pin", 2, "1234")
+    answer = call("talk", 3, "1")
+    assert "payı güzel buldun" in answer.text
+    assert call("talk", 3, "1").text == answer.text
+    assert len(requests) == 2
+    for request in requests:
+        assert (
+            request.full_url
+            == "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+        )
+        assert request.get_header("Authorization") == "Bearer test-key"
+        assert json.loads(request.data)["model"] == "gemini-3.5-flash-lite"
+        for private in [number, "CA123", "1234", "test-key"]:
+            assert private not in request.data.decode()
+
+
+def test_empty_gemini_response_keeps_voice_lesson_open(monkeypatch):
+    import io
+    import urllib.request
+
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda *args, **kwargs: io.BytesIO(b'{"choices":[]}')
+    )
+    call()
+    call("ready", 1, "1")
+    call("pin", 2, "1234")
+    answer = call("talk", 3, "1")
+    assert "Doğru" in answer.text and "Gather" in answer.text
+
+
+def test_stop_while_sms_is_preparing(monkeypatch):
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+
+    def stop_during_reply(*args):
+        with access.transaction() as db:
+            access.stop(db, "ada", "sms")
+        return "Yanıt"
+
+    monkeypatch.setattr(channels.assistant, "sms_reply", stop_during_reply)
+    assert send("BASLA").json()["accepted"]
+    assert not channels.run_one()
+    assert not sync()["events"]
+
+
+def test_gateway_port_only_serves_signed_webhooks(monkeypatch):
+    from gateway import app as gateway
+
+    external = TestClient(gateway)
+    assert external.get("/docs").status_code == 404
+    assert external.post("/v1/access/sync", json=[]).status_code == 404
+    for path in ("/webhooks/sms", "/webhooks/voice"):
+        assert external.post(path).status_code == 403
+    monkeypatch.delenv("ACCESS_LIVE")
+    assert not send("YARDIM").json()["accepted"]
+    assert call().status_code == 403
+
+
+def test_pilot_registration_requires_consent_and_hashes_pin(tmp_path, monkeypatch):
+    import channel_setup
+
+    path = tmp_path / "enrol.json"
+    path.write_text("[]")
+    monkeypatch.setenv("ACCESS_PILOTS", str(path))
+    owner = "11111111-1111-1111-1111-111111111111"
+    answers = iter(
+        [
+            owner,
+            "ikisi",
+            "evet",
+            "evet",
+            "hayır",
+            owner,
+            "ikisi",
+            "evet",
+            "evet",
+            "evet",
+        ]
+    )
+    private = iter([number, number, "1234", "1234"])
+    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    monkeypatch.setattr(channel_setup, "getpass", lambda _: next(private))
+    with pytest.raises(SystemExit):
+        channel_setup.add_pilot()
+    assert path.read_text() == "[]"
+    channel_setup.add_pilot()
+    p = access.pilot(owner=owner)
+    assert access.consent(p, "call") and access.consent(p, "sms")
+    assert channels.valid_pin(p["pin"], "1234") and p["pin"] != "1234"
+    assert (path.stat().st_mode & 0o777) == 0o600
+
+
+def test_voice_trial_only_accepts_incoming_calls(monkeypatch):
+    with access.transaction() as db:
+        assert access.enqueue(db, "ada", "call", int(time.time()), "parts", "old-job")
+    monkeypatch.setenv("TWILIO_TRIAL", "1")
+    assert "call" not in sync()["allowed"]
+    assert "sms" in sync()["allowed"]
+    xml = call().text
+    assert 'input="dtmf speech"' in xml and "ertelemek" not in xml
+    assert "kodunu" in call("ready", 1, "1").text
+    assert "geri arama" in call("ready", 1, "2", sid="CA2").text
+    assert "Hangup" in call("talk", 10, "1").text
+    assert not channels.run_one()
