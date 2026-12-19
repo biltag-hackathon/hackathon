@@ -1,1 +1,23 @@
-{}
+{
+  "0": "api.py",
+  "1": "EşitAI | Ekip yol haritası",
+  "2": "baseline.py",
+  "5": "on_kontrol.py",
+  "6": "asistan/servis.py",
+  "7": "sms_asistani.py",
+  "8": "test_sms_asistani.py",
+  "10": "OpenAIIstemci",
+  "12": "AGENTS.md",
+  "13": "testler/__init__.py",
+  "14": "esitai_rag/servis.py",
+  "17": "test_rag.py",
+  "19": "4. Biçim",
+  "20": "oturum.py",
+  "27": "EşitAI RAG servisi: büyük model (uygulama ve web asistanı)",
+  "28": ".isle",
+  "29": "y_kodu",
+  "32": "veri_klasoru",
+  "33": "SahteLLM",
+  "35": "ascii_yap",
+  "36": "parcala"
+}
