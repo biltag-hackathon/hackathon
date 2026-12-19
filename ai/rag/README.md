@@ -21,11 +21,16 @@ cevap üretmez; ödev özetlerini (`sms_ozet`, `sesli_ozet`) ve istenirse `/rag/
 
 ## Kurulum ve çalıştırma
 
+`veritabani/esitai_bilgi.db`: Musa'nın `veri/` klasöründen (musa dalı, 2026-12-19) üretilmiş hazır bilgi tabanı:
+19 kazanım, 1.080 soru, 18 anlatım, 23 yanılgı, bge-m3 vektörleri (1024 boyut). Ödev içermez.
+Veri değişince yeniden üretip bu dosyayı güncelleyin; yükleyici yalnızca değişen kayıtları işler.
+
 ```powershell
 cd ai/rag
 pip install -r requirements.txt
 python -m pytest            # hızlı testler (sahte embedding, model indirmez)
-python -m esitai_rag.veri ../../veri --db esitai_rag.db   # Musa'nın verisini yükle (CPU'da ~3,5 dk, bir kez)
+Copy-Item veritabani/esitai_bilgi.db esitai_rag.db           # hazır bilgi tabanı (bge-m3 vektörleriyle)
+# ya da baştan üret: python -m esitai_rag.veri ../../veri --db esitai_rag.db  (CPU'da ~3,5 dk)
 python demo.py ../../veri --db esitai_rag.db               # gerçek bge-m3 ile uçtan uca deneme
 $env:ESITAI_VERI = "../../veri"            # bilgi haritası için
 uvicorn esitai_rag.api:app --reload        # API: http://127.0.0.1:8000/docs
