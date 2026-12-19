@@ -50,7 +50,7 @@ export const signLibrary: SignCue[] = [
     category: "matematik",
     motion: "İki el yatay kesir çizgisinin üstünde ve altında paralel durur.",
     motionEn: "Two flat hands align above and below a horizontal fraction line.",
-    keywords: ["kesir", "parça", "bütün", "dilim", "şerit", "böl"],
+    keywords: ["kesir", "kesr", "parça", "bütün", "dilim", "şerit", "böl"],
     svg: wrap(
       `<circle cx="48" cy="48" r="42" fill="#eef2ff"/>
        <rect x="20" y="45" width="56" height="6" rx="3" fill="#03685f"/>

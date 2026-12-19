@@ -70,8 +70,10 @@ export function AccessWelcome({
         <div className="accessHead">
           <h2 id="access-welcome">Sana nasıl kolaylık sağlayalım?</h2>
           <p>
-            Destek profilini seç — arayüz anında uyarlansın (sağ üstten veya
-            Profilim’den her zaman değiştirebilirsin).
+            Destek profilini seç — arayüz anında uyarlansın (sağ üstteki
+            Erişilebilirlik düğmesinden
+            {onPersonalize ? " veya Profilim’den" : ""} her zaman
+            değiştirebilirsin).
           </p>
         </div>
         <div className="accessQuick">
@@ -81,7 +83,8 @@ export function AccessWelcome({
               <button
                 type="button"
                 key={p.id}
-                aria-label={p.title + " seçeneği"}
+                aria-label={p.shortTitle + " seçeneği"}
+                title={p.title}
                 aria-pressed={on}
                 onClick={() =>
                   onSelectNeeds?.(toggleSupportNeed(activeNeeds, p.id))

@@ -43,6 +43,7 @@ import {
 import { useStudy } from "@esitai/shared/src/use-study";
 import { studyLesson } from "@esitai/shared/src/reader";
 import { ReaderSettings, Guide, speaker, AccessWelcome } from "./reader";
+import { AccessPanel } from "./access-panel";
 import {
   ActiveContextStrip,
   PersonalOnboarding,
@@ -838,6 +839,7 @@ function Student({
           )}
         </Suspense>
       </main>
+      <AccessPanel preferSign={r.sign} />
     </div>
   );
 }
