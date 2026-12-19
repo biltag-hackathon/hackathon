@@ -119,8 +119,22 @@ def rag_sorusunu_cevir(belge):
         "dogru": dogru, "cozum": m.get("cozum", ""), "ipuclari": ipuclari, "yanlislar": yanlislar,
         "kaynak": "rag",
     }
-    metin = soru["soru"] + " " + " ".join(f"{k}) {v}" for k, v in sec.items())
-    return soru if len(metin) <= 160 else None  # SMS ve telefon için kısa olmalı
+    if m.get("soru_sms"):
+        soru["soru_sms"] = m["soru_sms"]
+    return soru if kisa_mi(soru) else None
+
+
+SMS_SINIRI = 160
+SES_SINIRI = 250  # telefonda soru + şıklar ~15 sn konuşma; daha uzunu akılda tutulamaz
+
+
+def kisa_mi(soru):
+    """SMS'e (Musa'nın kısa `soru_sms` metniyle de olabilir) ve telefona sığıyor mu?
+    Sığmayan uzun sorular (çoğu Matematik.ai sınav tipi) uygulamada Temel'in tarafında kullanılır."""
+    sec = " ".join(f"{k}) {v}" for k, v in soru["secenekler"].items())
+    tam = len(soru["soru"]) + 1 + len(sec)
+    kisa = len(soru.get("soru_sms") or soru["soru"]) + 1 + len(sec)
+    return min(tam, kisa) <= SMS_SINIRI and tam <= SES_SINIRI
 
 
 class BaglamSaglayici:
