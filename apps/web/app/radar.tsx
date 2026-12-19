@@ -10,6 +10,10 @@ import {
   ChevronDown,
   Check,
   Lightbulb,
+  WifiOff,
+  FileText,
+  TriangleAlert,
+  CircleCheck,
 } from "lucide-react";
 import { topics } from "@esitai/shared/src/assistant";
 import { lessons } from "@esitai/shared";
@@ -179,12 +183,13 @@ export function TeacherPanel(props: PanelProps) {
           owner={props.owner}
           room={room}
           panel={panel}
+          classes={props.classes}
         />
       )}
     </section>
   );
 }
-function RoomPanel(props: WorkspaceProps) {
+function RoomPanel(props: WorkspaceProps & { classes: () => void }) {
   const { room: d, panel } = props;
   const { tab, move, online } = panel;
   const api =
@@ -200,8 +205,73 @@ function RoomPanel(props: WorkspaceProps) {
     api,
   );
   const actions = recommendations(d);
+  const gap = d.gaps[0];
+  const low = d.scores.filter((x) => x.total && x.count * 3 < x.total * 2);
+  const today = [
+    d.risks > 0 && {
+      Icon: WifiOff,
+      tag: "Erişim",
+      text: d.risks + " öğrenci erişim kısıtı bildirdi.",
+      action: "Radarı aç",
+      run: () => move(1),
+    },
+    !!gap?.count && {
+      Icon: Lightbulb,
+      tag: "Tekrar",
+      text:
+        gap.count +
+        " öğrenciye " +
+        gap.label.toLocaleLowerCase("tr") +
+        " tekrarı öneriliyor.",
+      action: "Öğrencileri gör",
+      run: () => {
+        m.change(1);
+        m.search("");
+        move(2);
+      },
+    },
+    low.length > 0 && {
+      Icon: TriangleAlert,
+      tag: "Test",
+      text: low[0].label + " testinde ortalama üçte ikinin altında.",
+      action: "Önerileri gör",
+      run: () => move(3),
+    },
+    d.paper > 0 && {
+      Icon: FileText,
+      tag: "Kâğıt",
+      text: d.paper + " kâğıt kaydı var. Kitapçıkları hazırla.",
+      action: "Kitapçıklara git",
+      run: props.classes,
+    },
+  ].filter((x) => !!x);
   return (
     <>
+      <section className="rToday" aria-labelledby="today-title">
+        <h2 id="today-title">Bugün dikkat etmeniz gerekenler</h2>
+        {today.length ? (
+          <ul>
+            {today.map(({ Icon, tag, text, action, run }) => (
+              <li key={tag}>
+                <span className="rTodayTag">
+                  <Icon aria-hidden="true" />
+                  {tag}
+                </span>
+                <p>{text}</p>
+                <button onClick={run}>
+                  {action} <ArrowRight aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="rTodayCalm">
+            <CircleCheck aria-hidden="true" />
+            Şu an acil bir durum yok. Öğrenciler sonuç paylaştıkça burada
+            görünecek.
+          </p>
+        )}
+      </section>
       <div className="rStats">
         {(
           [

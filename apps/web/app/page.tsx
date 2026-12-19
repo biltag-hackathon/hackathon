@@ -37,7 +37,7 @@ import { learnerStore } from "./device-store";
 import { useLearning } from "@esitai/shared/src/use-learning";
 import { useStudy } from "@esitai/shared/src/use-study";
 import { studyLesson } from "@esitai/shared/src/reader";
-import { ReaderSettings, Guide, speaker } from "./reader";
+import { ReaderSettings, Guide, speaker, AccessWelcome } from "./reader";
 
 import { Courses } from "./courses";
 import { Account, client } from "./account";
@@ -206,6 +206,9 @@ function Student({
         r.targets ? "targets" : "",
       ].join(" ")}
     >
+      <a className="skipLink" href="#icerik">
+        İçeriğe geç
+      </a>
       <header>
         <div className="shell bar flex items-center justify-between">
           <button className="brand flex items-center" onClick={toHome}>
@@ -216,22 +219,28 @@ function Student({
             {(
               [
                 ["home", "Derslerim", House],
-                ["library", "Kütüphane", LibraryBig],
-                ["games", "Oyunlar", Gamepad2],
-                ["lab", "Lab", FlaskConical],
-                ["optical", "QR aktar", QrCode],
                 ...(teacher
-                  ? [["panel", "Panel", LayoutDashboard] as const]
-                  : []),
-                ...(profile ? [["classes", "Sınıflarım", Users] as const] : []),
+                  ? [
+                      ["panel", "Panel", LayoutDashboard] as const,
+                      ...(profile
+                        ? [["classes", "Sınıflarım", Users] as const]
+                        : []),
+                    ]
+                  : profile
+                    ? [["assistant", "Asistan", MessagesSquare] as const]
+                    : []),
                 [
                   "progress",
                   teacher ? "Sonuçlar" : "İlerlemem",
                   ChartNoAxesColumn,
                 ],
+                ["library", "Kütüphane", LibraryBig],
+                ["games", "Oyunlar", Gamepad2],
+                ["lab", "Lab", FlaskConical],
+                ["optical", "QR aktar", QrCode],
                 ...(profile && !teacher
                   ? [
-                      ["assistant", "Asistan", MessagesSquare] as const,
+                      ["classes", "Sınıflarım", Users] as const,
                       ["profile", "Profilim", UserRound] as const,
                     ]
                   : []),
@@ -239,6 +248,7 @@ function Student({
             ).map(([id, title, Icon]) => (
               <button
                 key={id}
+                className={id === "library" ? "navMoreStart" : undefined}
                 aria-current={active === id ? "page" : undefined}
                 onClick={() => {
                   if (id === "library") shelf.back();
@@ -277,7 +287,7 @@ function Student({
           </div>
         </div>
       </header>
-      <main className="shell" tabIndex={-1} ref={main}>
+      <main id="icerik" className="shell" tabIndex={-1} ref={main}>
         <Suspense
           fallback={
             <p className="loadingView" role="status">
@@ -374,6 +384,7 @@ function Student({
                       : "Bu cihazda"}
                 </span>
               </div>
+              {home && <AccessWelcome m={m} />}
               {home && !teacher && (shelf.grade === undefined || picking) && (
                 <GradePicker
                   current={shelf.grade}
@@ -392,6 +403,7 @@ function Student({
                   reader={r}
                   prefs={prefs}
                   onlyStats={progress}
+                  learner={!!profile && !teacher}
                 />
               )}
               {home || progress ? (

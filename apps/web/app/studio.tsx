@@ -15,6 +15,7 @@ import {
   BookOpen,
   Target,
   GraduationCap,
+  MessagesSquare,
 } from "lucide-react";
 import { type App, view, lessons } from "@esitai/shared";
 import {
@@ -49,6 +50,7 @@ export function Overview({
   reader,
   teacher,
   onlyStats = false,
+  learner = false,
 }: {
   s: App;
   shelf: Shelf;
@@ -56,6 +58,8 @@ export function Overview({
   reader: Reader;
   teacher: boolean;
   onlyStats?: boolean;
+  /** Giriş yapmış öğrenci: asistan kısayolu gösterilir. */
+  learner?: boolean;
 }) {
   const { nextIndex, done } = view(s);
   const o = learningOverview(
@@ -169,7 +173,9 @@ export function Overview({
                   ? "İLK ADIM"
                   : o.pending
                     ? "KALDIĞIN YER"
-                    : "SIRADAKİ KONU"}
+                    : learner
+                      ? "BUGÜNKÜ DERSİN"
+                      : "SIRADAKİ KONU"}
             </p>
             <h1>{name}</h1>
             <p>
@@ -188,6 +194,15 @@ export function Overview({
                     : "Derse başla"}
               <ArrowRight />
             </button>
+            {learner && (
+              <div className="heroExtras">
+                {prefs && <span>Günlük hedefin · {prefs.minutes} dk</span>}
+                <button onClick={() => s.go("assistant")}>
+                  <MessagesSquare />
+                  Takıldım, asistana sor
+                </button>
+              </div>
+            )}
           </div>
           {!reader.lite && !reader.focus && <img alt="" src={img(vista)} />}
         </section>

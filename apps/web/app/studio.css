@@ -26,7 +26,7 @@
 .studioBarTitle small,
 .desktopContext {
   color: #526981;
-  font-size: 0.87em;
+  font-size: max(0.875rem, 0.87em);
   font-weight: 690;
 }
 .studio .bar .brand {
@@ -52,7 +52,7 @@
   min-height: 44px;
 }
 .studio .status {
-  font-size: 0.86em;
+  font-size: max(0.875rem, 0.86em);
   line-height: 1.45;
 }
 .studio .line:has(button) {
@@ -113,7 +113,7 @@
   }
   .studio .bar nav.flex:before {
     content: "MENÜ";
-    font-size: 0.68em;
+    font-size: max(0.875rem, 0.68em);
     font-weight: 800;
     color: #a6c8db;
     letter-spacing: 0.16em;
@@ -198,7 +198,7 @@
   }
   .studio .bar nav.flex button {
     flex-direction: column;
-    font-size: 0.8em;
+    font-size: max(0.875rem, 0.8em);
     gap: 3px;
     padding: 6px 0;
     line-height: 1.35;
@@ -221,7 +221,7 @@
     display: none;
   }
   .studio .line {
-    font-size: 0.85em;
+    font-size: max(0.875rem, 0.85em);
   }
 }
 @media (max-width: 839px) {
@@ -250,7 +250,7 @@
     font-size: clamp(11px, 3.02vw, 14px);
   }
   .studio .bar nav.flex button {
-    font-size: 0.77em;
+    font-size: max(0.875rem, 0.77em);
   }
   .studio .readerActions {
     gap: 5px;
@@ -270,10 +270,10 @@
   }
   .studio .bar nav.flex:not(:has(button:nth-child(6))) button {
     flex: 0 0 calc(33.33% - 3px);
-    font-size: 0.79em;
+    font-size: max(0.875rem, 0.79em);
   }
   .studio.large .bar nav.flex:has(button:nth-child(6)) button {
-    font-size: 0.71em;
+    font-size: max(0.875rem, 0.71em);
     letter-spacing: -0.03em;
   }
 }
@@ -316,7 +316,7 @@
   gap: 15px;
 }
 .studio .studioHero .eyebrow {
-  font-size: 0.74em;
+  font-size: max(0.875rem, 0.74em);
   line-height: 1.45;
   letter-spacing: 0.11em;
   padding: 0;
@@ -424,7 +424,7 @@
   line-height: 1.55;
 }
 .statsLine {
-  font-size: 0.87em;
+  font-size: max(0.875rem, 0.87em);
   color: #415d72;
   gap: 8px;
   flex-wrap: wrap;
@@ -502,7 +502,7 @@
   line-height: 1.3;
 }
 .discoverGrid small {
-  font-size: 0.81em;
+  font-size: max(0.875rem, 0.81em);
   line-height: 1.5;
   font-weight: 650;
 }
@@ -553,7 +553,7 @@
   overflow-wrap: anywhere;
 }
 .studio .card .meta {
-  font-size: 0.8em;
+  font-size: max(0.875rem, 0.8em);
   gap: 6px;
   line-height: 1.4;
   flex-wrap: wrap;
@@ -710,7 +710,7 @@
   padding: 7px 11px;
   align-self: start;
   border-radius: 11px;
-  font-size: 0.78em;
+  font-size: max(0.875rem, 0.78em);
   max-width: calc(100% - 39px);
 }
 .topicCard strong {
@@ -719,7 +719,7 @@
   letter-spacing: -0.035em;
 }
 .topicCard span {
-  font-size: 0.86em;
+  font-size: max(0.875rem, 0.86em);
   color: #4d6779;
   gap: 7px;
   flex-wrap: wrap;
@@ -981,7 +981,7 @@
     max-height: none;
   }
   .studio .studioHero h1 + p {
-    font-size: 0.83em;
+    font-size: max(0.875rem, 0.83em);
   }
   .studio .studioHero .primary {
     padding: 12px;
@@ -1019,7 +1019,7 @@
     overflow-wrap: anywhere;
   }
   .discoverGrid small {
-    font-size: 0.73em;
+    font-size: max(0.875rem, 0.73em);
   }
   .studio .cards {
     grid-template-columns: 1fr;
@@ -1035,7 +1035,7 @@
     max-height: 75px;
   }
   .studio .card .meta {
-    font-size: 0.82em;
+    font-size: max(0.875rem, 0.82em);
   }
   .studio .cardbody h3 {
     font-size: 1.04em;
@@ -1069,7 +1069,7 @@
     margin: 14px 0 12px;
   }
   .studio .line .status {
-    font-size: 0.84em;
+    font-size: max(0.875rem, 0.84em);
   }
   .studio.large .studioHero img {
     display: none;
@@ -1081,7 +1081,7 @@
     padding-inline: 0;
   }
   .studio.large .discoverGrid strong {
-    font-size: 0.78em;
+    font-size: max(0.875rem, 0.78em);
   }
   .studio.large .card .arrow {
     display: none;
@@ -1094,7 +1094,7 @@
     top: 25%;
   }
   .studio .studioHero .primary {
-    font-size: 0.82em;
+    font-size: max(0.875rem, 0.82em);
   }
   .studio .studioHero .primary svg {
     display: none;
@@ -1103,7 +1103,7 @@
     font-size: 1.49em;
   }
   .studio .hero .eyebrow {
-    font-size: 0.63em;
+    font-size: max(0.875rem, 0.63em);
   }
   .studio .card .arrow {
     display: none;
@@ -1115,10 +1115,10 @@
     min-height: 96px;
   }
   .studio .discoverGrid strong {
-    font-size: 0.81em;
+    font-size: max(0.875rem, 0.81em);
   }
   .studio.large .discoverGrid strong {
-    font-size: 0.75em;
+    font-size: max(0.875rem, 0.75em);
   }
   .studio .heading {
     flex-direction: column;
@@ -1199,7 +1199,7 @@
   flex: 1 1 245px;
 }
 .teacherStart span {
-  font-size: 0.73em;
+  font-size: max(0.875rem, 0.73em);
   letter-spacing: 0.15em;
   font-weight: 780;
   color: #98ebd1;
@@ -1272,7 +1272,7 @@
 .pickGrid span {
   padding: 5px 10px;
   border-radius: 9px;
-  font-size: 0.8em;
+  font-size: max(0.875rem, 0.8em);
 }
 .pickGrid small {
   color: #52687a;
@@ -1325,7 +1325,7 @@
   border-radius: 9px;
   padding: 5px 10px;
   justify-self: start;
-  font-size: 0.8em;
+  font-size: max(0.875rem, 0.8em);
 }
 .studio .gameGrid b {
   border-top: 1px solid var(--rule);
@@ -1378,7 +1378,7 @@
   flex-wrap: wrap;
   gap: 12px;
   margin: 14px 0 4px;
-  font-size: 0.86em;
+  font-size: max(0.875rem, 0.86em);
   color: #465674;
 }
 .viewSwitch span {
@@ -1504,16 +1504,270 @@
 }
 .unitBlock h3 span {
   color: #52697a;
-  font-size: 0.8em;
+  font-size: max(0.875rem, 0.8em);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .unitBlock h3 em {
   font-style: normal;
-  font-size: 0.78em;
+  font-size: max(0.875rem, 0.78em);
   padding: 3px 9px;
   border-radius: 9px;
   background: #eef2f5;
   color: #52697a;
+}
+
+/* Klavye kullanıcıları için menüyü atlayıp içeriğe geçme bağlantısı */
+.skipLink {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1000;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #ffcb5a;
+  color: #142e3b;
+  font-weight: 800;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skipLink:focus-visible {
+  transform: none;
+  outline: 3px solid #142e3b;
+  outline-offset: 3px;
+}
+
+/* Tarayıcının küçülttüğü <small> yazıları 14 pikselin altına inmesin */
+:where(.studio) small {
+  font-size: max(0.875rem, 0.83em);
+}
+
+/* Yazı kutularının tıklanabilir alanı en az 44 piksel olsun (dokunmatik ve motor güçlüğü) */
+:where(.studio) :is(input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="password"]) {
+  min-height: 44px;
+}
+
+/* Görünür, yazılı erişilebilirlik düğmesi */
+.size.a11yButton {
+  width: auto;
+  padding: 0 14px 0 10px;
+  gap: 8px;
+  border-radius: 999px;
+  background: #ffcb5a;
+  border-color: #e9b23f;
+  color: #142e3b;
+}
+.size.a11yButton:hover,
+.size.a11yButton:focus-visible {
+  background: #ffdc8a;
+  color: #142e3b;
+}
+@media (max-width: 640px) {
+  .a11yLabel {
+    display: none;
+  }
+  .size.a11yButton {
+    padding: 0;
+    width: 44px;
+    min-width: 44px;
+  }
+}
+
+/* İlk girişte çıkan erişilebilirlik önerisi */
+.accessWelcome {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: start;
+  margin: 0 0 20px;
+  padding: 20px;
+  border: 2px solid #ffcb5a;
+  border-radius: 20px;
+  background: #fff8e6;
+}
+.accessIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #ffcb5a;
+  color: #142e3b;
+}
+.accessIcon svg {
+  width: 28px;
+  height: 28px;
+}
+.accessWelcome h2 {
+  margin: 0 0 4px;
+  font-size: 1.2em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.accessWelcome p {
+  margin: 0 0 14px;
+  color: #3b4f5c;
+}
+.accessQuick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.accessQuick button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #d8c48e;
+  border-radius: 999px;
+  background: white;
+  color: #142e3b;
+}
+.accessQuick button[aria-pressed="true"] {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: white;
+}
+.accessQuick button span:empty {
+  display: none;
+}
+.accessQuick .accessMore {
+  border-style: dashed;
+  background: transparent;
+}
+.accessClose {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: #142e3b;
+  color: white;
+}
+@media (max-width: 640px) {
+  .accessWelcome {
+    grid-template-columns: 1fr;
+  }
+  .accessIcon {
+    display: none;
+  }
+}
+
+/* Masaüstü menüsü: öğrenme bölümleri üstte, diğerleri "Daha fazla" altında */
+@media (min-width: 1000px) {
+  .studio .bar nav.flex button.navMoreStart {
+    position: relative;
+    margin-top: 30px;
+    overflow: visible;
+  }
+  .studio .bar nav.flex button.navMoreStart::before {
+    content: "DAHA FAZLA";
+    /* Ekran okuyucu düğme adına eklemesin */
+    content: "DAHA FAZLA" / "";
+    position: absolute;
+    left: 15px;
+    top: -26px;
+    font-size: max(0.875rem, 0.68em);
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #a6c8db;
+    pointer-events: none;
+  }
+}
+
+/* Ana sayfa ders kartı: günlük hedef ve asistan kısayolu */
+.heroExtras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 16px;
+}
+.heroExtras span {
+  font-weight: 750;
+  color: #d9e4ff;
+}
+.heroExtras button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #ffffff59;
+  border-radius: 14px;
+  background: #ffffff14;
+  color: white;
+}
+.heroExtras button:hover {
+  background: #ffffff2b;
+}
+.studio.contrast .heroExtras span,
+.studio.contrast .heroExtras button {
+  color: inherit;
+  border-color: currentColor;
+}
+
+/* Öğretmen paneli: bugün dikkat edilmesi gerekenler */
+.rToday {
+  margin: 0 0 18px;
+  padding: 20px;
+  border: 2px solid #ffcb5a;
+  border-radius: 20px;
+  background: #fff8e6;
+}
+.rToday h2 {
+  margin: 0 0 12px;
+  font-size: 1.15em;
+  font-weight: 800;
+}
+.rToday ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rToday li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: white;
+  border: 1px solid #efe1b8;
+}
+.rToday li p {
+  margin: 0;
+}
+.rTodayTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 96px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #142e3b;
+  color: white;
+  font-weight: 800;
+}
+.rToday li button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--pine);
+  color: white;
+  white-space: nowrap;
+}
+.rTodayCalm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-weight: 700;
+}
+.rTodayCalm svg {
+  color: var(--pine);
+  flex: none;
+}
+@media (max-width: 700px) {
+  .rToday li {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
 }

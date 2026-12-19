@@ -31,6 +31,60 @@ export const speaker: Speaker = {
     synth.speak(u);
   },
 };
+const openEvent = "esitai:erisilebilirlik";
+const welcomeKey = "esitai-erisim-karsilama";
+const quickChoices = ["large", "readable", "contrast", "targets", "focus"];
+
+/** İlk girişte ana sayfada çıkan, kapatılabilir erişilebilirlik önerisi. */
+export function AccessWelcome({ m }: { m: Study }) {
+  const [hidden, hide] = useState(true);
+  useEffect(() => {
+    hide(localStorage.getItem(welcomeKey) === "1");
+  }, []);
+  if (hidden) return null;
+  const close = () => {
+    localStorage.setItem(welcomeKey, "1");
+    hide(true);
+  };
+  return (
+    <section className="accessWelcome" aria-labelledby="access-welcome">
+      <span className="accessIcon" aria-hidden="true">
+        <Accessibility />
+      </span>
+      <div>
+        <h2 id="access-welcome">Sana nasıl kolaylık sağlayalım?</h2>
+        <p>
+          İhtiyacın olanı seç. Ayarları sağ üstteki Erişilebilirlik
+          düğmesinden her zaman değiştirebilirsin.
+        </p>
+        <div className="accessQuick">
+          {m.choices
+            .filter((c) => quickChoices.includes(c.id))
+            .map((c) => (
+              <button
+                key={c.id}
+                aria-label={c.label + " seçeneği"}
+                aria-pressed={c.enabled}
+                onClick={() => m.toggle(c.id)}
+              >
+                {c.label}
+                <span aria-hidden="true">{c.enabled && <Check />}</span>
+              </button>
+            ))}
+          <button
+            className="accessMore"
+            onClick={() => window.dispatchEvent(new Event(openEvent))}
+          >
+            Tüm ayarlar
+          </button>
+        </div>
+      </div>
+      <button className="accessClose" onClick={close}>
+        Anladım
+      </button>
+    </section>
+  );
+}
 export function ReaderSettings({ m }: { m: Study }) {
   const [open, show] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -38,10 +92,18 @@ export function ReaderSettings({ m }: { m: Study }) {
   useEffect(() => {
     if (open) dialog.current?.showModal();
   }, [open]);
+  useEffect(() => {
+    const openSettings = () => {
+      m.sound.stop();
+      show(true);
+    };
+    window.addEventListener(openEvent, openSettings);
+    return () => window.removeEventListener(openEvent, openSettings);
+  }, [m.sound]);
   return (
     <>
       <button
-        className="size"
+        className="size a11yButton"
         aria-label="Erişilebilirlik"
         title="Erişilebilirlik"
         aria-haspopup="dialog"
@@ -51,6 +113,9 @@ export function ReaderSettings({ m }: { m: Study }) {
         }}
       >
         <Accessibility />
+        <span className="a11yLabel" aria-hidden="true">
+          Erişilebilirlik
+        </span>
       </button>
       {open && (
         <dialog
