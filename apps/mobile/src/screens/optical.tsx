@@ -133,7 +133,8 @@ export default function Optical({
   const [choice, choose] = useState<Picker.ImagePickerAsset>();
   const [mode, setMode] = useState<Mode>(0),
     [wide, expand] = useState(false),
-    [advanced, showAdvanced] = useState(false);
+    [advanced, showAdvanced] = useState(false),
+    [liveSettings, showLive] = useState(false);
   const [message, note] = useState("");
   const [saving, setSaving] = useState<number>();
   const [permission, request] = useCameraPermissions();
@@ -324,19 +325,50 @@ export default function Optical({
       {body}
     </View>
   );
+  const same = (p: typeof initial) =>
+    !t.auto &&
+    config.lanes === p.lanes &&
+    config.fps === p.fps &&
+    config.width === p.width;
+  const screenKind = t.auto
+    ? "auto"
+    : same(initial)
+      ? "phone"
+      : same(boardPreset)
+        ? "board"
+        : undefined;
+  const one = { flexWrap: "nowrap" as const };
   const presets = (
     <>
-      <View style={c.row}>
-        {button("Telefon", () => change(initial), "phone")}
-        {button("Akıllı tahta", () => change(boardPreset), "board")}
+      <View style={[c.row, one]}>
+        {button(
+          "Telefon",
+          () => change(initial),
+          "phone",
+          screenKind === "phone",
+        )}
+        {button(
+          "Akıllı tahta",
+          () => change(boardPreset),
+          "board",
+          screenKind === "board",
+        )}
         {button(
           "Otomatik",
           () => t.calibrate(Math.min(screenWidth - 64, height * 0.7) * scale),
           "auto",
-          t.auto,
+          screenKind === "auto",
         )}
       </View>
-      {label("Yayını izleyecek ekrana göre hazır ayarı seç.")}
+      {label(
+        screenKind === "phone"
+          ? "Telefon: tek QR, normal hız. Yakından taramak için en güvenli seçim."
+          : screenKind === "board"
+            ? "Akıllı tahta: 4 QR, hızlı. Büyük ekranda sınıfa yayın için."
+            : screenKind === "auto"
+              ? "Otomatik: hız, alıcıların okuyabildiği kadar ayarlanır."
+              : "Özel ayar kullanılıyor. Hazır ayara dönmek için birini seç.",
+      )}
     </>
   );
   const controls = (
@@ -357,77 +389,69 @@ export default function Optical({
       </Pressable>
       {advanced && (
         <>
-          <Text style={font(15, true)}>Aynı anda göster</Text>
-          <View style={c.row}>
-            {([1, 2, 4] as const).map((lanes) =>
+          <Text style={font(15, true)}>Hız</Text>
+          <View style={[c.row, one]}>
+            {(
+              [
+                ["Yavaş", 4],
+                ["Normal", 8],
+                ["Hızlı", 15],
+              ] as const
+            ).map(([name, fps]) =>
               button(
-                lanes + " QR",
-                () => change({ lanes }),
-                "lanes-" + lanes,
-                lanes === config.lanes,
-              ),
-            )}
-          </View>
-          <View style={c.row}>
-            {button(
-              "−",
-              () => change({ fps: config.fps - 1 }),
-              "slower",
-              false,
-              config.fps === 2,
-            )}
-            <Text style={font(15, true)}>{config.fps} kare/sn</Text>
-            {button(
-              "+",
-              () => change({ fps: config.fps + 1 }),
-              "faster",
-              false,
-              config.fps === 30,
-            )}
-          </View>
-          <View style={c.row}>
-            {[2, 8, 15, 30].map((fps) =>
-              button(
-                String(fps),
+                name,
                 () => change({ fps }),
                 "fps-" + fps,
                 config.fps === fps,
               ),
             )}
           </View>
-          <Text style={font(15, true)}>
-            Veri yoğunluğu · {payload(config)} bayt
-          </Text>
-          <View style={c.row}>
+          <Text style={font(15, true)}>Aynı anda QR sayısı</Text>
+          <View style={[c.row, one]}>
+            {([1, 2, 4] as const).map((lanes) =>
+              button(
+                String(lanes),
+                () => change({ lanes }),
+                "lanes-" + lanes,
+                lanes === config.lanes,
+              ),
+            )}
+          </View>
+          <Text style={font(15, true)}>QR yoğunluğu</Text>
+          <View style={[c.row, one]}>
             {density.map((width, i) =>
               button(
-                densities[i],
+                ["Seyrek", "Orta", "Sık", "En sık"][i] ?? densities[i],
                 () => change({ width }),
                 "density-" + width,
                 width === config.width,
               ),
             )}
           </View>
-          <Text style={font(15, true)}>Paket biçimi</Text>
-          <View style={c.row}>
+          <Text style={font(13, false, "#52697a")}>
+            Sık QR daha hızlı aktarır ama eski kameralar zor okur.
+          </Text>
+          <Text style={font(15, true)}>Uyumluluk</Text>
+          <View style={[c.row, one]}>
             {button(
-              "Uyumlu",
+              "Her cihaz",
               () => change({ binary: false }),
               "compatible",
               !config.binary,
             )}
             {button(
-              "Hızlı · +%33 veri",
+              "Daha hızlı",
               () => change({ binary: true }),
               "binary",
               !!config.binary,
             )}
           </View>
-          {label(
-            (config.binary
-              ? "Hızlı mod için güncel web veya yerel EşitAI okuyucusu gerekir. Expo Go için Uyumlu seç. "
-              : "") + "Yoğunluk veya biçim değişirse alıcılar baştan taramalı.",
-          )}
+          <Text style={font(13, false, "#52697a")}>
+            {config.binary
+              ? "Daha hızlı mod yalnızca güncel EşitAI uygulamasıyla okunur. "
+              : ""}
+            Ayar değişirse alıcılar baştan taramalı.
+          </Text>
         </>
       )}
     </View>
@@ -445,8 +469,19 @@ export default function Optical({
           : 0,
       )}
       <Text style={font(15, true, wide ? "white" : ink)}>
-        {t.playing ? t.note : "Duraklatıldı"}{" "}
-        {t.playing && t.head.fps ? "· " + t.head.fps + " kare/sn" : ""}
+        {!t.playing
+          ? "Duraklatıldı"
+          : t.head.index >= t.stats.first
+            ? "İlk tur bitti, eksikler tamamlanıyor"
+            : "≈ " +
+              eta(
+                (t.stats.first - t.head.index) /
+                  Math.max(1, config.lanes * (t.head.fps || config.fps)),
+              ) +
+              " kaldı"}
+      </Text>
+      <Text style={font(13, false, wide ? "#c9d6f0" : "#52697a")}>
+        {t.note}
       </Text>
       <View style={c.row}>
         {button(
@@ -594,7 +629,7 @@ export default function Optical({
             <View style={c.row}>
               {button(
                 saving === undefined
-                  ? "PQR kaydet"
+                  ? "Dosya olarak kaydet"
                   : "Kaydediliyor · %" + Math.round(saving * 100),
                 exportPqr,
                 "pqr-save",
@@ -611,14 +646,34 @@ export default function Optical({
             </View>
           </View>
           {!t.received && (
-            <View style={c.panel}>
-              <Text accessibilityRole="header" style={font(18, true)}>
-                Ekran türü
+            <Pressable
+              testID="qr-live-settings"
+              accessibilityRole="button"
+              accessibilityState={{ expanded: liveSettings }}
+              onPress={() => showLive(!liveSettings)}
+              style={[c.row, one, { minHeight: 44, paddingHorizontal: 4 }]}
+            >
+              <Text style={[font(15, true, "#52697a"), { flex: 1 }]}>
+                Yayın ayarları
               </Text>
-              {presets}
-            </View>
+              {liveSettings ? (
+                <ChevronDown size={20} color="#52697a" />
+              ) : (
+                <ChevronRight size={20} color="#52697a" />
+              )}
+            </Pressable>
           )}
-          {!t.received && controls}
+          {!t.received && liveSettings && (
+            <>
+              <View style={c.panel}>
+                <Text accessibilityRole="header" style={font(18, true)}>
+                  Ekran türü
+                </Text>
+                {presets}
+              </View>
+              {controls}
+            </>
+          )}
         </>
       ) : choice ? (
         <>
@@ -653,7 +708,7 @@ export default function Optical({
             2,
             "Boyut",
             <>
-              <View style={c.row}>
+              <View style={[c.row, one]}>
                 {modes.map((m, i) =>
                   button(
                     m,
