@@ -1,7 +1,7 @@
 # Graph Report - hackathon  (2026-12-19)
 
 ## Corpus Check
-- 30 files · ~18,833 words
+- 30 files · ~18,925 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .jsonl 5, (none) 2, .ipynb 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1accafe0`
+- Built from commit: `213e6b2f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -50,8 +50,8 @@
   sms-telefon-asistani/asistan/sms_asistani.py → sms-telefon-asistani/asistan/model_istemci.py
 - `test_yanlis_turu()` --calls--> `degerlendir()`  [EXTRACTED]
   sms-telefon-asistani/testler/test_sms_asistani.py → sms-telefon-asistani/asistan/on_kontrol.py
-- `AramaOturumu` --uses--> `Bolutleyici`  [INFERRED]
-  sms-telefon-asistani/asistan/telefon_servis.py → sms-telefon-asistani/asistan/ses_araclari.py
+- `test_konusma_metni()` --calls--> `konusma_metni()`  [EXTRACTED]
+  sms-telefon-asistani/testler/test_telefon.py → sms-telefon-asistani/asistan/tts.py
 
 ## Import Cycles
 - None detected.

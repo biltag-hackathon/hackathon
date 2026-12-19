@@ -49,6 +49,8 @@ def konusma_metni(metin: str) -> str:
     t = re.sub(r"(\d+)\s*/\s*(\d+)", lambda m: kesir_soz(int(m[1]), int(m[2])), metin)
     t = re.sub(r"\s*\b([A-E])\)\s*", r". \1 şıkkı: ", t)
     t = re.sub(r"([.?!])\s*\.", r"\1", t).replace("+", " artı ").replace("=", " eşittir ")
+    # "3'ü" -> "üçü", "3'e" -> "üçe": kesme işareti sözle yazınca kalkar (okumada gereksiz duraklama yapmasın)
+    t = re.sub(r"(\d+)['’](\w+)", lambda m: sayi_soz(int(m[1])) + m[2], t)
     t = re.sub(r"\d+", lambda m: sayi_soz(int(m[0])), t)
     t = t.replace("(", ", ").replace(")", ", ").replace("/", " bölü ")
     return re.sub(r"\s+", " ", t).strip().lstrip(".,: ")
@@ -65,6 +67,8 @@ class EmaTTS:
         except Exception:  # noqa: BLE001
             pass
         self.hz = 48000
+        for _ in self.tts.stream("Merhaba."):  # ilk çağrı ~18 sn ısınma; aramadan önce burada ödensin
+            pass
 
     def parcalar(self, metin):
         """48 kHz float32 parçalar üretir (ilk parça ~1 sn)."""
