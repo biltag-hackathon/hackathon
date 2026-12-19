@@ -65,7 +65,7 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 | 1.6 | Ücretsiz servisleri ve maliyetleri değerlendirme | TK | Devam ediyor | Cloud Run ve GPU maliyetini ölç. SIM tarifesini, otomatik SMS koşullarını ve Twilio deneme sınırlarını kontrol et. |
 | 1.7 | İki asistan için Türkçe veri kaynaklarını, lisansları ve kullanım izinlerini listeleme | Musa | Devam ediyor | [Kaynak listesi](veri/1.7-kaynaklar.md): 40 kaynak, bağlantılar ve örnek satırlar kontrol edildi. İzzet ve Temel'in incelemesi bekleniyor. |
 | 1.8 | Kısa SMS ve telefon konuşması örneklerini bulma, kişisel verileri ayıklama | Musa | Bekliyor | — |
-| 1.9 | Sınıf ve kazanıma göre ders, soru, çözüm ve yanlış cevap örnekleri toplama | Musa | Bekliyor | — |
+| 1.9 | Sınıf ve kazanıma göre ders, soru, çözüm ve yanlış cevap örnekleri toplama | Musa | Devam ediyor | [Kesirler pilot verisi](veri/1.9-ders-soru-ornekleri.md) v0.1: 1.060 soru (679 şablon, 381 Matematik.ai), 36 anlatım, 22 yanılgı kodu. Cevaplar doğrulandı. JSONL biçiminde. |
 | 1.10 | Tekrarları ayıklama, eğitim, doğrulama ve test kümelerini ayırıp sürümleme | Musa | Bekliyor | — |
 
 <a id="asama-2"></a>
