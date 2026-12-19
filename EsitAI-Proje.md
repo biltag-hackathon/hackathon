@@ -23,6 +23,27 @@ Her öğrenci internete, akıllı telefona, bilgisayara veya yeterli eğitim mat
 - Öğrencinin cevaplarını değerlendirerek gelişimini takip etme.
 - Öğrenme geçmişini ana eğitim platformuyla birleştirme.
 
+### Uygulamada internetsiz SMS modu
+
+Öğrenci mobil veri veya Wi-Fi olmadan da uygulamadaki sohbet ve test ekranlarını kullanabilir. Yeni bir yapay zekâ yanıtı almak için telefonun SMS alıp gönderebilmesi ve EşitAI sunucusunun SMS hizmetine bağlı olması gerekir.
+
+| Bağlantı | Uygulamanın davranışı |
+|---|---|
+| İnternet var | Sorular ve yanıtlar internet üzerinden iletilir. Bekleyen çalışmalar eşitlenir. |
+| Yalnızca SMS var | Öğrenci olası ücreti görüp SMS modunu açar. Kısa dersler, sorular ve yanıtlar SMS ile taşınır. |
+| İnternet ve SMS yok | Kayıtlı konuşmalar, indirilmiş dersler ve testler açılır. Yeni sorular ve cevaplar cihazda bekler. |
+
+Örneğin sunucu “12 şutun 3’ü gol oldu. Hangi kesir bunu gösterir?” sorusunu seçenekleriyle birlikte kısa bir SMS olarak gönderir. Otomatik alım destekleniyorsa uygulama gelen EşitAI mesajını doğrular, parçalarını birleştirir ve soruyu seçenekli bir test kartı olarak gösterir. Öğrenci bir seçenek işaretlediğinde uygulama soru kimliğini ve seçimi SMS ile sunucuya iletir. Sunucunun açıklaması aynı kartın altında görünür.
+
+**Platform desteği**
+
+- Android’de otomatik alma ve gönderme, gerekli izinlerin alınmasına ve [Google Play SMS politikasına](https://support.google.com/googleplay/android-developer/answer/10208820?hl=tr) uygunluğun doğrulanmasına bağlıdır. Bu özellik için önce gerçek cihazda fizibilite testi yapılır.
+- iOS’ta ve otomatik erişimin bulunmadığı Android cihazlarda öğrenci [sistem mesaj ekranında gönderimi onaylar](https://developer.apple.com/documentation/messageui/mfmessagecomposeviewcontroller) ve gelen yanıtı uygulamaya yapıştırır. Tuşlu telefonlarda doğrudan SMS ile eğitim devam eder.
+
+**Kayıt ve eşitleme**
+
+Uygulama yalnızca doğrulanmış EşitAI içeriğini işler. SMS metnine öğrenci adı, sağlık bilgisi veya profil ayrıntıları eklenmez. Gönderim öncesinde tahmini SMS parça sayısı gösterilir. Eksik mesajlar tamamlanana kadar bekler. İnternet geri geldiğinde uygulama yerel geçmişi sunucuyla otomatik eşitler. Benzersiz mesaj kimlikleri sayesinde aynı cevap iki kez puanlanmaz ve teslim edilmiş bir soru yeniden gönderilmez.
+
 ### Planlı telefon görüşmeleri
 
 Öğrenci ve velisi görüşmeyi kabul ettiğinde EşitAI, belirledikleri gün ve saatlerde öğrenciyi normal telefon hattından arar. Görüşme başında öğrencinin müsait olup olmadığını sorar. Öğrenci aramayı erteleyebilir veya otomatik aramaları kapatabilir.
@@ -163,3 +184,70 @@ Sistem sağlık sorunlarına yönelik tıbbi teşhis koymaz; öğrencilerin beli
 ## Slogan
 
 **Eğitim herkese ulaşmalı, herkes eğitime ulaşmak zorunda kalmamalı.**
+
+## 9. Çevrimdışı öncelikli çalışma planı
+
+Uygulama önce cihazdaki veriyi açar ve değişiklikleri yerel olarak kaydeder. Bağlantı beklemek öğrencinin çalışmasını kesmez. Aşağıdaki tablo planlanan davranışı gösterir. SMS ve telefon görüşmesi internet paketi gerektirmez ancak mobil şebeke ve sunucu gerektirir.
+
+İlk kurulumla birlikte örnek ders, test ve temel deney paketi gelir. Hesapsız öğrenci bunları hemen kullanabilir. Öğrenci okulda internete bağlandığında kendi ders paketini indirir. Paket, anlatımın yanı sıra alternatif örnekleri, ipuçlarını, yanıt anahtarlarını, konu ilişkilerini ve seçilen erişilebilir biçimleri içerir.
+
+| Özellik | Tamamen çevrimdışı | Yalnızca SMS veya arama | İnternet gereken işlem |
+|---|---|---|---|
+| Hesap ve sınıf | Misafir modu veya önceden doğrulanmış yerel profil | Mevcut eşleşmeyle kısa ders alma | Hesap açma, yeni cihazı bağlama, sınıfa katılma |
+| Öğrenci profili | İlgi alanı, hedef, süre ve erişim tercihlerini düzenleme | Kısa yanıtlarla çalışma süresi bildirme | Profili diğer cihazlarla eşitleme |
+| Ders ve sohbet | İndirilen dersler, geçmiş mesajlar, yerel arama ve hazır açıklamalar | Yeni kısa sorulara sunucudan yanıt alma | Uzun yapay zekâ görüşmeleri ve yeni büyük içerikler |
+| Kişiselleştirme ve telafi | Paket içinden seviyeye göre örnek seçme, çalışma süresine göre takvimi düzenleme | Kısa günlük plan ve hatırlatma | Yeni kişisel içerik üretimi ve güncel sınıf programını alma |
+| Test ve ödev | Test çözme, taslak saklama, cevap anahtarıyla anında kontrol | Kısa cevap gönderme ve geri bildirim | Dosyalı ödev teslimi ve kapsamlı açık uçlu değerlendirme |
+| Bilgi haritası | Paketli ön koşulları izleme, eksik becerileri işaretleme | Kısa tanılama soruları | Tüm cihaz ve sınıf verileriyle ayrıntılı analiz |
+| Öğretim yöntemini değerlendirme | Başarıyı karşılaştırma, alternatif örnek seçme, tekrar zamanlama | Takip sorusu ve kısa açıklama | Yeni anlatım üretme ve sınıf çapında karşılaştırma |
+| Erişilebilirlik | Yazı, kontrast, sade görünüm, altyazı, kayıtlı betimleme ve yüklü dil sesleri | Telefonla sesli anlatım veya yazılı SMS | Eksik ses ve dil paketleri, yeni görsel betimleme üretimi |
+| Materyal ve kitapçık | Belge açma, hazır sorulardan PDF hazırlama, cevap fotoğrafı kaydetme | Metin özeti ve kısa soru alma | Kaynağı paylaşma, yeni materyal üretimi, sunucuda el yazısı analizi |
+| Sanal laboratuvar | İndirilen simülasyonları çalıştırma, ölçüm, hazır ipucu ve sonuç kaydı | Deneyle ilgili kısa soru sorma | Yeni deney paketi indirme ve sonuç paylaşımı |
+| Öğretmen paneli ve radar | Son eşitleme tarihli sınıf özeti, yerel filtreler, not ve ödev taslakları | Kısa bildirimler | Güncel sınıf verisi, ödev yayımlama, yetki değişikliği ve toplu analiz |
+| Hatırlatmalar | Cihazda tekrar ve çalışma bildirimleri | İzinli otomatik aramalar ve SMS hatırlatmaları | Sunucudaki arama programını eşitleme |
+
+**Bağlantı kesilince** uygulama hazır açıklamaları göstermeye devam eder. Yeni bir sunucu yanıtı gerekiyorsa öğrenci SMS seçeneğini açıkça onaylar veya soruyu beklemeye alır. Ücretli SMS’e kendiliğinden geçilmez. Öğrenci mesajın cihazda kayıtlı, gönderim bekliyor veya teslim edildi durumunu görür.
+
+**Bağlantı geri gelince** önce bekleyen kayıtlar kimlikleriyle karşılaştırılır. SMS ile işlenmiş yanıtlar tekrar gönderilmez. Çakışan düzenlemeler sessizce silinmez. Büyük paketler için boyut ve yalnızca Wi-Fi ile indirme seçeneği gösterilir. Ortak cihazlarda yerel kayıtlar şifrelenir ve her profil ayrı tutulur.
+
+## 10. Teknoloji kararları ve paralel geliştirme
+
+Mobil uygulama ve web aynı özellik üzerinde aynı anda ilerler. TK önce ortak API isteğini, örnek yanıtı ve bağlantı kesildiğinde beklenen davranışı tanımlar. Her iki istemci aynı örneklerle geliştirilir. İzzet ve Temel modellerini teslim ettikçe TK örnek yanıtları gerçek servislerle değiştirir.
+
+| Katman | Seçilen teknolojiler | Kullanım |
+|---|---|---|
+| Mobil | React Native, Expo Development Build, TypeScript, NativeWind | Android ve iOS uygulaması. İzin verilen Android SMS işlemleri için Kotlin modülü |
+| Web | Next.js, TypeScript, Tailwind CSS, shadcn/ui | Öğrenci ekranları ve öğretmen paneli |
+| Ortak istemci mantığı | TypeScript, Zustand | Veri tipleri, çalışma oturumu, test puanlama ve eşitleme kuralları |
+| Yerel veri | Mobilde SQLite, web’de IndexedDB | İndirilen dersler, geçmiş ve bekleyen işlemler. Web uygulamasının ilk çevrimdışı açılışı için arayüz dosyaları da önceden önbelleğe alınır |
+| Sunucu | Python, FastAPI, Docker | Ortak API, yetki kontrolleri, eşitleme, SMS ve arama bağlantıları |
+| Veri ve dosyalar | Supabase PostgreSQL, Auth ve Storage | Kullanıcı hesapları, sınıflar, öğrenme kayıtları ve materyaller |
+| Yapay zekâ | Python, PyTorch, Hugging Face | Temel’in genel asistanı ve İzzet’in SMS ve telefon asistanı sunucuda çalışır |
+| Sanal laboratuvar | Three.js, React Three Fiber | İndirilebilir deneyler ve cihazda simülasyon |
+| Ekip çalışması | GitHub, Graphify | Sürüm kontrolü, görev ve kaynak ilişkileri |
+
+Uygulama ve web, modellere FastAPI üzerinden erişir. Tam bağlantısız kullanımda cihaz hazır içeriği ve yerel kuralları kullanır. SMS modunda yeni yanıtı sunucudaki erişim asistanı üretir. Model servislerine yalnızca görev için gerekli bilgiler iletilir.
+
+**İlk ortak test önerisi** — Öğrenci bir dersi indirir, bağlantıyı kapatır, testi çözer ve uygulamayı yeniden açar. Sonuç yerelde görünür. Bağlantı döndüğünde aynı sonuç diğer istemcide yalnızca bir kez görünür. Test hem mobilden web’e hem web’den mobile yapılır.
+
+### Henüz seçilmemiş hizmetler
+
+- **Barındırma** — İlk aday, Next.js ve FastAPI için Frankfurt’ta iki ayrı [Cloud Run](https://cloud.google.com/run/pricing) hizmeti ve aynı şehirde [Supabase](https://supabase.com/docs/guides/platform/regions). Önce örnek verilerle gecikme, ilk istek süresi ve maliyet ölçülür. Sürekli çalışan ses bağlantıları için sabit bir sunucu da karşılaştırılır.
+- **Model sunucusu** — Her ekip üyesi modeli için bellek ihtiyacını, ilk yanıt süresini ve eşzamanlı istek kapasitesini bildirir. CPU yeterliyse GPU kiralanmaz. GPU gerekiyorsa [Runpod](https://www.runpod.io/product/serverless) gibi kullandıkça ödenen bir hizmet denenebilir. Telefon için ilk çağrıda model yükleme gecikmesi ayrıca ölçülür.
+
+### SMS geçidi olarak Android telefon
+
+Pilot uygulamada ekibe ait, internete ve şarja bağlı bir Android telefon ile ayrı bir SIM kart kullanılacak. Öğrencinin telefonuna geçit yazılımı kurulmaz. Öğrenci tuşlu telefondan bile normal SMS ile katılabilir. Öğrenci uygulamasında otomatik SMS işleme için gereken izinler ayrı değerlendirilir.
+
+1. TK, geçit telefonuna [SMS Gateway for Android](https://docs.sms-gate.app/) kurar. İlk denemede Cloud Server modunu yalnızca test hattı ve örnek verilerle kullanır.
+2. Öğrencinin mesajı geçit hattına gelir. Telefon [sms:received olayını](https://docs.sms-gate.app/features/webhooks/) HTTPS üzerinden FastAPI’deki `/webhooks/sms` adresine iletir.
+3. Sunucu bildirimin kaynağını doğrular, yinelenen mesajları eler ve soruyu İzzet’in erişim asistanına yönlendirir. API kimlik bilgileri sunucuda tutulur.
+4. FastAPI yanıtı geçit API’sine gönderir. Android telefon aynı SIM üzerinden öğrenciye SMS yollar. Bağlantı kesilirse bekleyen mesajların teslim durumu kontrol edilerek çift gönderim önlenir.
+
+[Geçit yazılımı ücretsizdir](https://docs.sms-gate.app/pricing/). Öğrencinin ve geçit hattının SMS ücretleri tarifelerine bağlıdır. Pilot öncesi otomatik gönderim koşulları ve günlük sınırlar kontrol edilir.
+
+### Sesli aramalar için ilk aday Twilio Voice
+
+TK telefon altyapısını, İzzet Türkçe sesli diyaloğu ve konuşma bağlamını üstlenir. Önce izinli bir +90 test numarasına giden çağrı denenir. Ardından öğrencinin arayabileceği numaranın temini, Türkiye’den erişimi ve öğrenciye maliyeti ayrı doğrulanır. İki yönde de öğrencinin sesinin modele ulaştığı ve yanıtı duyabildiği sınanır.
+
+[Twilio deneme hesabında](https://www.twilio.com/docs/usage/trials) ülke, doğrulanmış alıcı ve sesli komut kısıtları vardır. [Türkiye arama tarifesi](https://www.twilio.com/en-us/voice/pricing/tr) ve gerçek zamanlı ses aktarımı doğrulanmadan canlı kullanım kararı verilmez.

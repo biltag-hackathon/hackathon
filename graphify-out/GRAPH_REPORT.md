@@ -1,104 +1,129 @@
-# Graph Report - hackathon  (2026-12-19)
+# Graph Report - .  (2026-12-19)
 
 ## Corpus Check
-- Corpus is ~3,399 words - fits in a single context window. You may not need a graph.
+- Corpus is ~5,917 words - fits in a single context window. You may not need a graph.
 
 ## Summary
-- 50 nodes · 80 edges · 8 communities
-- Extraction: 66% EXTRACTED · 34% INFERRED · 0% AMBIGUOUS · INFERRED: 27 edges (avg confidence: 0.88)
+- 238 nodes · 482 edges · 14 communities
+- Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 75 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- Eğitim Erişim Asistanı ve Altyapı
-- Platform Vizyonu ve Öğretmen Araçları
-- Planlama ve Hackathon Hazırlığı
-- Erişilebilirlik ve Test
-- Cihazsız Eğitim ve Materyal Dönüşümü
-- Kişiselleştirilmiş Yapay Zekâ Öğretmeni
-- Bilgi Haritası ve Eksik Tespiti
-- Dinamik Öğrenci Profili
+- Erişim ve altyapı
+- Bilgi haritası ve basılı eğitim
+- Öğrenci profili ve öğretmen paneli
+- Materyal dönüştürme
+- Erişilebilir arayüz
+- Platform ve demo
+- Test ve optimizasyon
+- Kişisel öğretim ve değerlendirme
+- Proje planlama
+- Sanal laboratuvar
+- Graphify çalışma kuralları
+- Çevrimdışı kullanım ve SMS
+- Ekip sorumlulukları
+- Teknoloji kararları ve hizmet adayları
 
 ## God Nodes (most connected - your core abstractions)
-1. `EşitAI Ekip Yol Haritası (16 aşama, 123 görev)` - 17 edges
-2. `EşitAI – Yapay Zekâ Destekli Eğitim Eşitliği Platformu` - 12 edges
-3. `Eğitim Erişim Asistanı` - 6 edges
-4. `Dinamik öğrenci profili` - 6 edges
-5. `Kişiselleştirilmiş Eğitim Asistanı` - 5 edges
-6. `Kişisel bilgi haritası` - 5 edges
-7. `Cihazı olmayan öğrenciler için kişisel çalışma kitapçığı` - 5 edges
-8. `Planlı telefon görüşmeleri` - 4 edges
-9. `Eğitim materyallerinin dönüştürülmesi` - 4 edges
-10. `Öğretmen Paneli` - 4 edges
+1. `TK` - 115 edges
+2. `Temel` - 27 edges
+3. `Ekip yol haritası` - 22 edges
+4. `Aşama 10. Eğitim Erişim Asistanı` - 21 edges
+5. `Çevrimdışı öncelikli çalışma planı` - 20 edges
+6. `Aşama 15. Test ve optimizasyon` - 17 edges
+7. `EşitAI` - 14 edges
+8. `Uygulamada internetsiz SMS modu` - 14 edges
+9. `Aşama 2. Sistem mimarisi` - 13 edges
+10. `Teknoloji kararları ve paralel geliştirme` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Aşama 6: Kişiselleştirilmiş Eğitim Asistanı` --implements--> `Kişiselleştirilmiş Eğitim Asistanı`  [INFERRED]
+- `Aşama 14. Sanal laboratuvar` --ilişkilidir--> `Sanal Laboratuvar`  [INFERRED]
   EsitAI-Ekip-Yol-Haritasi.md → EsitAI-Proje.md
-- `Aşama 5: Dinamik öğrenci profili` --implements--> `Dinamik öğrenci profili`  [INFERRED]
+- `Ekip yol haritası` --adımlarında kullanılır--> `Graphify`  [INFERRED]
+  EsitAI-Ekip-Yol-Haritasi.md → AGENTS.md
+- `1.6 Ücretsiz servisleri ve maliyetleri değerlendirme` --değerlendirir--> `Barındırma adayları · Cloud Run, Supabase`  [EXTRACTED]
   EsitAI-Ekip-Yol-Haritasi.md → EsitAI-Proje.md
-- `El yazısı ve cevap analizi (11.5)` --implements--> `Cihazı olmayan öğrenciler için kişisel çalışma kitapçığı`  [INFERRED]
+- `1.6 Ücretsiz servisleri ve maliyetleri değerlendirme` --değerlendirir--> `Model sunucusu adayları · Runpod`  [EXTRACTED]
   EsitAI-Ekip-Yol-Haritasi.md → EsitAI-Proje.md
-- `Güvenlik ve kişisel verilerin korunması (2.7)` --implements--> `Tıbbi teşhis koymama ve kişisel veri koruma ilkesi`  [INFERRED]
-  EsitAI-Ekip-Yol-Haritasi.md → EsitAI-Proje.md
-- `EşitAI Ekip Yol Haritası (16 aşama, 123 görev)` --references--> `EşitAI – Yapay Zekâ Destekli Eğitim Eşitliği Platformu`  [EXTRACTED]
+- `Aşama 6. Kişiselleştirilmiş Eğitim Asistanı` --ilişkilidir--> `Kişiselleştirilmiş Eğitim Asistanı`  [INFERRED]
   EsitAI-Ekip-Yol-Haritasi.md → EsitAI-Proje.md
 
-## Hyperedges (group relationships)
-- **İki yapay zekâ asistanının ortak profil ve öğrenme geçmişiyle birlikte çalışması** — esitai_proje_egitim_erisim_asistani, esitai_proje_kisisellestirilmis_egitim_asistani, esitai_proje_dinamik_ogrenci_profili, esitai_proje_ogrenme_gecmisi, esitai_ekip_yol_haritasi_iki_asistan_iletisimi [EXTRACTED 1.00]
-- **Cihazsız kitapçık döngüsü: hazırla-onayla-yükle-analiz-haritaya işle** — esitai_proje_kisisel_calisma_kitapcigi, esitai_ekip_yol_haritasi_el_yazisi_analizi, esitai_proje_kisisel_bilgi_haritasi, esitai_ekip_yol_haritasi_cihazsiz_egitim [EXTRACTED 1.00]
-- **Öğrenme eksikliği teşhis ve telafi akışı** — esitai_proje_ogrenme_eksikliklerinin_tespiti, esitai_proje_kok_neden_analizi, esitai_proje_kavram_yanilgilari, esitai_proje_telafi_programlari, esitai_proje_kisisel_bilgi_haritasi [INFERRED 0.85]
+## Communities (14 total, 0 thin omitted)
 
-## Communities (8 total, 0 thin omitted)
+### Community 0 - "Erişim ve altyapı"
+Cohesion: 0.09
+Nodes (27): Aşama 2. Sistem mimarisi, 2.1 Frontend ve backend mimarisi, 2.2 Veritabanı tasarımı, 2.3 Yapay zekâ mimarisi, 2.4 İki asistan arasındaki iletişim, 2.5 Android SMS geçidini ve Twilio Voice deneme bağlantısını kurma, 2.6 Dosya depolama sistemi, 6.8 Öğrenme geçmişi (+19 more)
 
-### Community 0 - "Eğitim Erişim Asistanı ve Altyapı"
-Cohesion: 0.29
-Nodes (10): Aşama 10: Eğitim Erişim Asistanı, Güvenlik ve kişisel verilerin korunması (2.7), İki asistan arasındaki iletişim (2.4), Aşama 2: Sistem mimarisi, SMS ve telefon altyapısı (2.5), Konuşmayı metne / metni sese dönüştürme (10.4-10.5), Eğitim Erişim Asistanı, Ortak öğrenme geçmişi (+2 more)
+### Community 1 - "Bilgi haritası ve basılı eğitim"
+Cohesion: 0.11
+Nodes (24): Aşama 7. Kişisel Bilgi Haritası, 7.1 Müfredat ve konu ilişkileri, 7.2 Ön koşul bilgilerini belirleme, 7.3 Öğrenme eksikliklerini tespit etme, 7.4 Kök neden analizi, 7.5 Kavram yanılgılarını belirleme, 7.6 Görsel bilgi haritası, 7.7 Kişisel öğrenme rotası (+16 more)
 
-### Community 1 - "Platform Vizyonu ve Öğretmen Araçları"
-Cohesion: 0.32
-Nodes (8): Aşama 13: Öğretmen paneli ve Eşitsizlik Radarı, Aşama 14: Sanal laboratuvar, Eğitim Eşitsizliği Radarı, EşitAI – Yapay Zekâ Destekli Eğitim Eşitliği Platformu, Eğitimde fırsat eşitsizliği (problem), Öğretmen Paneli, Sanal Laboratuvar, Slogan: Eğitim herkese ulaşmalı
+### Community 2 - "Öğrenci profili ve öğretmen paneli"
+Cohesion: 0.10
+Nodes (22): Aşama 5. Dinamik öğrenci profili, 5.1 Öğrenciyi tanıma anketi, 5.2 İlgi alanları ve hobiler, 5.3 Teknolojik imkânlar, 5.4 Erişilebilirlik ihtiyaçları, 5.5 Akademik seviye belirleme, 5.6 Günlük çalışma kapasitesi, 5.7 Otomatik profil güncelleme (+14 more)
 
-### Community 2 - "Planlama ve Hackathon Hazırlığı"
-Cohesion: 0.33
-Nodes (7): Canlı demo senaryosu (16.3), Aşama 16: Hackathon hazırlığı, Hackathon MVP kapsamı (görev 1.4), Aşama 1: Proje analizi ve planlama, Aşama 4: Temel platform, Aşama 3: UI/UX tasarımı, EşitAI Ekip Yol Haritası (16 aşama, 123 görev)
+### Community 3 - "Materyal dönüştürme"
+Cohesion: 0.11
+Nodes (21): 3.4 Öğretmen ekranları, 6.7 Kişisel çalışma ve telafi programları, Aşama 9. Eğitim materyallerinin dönüştürülmesi, 9.1 PDF ve belge yükleme, 9.2 Sunum ve ders notu analizi, 9.3 Kaynaklara dayalı ders anlatımı, 9.4 Kişiselleştirilmiş materyal üretimi, 9.5 Sesli materyal oluşturma (+13 more)
 
-### Community 3 - "Erişilebilirlik ve Test"
-Cohesion: 0.33
-Nodes (6): Düşük internet hızında çalışma testleri (15.5), Aşama 12: Erişilebilir eğitim, Aşama 15: Test ve optimizasyon, Engelli öğrenciler için erişilebilir eğitim, Tıbbi teşhis koymama ve kişisel veri koruma ilkesi, Öğrenciye göre uyarlanan arayüz
+### Community 4 - "Erişilebilir arayüz"
+Cohesion: 0.10
+Nodes (21): Aşama 3. UI/UX tasarımı, 3.1 Logo ve kurumsal kimlik, 3.2 Renk paleti ve tipografi, 3.3 Öğrenci ekranları, 3.5 Yapay zekâ sohbet ekranı, 3.6 Erişilebilirlik tasarımları, 3.7 Mobil ve masaüstü uyumluluğu, Aşama 12. Erişilebilir eğitim (+13 more)
 
-### Community 4 - "Cihazsız Eğitim ve Materyal Dönüşümü"
-Cohesion: 0.50
-Nodes (5): Aşama 11: Cihazsız eğitim sistemi, El yazısı ve cevap analizi (11.5), Aşama 9: Eğitim materyallerinin dönüştürülmesi, Cihazı olmayan öğrenciler için kişisel çalışma kitapçığı, Eğitim materyallerinin dönüştürülmesi
+### Community 5 - "Platform ve demo"
+Cohesion: 0.14
+Nodes (15): Aşama 4. Temel platform, 4.1 Proje kurulumu, 4.2 Kayıt ve giriş sistemi, 4.3 Öğrenci ve öğretmen hesapları, 4.4 Sınıf oluşturma, 4.5 Sınıfa öğrenci ekleme, 4.6 Ders ve konu yönetimi, Aşama 16. Hackathon hazırlığı (+7 more)
 
-### Community 5 - "Kişiselleştirilmiş Yapay Zekâ Öğretmeni"
+### Community 6 - "Test ve optimizasyon"
+Cohesion: 0.12
+Nodes (16): 1.3 Kullanıcı senaryolarını hazırlama, 2.7 Güvenlik ve kişisel verilerin korunması, 4.7 Yetkilendirme sistemi, Aşama 15. Test ve optimizasyon, 15.1 Fonksiyonel testler, 15.2 Yapay zekâ doğruluk testleri, 15.4 Güvenlik testleri, 15.5 Düşük internet hızında çalışma testleri (+8 more)
+
+### Community 7 - "Kişisel öğretim ve değerlendirme"
+Cohesion: 0.15
+Nodes (15): Ekip yol haritası, Aşama 6. Kişiselleştirilmiş Eğitim Asistanı, 6.1 Yapay zekâ entegrasyonu, 6.2 Öğrenciye özel ders anlatımı, 6.4 Seviyeye göre soru oluşturma, 6.5 Cevap değerlendirme, 6.6 Alternatif anlatım yöntemleri, Aşama 8. Kendini değerlendiren yapay zekâ (+7 more)
+
+### Community 8 - "Proje planlama"
+Cohesion: 0.15
+Nodes (13): Aşama 1. Proje analizi ve planlama, 1.1 Proje kapsamını kesinleştirme, 1.2 Kullanıcı rollerini belirleme, 1.4 Hackathon MVP kapsamını belirleme, 1.5 Kullanılacak teknolojileri araştırma, 1.6 Ücretsiz servisleri ve maliyetleri değerlendirme, 16.3 Canlı demo senaryosu, Problem (+5 more)
+
+### Community 9 - "Sanal laboratuvar"
+Cohesion: 0.22
+Nodes (9): Aşama 14. Sanal laboratuvar, 14.1 Deney altyapısı, 14.2 Fizik deneyleri, 14.3 Kimya deneyleri, 14.4 Biyoloji simülasyonları, 14.5 Elektrik devreleri, 14.6 Yapay zekâ rehberliği, 14.7 Hata analizi (+1 more)
+
+### Community 10 - "Graphify çalışma kuralları"
 Cohesion: 0.40
-Nodes (5): Aşama 8: Kendini değerlendiren yapay zekâ, Aşama 6: Kişiselleştirilmiş Eğitim Asistanı, Kendini Değerlendiren Yapay Zekâ Öğretmeni, Kişiselleştirilmiş Eğitim Asistanı, Kişisel telafi programları
+Nodes (5): Graphify, Grafik güncellik kontrolü, Sınırlı sorgu ve kaynak doğrulama, Artımlı güncelleme, Değişiklik denetimi
 
-### Community 6 - "Bilgi Haritası ve Eksik Tespiti"
-Cohesion: 0.60
-Nodes (5): Aşama 7: Kişisel Bilgi Haritası, Kavram yanılgıları, Kişisel bilgi haritası, Eksikliğin kaynağını araştırma (kök neden), Öğrenme eksikliklerinin tespit edilmesi
+### Community 11 - "Çevrimdışı kullanım ve SMS"
+Cohesion: 0.06
+Nodes (32): Uygulamada internetsiz SMS modu, Çevrimdışı öncelikli çalışma planı, Hesap ve sınıf · bağlantı gereksinimleri, Öğrenci profili · bağlantı gereksinimleri, Ders ve sohbet · bağlantı gereksinimleri, Kişiselleştirme ve telafi · bağlantı gereksinimleri, Test ve ödev · bağlantı gereksinimleri, Bilgi haritası · bağlantı gereksinimleri (+24 more)
 
-### Community 7 - "Dinamik Öğrenci Profili"
-Cohesion: 0.67
-Nodes (4): Aşama 5: Dinamik öğrenci profili, Dinamik öğrenci profili, İlgi alanına göre örnek (futbol-kesir örneği), Aynı sınıfta tek kaynaktan farklı dersler
+### Community 12 - "Ekip sorumlulukları"
+Cohesion: 0.00
+Nodes (4): TK, İzzet, Temel, Musa
+
+### Community 13 - "Teknoloji kararları ve hizmet adayları"
+Cohesion: 0.12
+Nodes (14): Teknoloji kararları ve paralel geliştirme, Mobil · React Native, Expo Development Build, TypeScript, NativeWind, Web · Next.js, TypeScript, Tailwind CSS, shadcn/ui, Ortak istemci mantığı · TypeScript, Zustand, Yerel veri · Mobilde SQLite, web’de IndexedDB, Sunucu · Python, FastAPI, Docker, Veri ve dosyalar · Supabase PostgreSQL, Auth ve Storage, Yapay zekâ · Python, PyTorch, Hugging Face (+6 more)
 
 ## Knowledge Gaps
-- **4 isolated node(s):** `Kişisel telafi programları`, `Slogan: Eğitim herkese ulaşmalı`, `Aşama 3: UI/UX tasarımı`, `Aşama 4: Temel platform`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **26 isolated node(s):** `Slogan`, `Eğitimde fırsat eşitsizliği`, `Grafik güncellik kontrolü`, `Sınırlı sorgu ve kaynak doğrulama`, `Artımlı güncelleme` (+21 more)
+  These have ≤1 connection - possible missing edges or undocumented components.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `EşitAI Ekip Yol Haritası (16 aşama, 123 görev)` connect `Planlama ve Hackathon Hazırlığı` to `Eğitim Erişim Asistanı ve Altyapı`, `Platform Vizyonu ve Öğretmen Araçları`, `Erişilebilirlik ve Test`, `Cihazsız Eğitim ve Materyal Dönüşümü`, `Kişiselleştirilmiş Yapay Zekâ Öğretmeni`, `Bilgi Haritası ve Eksik Tespiti`, `Dinamik Öğrenci Profili`?**
-  _High betweenness centrality (0.559) - this node is a cross-community bridge._
-- **Why does `EşitAI – Yapay Zekâ Destekli Eğitim Eşitliği Platformu` connect `Platform Vizyonu ve Öğretmen Araçları` to `Eğitim Erişim Asistanı ve Altyapı`, `Planlama ve Hackathon Hazırlığı`, `Erişilebilirlik ve Test`, `Cihazsız Eğitim ve Materyal Dönüşümü`, `Kişiselleştirilmiş Yapay Zekâ Öğretmeni`, `Bilgi Haritası ve Eksik Tespiti`?**
-  _High betweenness centrality (0.354) - this node is a cross-community bridge._
-- **Why does `Eğitim Erişim Asistanı` connect `Eğitim Erişim Asistanı ve Altyapı` to `Platform Vizyonu ve Öğretmen Araçları`, `Cihazsız Eğitim ve Materyal Dönüşümü`?**
-  _High betweenness centrality (0.129) - this node is a cross-community bridge._
-- **Are the 2 inferred relationships involving `Eğitim Erişim Asistanı` (e.g. with `Aşama 10: Eğitim Erişim Asistanı` and `Cihazı olmayan öğrenciler için kişisel çalışma kitapçığı`) actually correct?**
-  _`Eğitim Erişim Asistanı` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 3 inferred relationships involving `Dinamik öğrenci profili` (e.g. with `Aşama 5: Dinamik öğrenci profili` and `Kişisel bilgi haritası`) actually correct?**
-  _`Dinamik öğrenci profili` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 2 inferred relationships involving `Kişiselleştirilmiş Eğitim Asistanı` (e.g. with `Aşama 6: Kişiselleştirilmiş Eğitim Asistanı` and `Kendini Değerlendiren Yapay Zekâ Öğretmeni`) actually correct?**
-  _`Kişiselleştirilmiş Eğitim Asistanı` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Kişisel telafi programları`, `Slogan: Eğitim herkese ulaşmalı`, `Aşama 3: UI/UX tasarımı` to the rest of the system?**
-  _4 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `TK` connect `Ekip sorumlulukları` to `Erişim ve altyapı`, `Bilgi haritası ve basılı eğitim`, `Öğrenci profili ve öğretmen paneli`, `Materyal dönüştürme`, `Erişilebilir arayüz`, `Platform ve demo`, `Test ve optimizasyon`, `Kişisel öğretim ve değerlendirme`, `Proje planlama`, `Sanal laboratuvar`, `Çevrimdışı kullanım ve SMS`?**
+  _High betweenness centrality (0.635) - this node is a cross-community bridge._
+- **Why does `Ekip yol haritası` connect `Kişisel öğretim ve değerlendirme` to `Erişim ve altyapı`, `Bilgi haritası ve basılı eğitim`, `Öğrenci profili ve öğretmen paneli`, `Materyal dönüştürme`, `Erişilebilir arayüz`, `Platform ve demo`, `Test ve optimizasyon`, `Proje planlama`, `Sanal laboratuvar`, `Graphify çalışma kuralları`, `Ekip sorumlulukları`?**
+  _High betweenness centrality (0.258) - this node is a cross-community bridge._
+- **Why does `Çevrimdışı öncelikli çalışma planı` connect `Çevrimdışı kullanım ve SMS` to `Materyal dönüştürme`?**
+  _High betweenness centrality (0.103) - this node is a cross-community bridge._
+- **Are the 7 inferred relationships involving `Çevrimdışı öncelikli çalışma planı` (e.g. with `Uygulamada internetsiz SMS modu` and `2.8 Çevrimdışı öncelikli veri katmanı, şifreli profil ayrımı ve misafir modu`) actually correct?**
+  _`Çevrimdışı öncelikli çalışma planı` has 7 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `Slogan`, `Eğitimde fırsat eşitsizliği`, `Grafik güncellik kontrolü` to the rest of the system?**
+  _26 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Erişim ve altyapı` be split into smaller, more focused modules?**
+  _Cohesion score 0.09401709401709402 - nodes in this community are weakly interconnected._
+- **Should `Bilgi haritası ve basılı eğitim` be split into smaller, more focused modules?**
+  _Cohesion score 0.11231884057971014 - nodes in this community are weakly interconnected._
