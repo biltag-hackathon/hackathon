@@ -21,7 +21,7 @@ def init():
     pilots.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     if not pilots.exists():
         with os.fdopen(
-            os.open(pilots, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w"
+            os.open(pilots, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8"
         ) as f:
             f.write("[]\n")
     if not SETTINGS.exists():
@@ -52,7 +52,7 @@ ESITAI_MODEL_ZAMAN_ASIMI=5
 ESITAI_RAG_ZAMAN_ASIMI=2
 """
         with os.fdopen(
-            os.open(SETTINGS, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w"
+            os.open(SETTINGS, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8"
         ) as f:
             f.write(template)
     print("Kanal ayarları", SETTINGS)
