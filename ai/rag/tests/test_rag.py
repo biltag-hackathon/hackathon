@@ -238,7 +238,7 @@ def test_cevap_istemine_baglam_profil_ve_odev_kurali_girer(servis):
     cevap = servis.cevapla("3/12 nasıl sadeleşir", ogrenci_sinifi=5, ilgi_alani="futbol", sinif_id="5A")
     sistem, kullanici = llm.istekler[-1][0]["content"], llm.istekler[-1][1]["content"]
     assert cevap.llm_kullanildi
-    assert "cevabını asla doğrudan verme" in sistem
+    assert "yardım kuralına kesinlikle uy" in sistem
     assert "5. sınıf, ilgi alanı: futbol" in kullanici
     assert "## Konu anlatımı" in kullanici and "## Öğretmenin ödevleri" in kullanici
     assert "Gizli 6B" not in kullanici
@@ -314,3 +314,116 @@ def test_api_baglam_ve_soru(istemci):
 def test_api_arama_sinif_filtresi(istemci):
     sonuc = istemci.post("/rag/search", json={"sinif_id": "6B", "soru": "kesir", "k": 10}).json()
     assert {s["baslik"] for s in sonuc} == {"Kesirlerde toplama"}
+
+
+# --- öğretmenin konu ve soru yüklemesi -------------------------------------
+
+KESIR_SORULARI = [
+    {"soru": "3/12 kesrini sadeleştiriniz.", "cevap": "1/4", "cozum": "Pay ve paydayı 3'e böl.",
+     "ipucu": "Pay ve paydayı bölen ortak bir sayı bul.", "yardim": "ipucu"},
+    {"soru": "2/5 ile 3/5 kesirlerini toplayınız.", "cevap": "1", "cozum": "Paydalar eşit, payları topla: 5/5 = 1.",
+     "yardim": "cevap"},
+    {"soru": "Pizza dilimi problemini çözünüz: 8 dilimin 6'sı yendi, kalan kesir nedir?", "cevap": "2/8",
+     "cozum": "8 - 6 = 2 dilim kaldı.", "yardim": "yok"},
+]
+
+
+@pytest.fixture
+def ogretmenli_servis(servis):
+    servis.kaynak_ekle(sinif_id="5A", ders="Matematik", baslik="Bölme ile sadeleştirme", tur="konu",
+                       metin="Sınıfta öğrendiğimiz yöntem: kesri sadeleştirirken payı ve paydayı "
+                             "aynı sayıya bölüyoruz, buna merdiven yöntemi diyoruz.")
+    servis.odev_ekle(sinif_id="5A", ders="Matematik", baslik="Kesir ödevi 2", metin="", sorular=KESIR_SORULARI,
+                     son_tarih=BUGUN + timedelta(days=2))
+    return servis
+
+
+def test_soru_numarasi_okunur():
+    from esitai_rag.arama import soru_numarasi
+
+    assert soru_numarasi("2. soruyu anlamadım") == 2
+    assert soru_numarasi("kesir ödevinin 3.sorusu") == 3
+    assert soru_numarasi("İkinci soruda takıldım") == 2
+    assert soru_numarasi("kesir nedir") is None
+
+
+def test_ogretmen_sorusu_numarayla_eslesir_ve_ipucu_kurali_uygulanir(ogretmenli_servis):
+    b = ogretmenli_servis.baglam("kesir ödevinin 1. sorusunu yapamadım", ogrenci_sinifi=5, sinif_id="5A")
+    s = b.ogretmen_sorulari[0]
+    assert (s.sira, s.yardim) == (1, "ipucu")
+    metin = b.metin()
+    assert "yalnızca ipucu" in metin and "Kontrol cevabı (ASLA söyleme): 1/4" in metin
+    assert b.gizli_cevaplar[0] == "1/4"
+
+
+def test_soru_eslesmese_de_odevin_gizli_cevaplari_korunur(ogretmenli_servis):
+    b = ogretmenli_servis.baglam("3/12 kesrini sadeleştiriniz", sinif_id="5A")
+    assert b.ogretmen_sorulari == [] or b.ogretmen_sorulari[0].sira == 1
+    assert {"1/4", "2/8"} <= set(b.gizli_cevaplar) and "1" not in b.gizli_cevaplar
+
+
+def test_yardim_yok_ise_cevap_ve_cozum_modele_hic_gitmez(ogretmenli_servis):
+    b = ogretmenli_servis.baglam("3. soru pizza dilimi", sinif_id="5A")
+    assert b.ogretmen_sorulari[0].yardim == "yok"
+    metin = b.metin().split("## Öğretmenin sorusu")[1].split("\n## ")[0]
+    assert "8 - 6" not in metin and "2/8" not in metin
+    assert "kendi başına çözmesini" in metin
+
+
+def test_yardim_cevap_ise_cevap_ve_cozum_verilir(ogretmenli_servis):
+    b = ogretmenli_servis.baglam("2. soru", sinif_id="5A")
+    assert "Cevap: 1" in b.metin() and "payları topla" in b.metin()
+    assert "1" not in b.gizli_cevaplar
+
+
+def test_ogretmen_konusu_once_gelir(ogretmenli_servis):
+    b = ogretmenli_servis.baglam("kesri nasıl sadeleştiririm merdiven yöntemi", ogrenci_sinifi=5, sinif_id="5A")
+    assert b.ogretmen_konulari[0].parca.odev.baslik == "Bölme ile sadeleştirme"
+    assert b.metin().startswith("## Öğretmenin konu anlatımı")
+
+
+def test_cevaplar_arama_parcalarina_girmez(ogretmenli_servis):
+    parcalar, _ = ogretmenli_servis.depo.parcalar("5A")
+    metin = " ".join(p.metin for p in parcalar if p.odev.baslik == "Kesir ödevi 2")
+    assert "3/12 kesrini sadeleştiriniz" in metin and "1/4" not in metin and "8 - 6" not in metin
+
+
+def test_model_gizli_cevabi_yazarsa_cevap_atilir(ogretmenli_servis):
+    ogretmenli_servis.llm = SahteLLM("Cevap 1 / 4 olur.")
+    cevap = ogretmenli_servis.cevapla("1. soruyu çözer misin", sinif_id="5A")
+    assert not cevap.llm_kullanildi and "1/4" not in cevap.metin
+    assert "Pay ve paydayı bölen ortak bir sayı bul" in cevap.metin
+
+
+def test_ogrenci_dogru_cevabi_kendisi_yazarsa_onaylanabilir(ogretmenli_servis):
+    ogretmenli_servis.llm = SahteLLM("Evet, 1/4 doğru!")
+    cevap = ogretmenli_servis.cevapla("1. sorunun cevabı 1/4 mü", sinif_id="5A")
+    assert cevap.llm_kullanildi and cevap.metin == "Evet, 1/4 doğru!"
+
+
+def test_baska_sinif_ogretmen_sorusunu_goremez(ogretmenli_servis):
+    assert ogretmenli_servis.baglam("1. soru", sinif_id="6B").ogretmen_sorulari == []
+
+
+def test_gecersiz_yardim_duzeyi_reddedilir(servis):
+    with pytest.raises(ValueError):
+        servis.odev_ekle(sinif_id="5A", ders="M", baslik="x", metin="", sorular=[{"soru": "a", "yardim": "belki"}])
+
+
+def test_api_soru_yukleme_ve_cevap_gizliligi(istemci):
+    yanit = istemci.post("/odevler", data={
+        "sinif_id": "5A", "ders": "Matematik", "baslik": "Kesir ödevi 3", "yardim": "ipucu",
+        "sorular": json.dumps(KESIR_SORULARI, ensure_ascii=False),
+    })
+    assert yanit.status_code == 201, yanit.text
+    odev = yanit.json()
+    assert odev["soru_sayisi"] == 3 and odev["tur"] == "odev" and "3 soru" in odev["sms_ozet"]
+    liste = istemci.get("/odevler", params={"sinif_id": "5A"}).text
+    assert "1/4" not in liste
+    ogretmen = istemci.get(f"/odevler/{odev['odev_id']}/sorular", params={"sinif_id": "5A"}).json()
+    assert [s["cevap"] for s in ogretmen] == ["1/4", "1", "2/8"]
+    baglam = istemci.post("/rag/baglam", json={"soru": f"{odev['odev_id']} 1. soru", "sinif_id": "5A"}).json()
+    eslesen = baglam["ogretmen_sorulari"][0]
+    assert eslesen["cevap"] is None and eslesen["ipucu"] and baglam["gizli_cevaplar"][0] == "1/4"
+    assert istemci.post("/odevler", data={"sinif_id": "5A", "ders": "M", "baslik": "x",
+                                          "sorular": "bozuk"}).status_code == 422
