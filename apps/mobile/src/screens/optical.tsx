@@ -27,7 +27,15 @@ import {
   MipmapMode,
   type SkImage,
 } from "@shopify/react-native-skia";
-import { Camera, Images, Radio, ShieldCheck } from "lucide-react-native";
+import {
+  ArrowLeft,
+  Camera,
+  ChevronDown,
+  ChevronRight,
+  FileImage,
+  Images,
+  ShieldCheck,
+} from "lucide-react-native";
 import { Text } from "./type";
 import {
   encoder,
@@ -124,7 +132,8 @@ export default function Optical({
     { media, config, change } = t;
   const [choice, choose] = useState<Picker.ImagePickerAsset>();
   const [mode, setMode] = useState<Mode>(0),
-    [wide, expand] = useState(false);
+    [wide, expand] = useState(false),
+    [advanced, showAdvanced] = useState(false);
   const [message, note] = useState("");
   const [saving, setSaving] = useState<number>();
   const [permission, request] = useCameraPermissions();
@@ -301,98 +310,141 @@ export default function Optical({
       />
     </View>
   );
-  const controls = (
+  // Numbered step card: one clear section per decision.
+  const step = (n: number, name: string, body: React.ReactNode) => (
+    <View style={c.panel}>
+      <View style={[c.row, { flexWrap: "nowrap", gap: 10 }]}>
+        <View style={c.badge}>
+          <Text style={font(15, true, "white")}>{n}</Text>
+        </View>
+        <Text accessibilityRole="header" style={[font(18, true), { flex: 1 }]}>
+          {name}
+        </Text>
+      </View>
+      {body}
+    </View>
+  );
+  const presets = (
     <>
-      <Text style={font(15, true)}>Hızlı ayarlar</Text>
       <View style={c.row}>
         {button("Telefon", () => change(initial), "phone")}
         {button("Akıllı tahta", () => change(boardPreset), "board")}
         {button(
-          "Otomatik hız",
+          "Otomatik",
           () => t.calibrate(Math.min(screenWidth - 64, height * 0.7) * scale),
           "auto",
           t.auto,
         )}
       </View>
-      <Text style={font(15, true)}>Aynı anda göster</Text>
-      <View style={c.row}>
-        {([1, 2, 4] as const).map((lanes) =>
-          button(
-            lanes + " QR",
-            () => change({ lanes }),
-            "lanes-" + lanes,
-            lanes === config.lanes,
-          ),
-        )}
-      </View>
-      <View style={c.row}>
-        {button(
-          "−",
-          () => change({ fps: config.fps - 1 }),
-          "slower",
-          false,
-          config.fps === 2,
-        )}
-        <Text style={font(15, true)}>{config.fps} kare/sn</Text>
-        {button(
-          "+",
-          () => change({ fps: config.fps + 1 }),
-          "faster",
-          false,
-          config.fps === 30,
-        )}
-      </View>
-      <View style={c.row}>
-        {[2, 8, 15, 30].map((fps) =>
-          button(
-            String(fps),
-            () => change({ fps }),
-            "fps-" + fps,
-            config.fps === fps,
-          ),
-        )}
-      </View>
-      <Text style={font(15, true)}>
-        Veri yoğunluğu · {payload(config)} bayt
-      </Text>
-      <View style={c.row}>
-        {density.map((width, i) =>
-          button(
-            densities[i],
-            () => change({ width }),
-            "density-" + width,
-            width === config.width,
-          ),
-        )}
-      </View>
-      <Text style={font(15, true)}>Paket biçimi</Text>
-      <View style={c.row}>
-        {button(
-          "Uyumlu",
-          () => change({ binary: false }),
-          "compatible",
-          !config.binary,
-        )}
-        {button(
-          "Hızlı · +%33 veri",
-          () => change({ binary: true }),
-          "binary",
-          !!config.binary,
-        )}
-      </View>
-      {label(
-        (config.binary
-          ? "Hızlı mod için güncel web veya yerel EşitAI okuyucusu gerekir. Expo Go için Uyumlu seç. "
-          : "") + "Yoğunluk veya biçim değişirse alıcılar baştan taramalı.",
-      )}
+      {label("Yayını izleyecek ekrana göre hazır ayarı seç.")}
     </>
+  );
+  const controls = (
+    <View style={[c.panel, { gap: 10 }]}>
+      <Pressable
+        testID="qr-advanced"
+        accessibilityRole="button"
+        accessibilityState={{ expanded: advanced }}
+        onPress={() => showAdvanced(!advanced)}
+        style={[c.row, { flexWrap: "nowrap", minHeight: 44 }]}
+      >
+        <Text style={[font(16, true), { flex: 1 }]}>Gelişmiş ayarlar</Text>
+        {advanced ? (
+          <ChevronDown size={20} color={ink} />
+        ) : (
+          <ChevronRight size={20} color={ink} />
+        )}
+      </Pressable>
+      {advanced && (
+        <>
+          <Text style={font(15, true)}>Aynı anda göster</Text>
+          <View style={c.row}>
+            {([1, 2, 4] as const).map((lanes) =>
+              button(
+                lanes + " QR",
+                () => change({ lanes }),
+                "lanes-" + lanes,
+                lanes === config.lanes,
+              ),
+            )}
+          </View>
+          <View style={c.row}>
+            {button(
+              "−",
+              () => change({ fps: config.fps - 1 }),
+              "slower",
+              false,
+              config.fps === 2,
+            )}
+            <Text style={font(15, true)}>{config.fps} kare/sn</Text>
+            {button(
+              "+",
+              () => change({ fps: config.fps + 1 }),
+              "faster",
+              false,
+              config.fps === 30,
+            )}
+          </View>
+          <View style={c.row}>
+            {[2, 8, 15, 30].map((fps) =>
+              button(
+                String(fps),
+                () => change({ fps }),
+                "fps-" + fps,
+                config.fps === fps,
+              ),
+            )}
+          </View>
+          <Text style={font(15, true)}>
+            Veri yoğunluğu · {payload(config)} bayt
+          </Text>
+          <View style={c.row}>
+            {density.map((width, i) =>
+              button(
+                densities[i],
+                () => change({ width }),
+                "density-" + width,
+                width === config.width,
+              ),
+            )}
+          </View>
+          <Text style={font(15, true)}>Paket biçimi</Text>
+          <View style={c.row}>
+            {button(
+              "Uyumlu",
+              () => change({ binary: false }),
+              "compatible",
+              !config.binary,
+            )}
+            {button(
+              "Hızlı · +%33 veri",
+              () => change({ binary: true }),
+              "binary",
+              !!config.binary,
+            )}
+          </View>
+          {label(
+            (config.binary
+              ? "Hızlı mod için güncel web veya yerel EşitAI okuyucusu gerekir. Expo Go için Uyumlu seç. "
+              : "") + "Yoğunluk veya biçim değişirse alıcılar baştan taramalı.",
+          )}
+        </>
+      )}
+    </View>
   );
   const show = (
     <>
       {image && (
         <Code image={image} limit={wide ? height * 0.7 : height * 0.54} />
       )}
-      <Text style={font(14, true, wide ? "white" : ink)}>
+      {progress(
+        t.stats.first
+          ? Math.round(
+              (Math.min(t.head.index, t.stats.first) / t.stats.first) * 100,
+            )
+          : 0,
+      )}
+      <Text style={font(15, true, wide ? "white" : ink)}>
         {t.playing ? t.note : "Duraklatıldı"}{" "}
         {t.playing && t.head.fps ? "· " + t.head.fps + " kare/sn" : ""}
       </Text>
@@ -408,9 +460,17 @@ export default function Optical({
   );
   return (
     <>
-      <View style={c.row}>
+      <View style={[c.row, { flexWrap: "nowrap", gap: 6 }]}>
+        <Pressable
+          testID="qr-back"
+          accessibilityRole="button"
+          accessibilityLabel="Geri, Derslerim"
+          onPress={back}
+          style={c.back}
+        >
+          <ArrowLeft size={24} color={ink} />
+        </Pressable>
         {title("QR ile aktar")}
-        {button("Derslerim", back, "back")}
       </View>
       {!!(t.error || message) && (
         <Text accessibilityLiveRegion="polite" style={[font(15, true), c.note]}>
@@ -474,117 +534,161 @@ export default function Optical({
           {button("Taramayı sıfırla", reset, "reset")}
         </View>
       ) : media ? (
-        <View style={c.panel}>
-          {t.received ? (
-            <>
-              <ShieldCheck color={pine} />
-              {title("Dosya doğrulandı")}
-              {mediaTypes[media.ext].startsWith("video") ? (
-                <Video uri={media.uri} />
-              ) : (
-                <Image
-                  resizeMode="contain"
-                  style={c.preview}
-                  source={{ uri: media.uri }}
-                />
-              )}
-              {label(
-                media.ext.toUpperCase() +
-                  " · " +
+        <>
+          <View style={c.panel}>
+            {t.received ? (
+              <>
+                <ShieldCheck color={pine} />
+                {title("Dosya doğrulandı")}
+                {mediaTypes[media.ext].startsWith("video") ? (
+                  <Video uri={media.uri} />
+                ) : (
+                  <Image
+                    resizeMode="contain"
+                    style={c.preview}
+                    source={{ uri: media.uri }}
+                  />
+                )}
+                {label(
+                  media.ext.toUpperCase() +
+                    " · " +
+                    bytes(media.size) +
+                    " · SHA-256 eşleşti",
+                )}
+                {button("Galeriye kaydet", save, "save", true)}
+                {button(
+                  "Paylaş",
+                  () =>
+                    void shareAsync(media.uri).catch(() =>
+                      note("Paylaşım açılamadı."),
+                    ),
+                  "share",
+                )}
+                {button(
+                  media.pqr ? "Yayını başlat" : "Yeniden yayınla",
+                  () => {
+                    note("");
+                    t.rebroadcast();
+                  },
+                  "repeat",
+                )}
+              </>
+            ) : (
+              <>
+                {wide ? (
+                  <Modal visible onRequestClose={() => expand(false)}>
+                    <View style={c.wide}>{show}</View>
+                  </Modal>
+                ) : (
+                  show
+                )}
+                {label(
                   bytes(media.size) +
-                  " · SHA-256 eşleşti",
-              )}
-              {button("Galeriye kaydet", save, "save", true)}
-              {button(
-                "Paylaş",
-                () =>
-                  void shareAsync(media.uri).catch(() =>
-                    note("Paylaşım açılamadı."),
-                  ),
-                "share",
-              )}
-              {button(
-                media.pqr ? "Yayını başlat" : "Yeniden yayınla",
-                () => {
-                  note("");
-                  t.rebroadcast();
-                },
-                "repeat",
-              )}
-            </>
-          ) : (
-            <>
-              {wide ? (
-                <Modal visible onRequestClose={() => expand(false)}>
-                  <View style={c.wide}>{show}</View>
-                </Modal>
-              ) : (
-                show
-              )}
-              {label(
-                bytes(media.size) +
-                  " · İlk tur ≈ " +
-                  eta(t.stats.seconds) +
-                  " · Yayın " +
-                  t.throughput,
-              )}
-              {controls}
-            </>
-          )}
-          {button(
-            saving === undefined
-              ? "PQR kaydet"
-              : "Kaydediliyor · %" + Math.round(saving * 100),
-            exportPqr,
-            "pqr-save",
-            false,
-            saving !== undefined,
-          )}
-          {button(
-            t.received ? "Kapat" : "Yayını bitir",
-            reset,
-            "end",
-            false,
-            saving !== undefined,
-          )}
-        </View>
-      ) : choice ? (
-        <View style={c.panel}>
-          <Radio color={pine} />
-          {title(choice.fileName || "Seçilen dosya")}
-          {!!choice.fileSize && label(bytes(choice.fileSize))}
-          <View style={c.row}>
-            {modes.map((m, i) =>
-              button(
-                m,
-                () => setMode(i as Mode),
-                "mode-" + i,
-                mode === i,
-                !canCompress && i !== 1,
-              ),
+                    " · İlk tur ≈ " +
+                    eta(t.stats.seconds) +
+                    " · Yayın " +
+                    t.throughput,
+                )}
+              </>
             )}
+            <View style={c.row}>
+              {button(
+                saving === undefined
+                  ? "PQR kaydet"
+                  : "Kaydediliyor · %" + Math.round(saving * 100),
+                exportPqr,
+                "pqr-save",
+                false,
+                saving !== undefined,
+              )}
+              {button(
+                t.received ? "Kapat" : "Yayını bitir",
+                reset,
+                "end",
+                false,
+                saving !== undefined,
+              )}
+            </View>
           </View>
-          {label(
-            !canCompress
-              ? "Expo Go videonun tamamını orijinal biçimde gönderir. Sıkıştırma EşitAI cihaz sürümünde kullanılabilir."
-              : mode === 1
-                ? "Dosya içeriği aynen korunur."
-                : mode === 2
-                  ? "Daha küçük kopya için çözünürlük düşürülür. Süre ve ses korunur."
-                  : "Dosya bu cihazda sıkıştırılır. Alıcı sıkıştırılmış kopyayı alır.",
+          {!t.received && (
+            <View style={c.panel}>
+              <Text accessibilityRole="header" style={font(18, true)}>
+                Ekran türü
+              </Text>
+              {presets}
+            </View>
           )}
-          {button(
-            "Yayını başlat",
-            () => {
+          {!t.received && controls}
+        </>
+      ) : choice ? (
+        <>
+          {step(
+            1,
+            "Dosya",
+            <View style={[c.row, { flexWrap: "nowrap", gap: 12 }]}>
+              <View style={c.fileIcon}>
+                <FileImage color={pine} size={24} />
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text numberOfLines={1} style={font(16, true)}>
+                  {choice.fileName || "Seçilen dosya"}
+                </Text>
+                {!!choice.fileSize && (
+                  <Text style={font(14, false, "#52697a")}>
+                    {bytes(choice.fileSize)}
+                  </Text>
+                )}
+              </View>
+              <Pressable
+                testID="qr-change"
+                accessibilityRole="button"
+                onPress={reset}
+                style={{ minHeight: 44, justifyContent: "center" }}
+              >
+                <Text style={font(14, true, pine)}>Değiştir</Text>
+              </Pressable>
+            </View>,
+          )}
+          {step(
+            2,
+            "Boyut",
+            <>
+              <View style={c.row}>
+                {modes.map((m, i) =>
+                  button(
+                    m,
+                    () => setMode(i as Mode),
+                    "mode-" + i,
+                    mode === i,
+                    !canCompress && i !== 1,
+                  ),
+                )}
+              </View>
+              {label(
+                !canCompress
+                  ? "Expo Go videoyu orijinal boyutta gönderir."
+                  : mode === 1
+                    ? "Dosya aynen gönderilir."
+                    : mode === 2
+                      ? "En küçük kopya, en hızlı aktarım."
+                      : "Önerilen: dosya küçültülür, aktarım hızlanır.",
+              )}
+            </>,
+          )}
+          {step(3, "Ekran türü", presets)}
+          {controls}
+          <Pressable
+            testID="qr-start"
+            accessibilityRole="button"
+            onPress={() => {
               top();
               void t.prepare((signal) => nativePrepare(choice, mode, signal));
-            },
-            "start",
-            true,
-          )}
-          {controls}
-          {button("Başka dosya seç", reset, "change")}
-        </View>
+            }}
+            style={({ pressed }) => [c.start, { opacity: pressed ? 0.8 : 1 }]}
+          >
+            <Text style={font(18, true, "white")}>Yayını başlat</Text>
+          </Pressable>
+        </>
       ) : (
         <>
           {label(
@@ -668,6 +772,36 @@ const c = StyleSheet.create({
     borderWidth: 1,
   },
   note: { backgroundColor: "#e0f6ee", padding: 14, borderRadius: 12 },
+  badge: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "#00685e",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  back: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  fileIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: "#e1f6ed",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  start: {
+    minHeight: 58,
+    borderRadius: 18,
+    backgroundColor: "#00685e",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   meter: {
     height: 10,
     borderRadius: 8,
