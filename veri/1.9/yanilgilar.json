@@ -1,6 +1,6 @@
 {
   "Y01": "Birim kesirlerde paydası büyük olan kesrin daha büyük olduğunu düşünür.",
-  "Y02": "Kesirleri toplarken payları ve paydaları ayrı ayrı toplar.",
+  "Y02": "Kesirlerle toplama veya çıkarmada payları ve paydaları ayrı ayrı toplar ya da çıkarır.",
   "Y03": "Pay ile paydanın yerini karıştırır; bütünü paya, parçayı paydaya yazar.",
   "Y04": "Parçayı bütünle değil, kalan parçayla karşılaştırır (parça-parça ilişkisi).",
   "Y05": "Denk kesir elde ederken pay ve paydaya aynı sayıyı ekler veya çıkarır.",
@@ -21,5 +21,18 @@
   "Y20": "Problemde işlemi bir eksik veya bir fazla tekrarlar ya da çarpma yerine toplar.",
   "Y21": "Ondalık basamakların değerini ayırt edemez (onda birlik ve yüzde birlik basamakları karıştırır).",
   "Y22": "Tam sayılı kesri bileşik kesre çevirirken paydayı da tam kısımla çarpar.",
+  "Y23": "Kesirlerle çarpmada paydayı değiştirmeden yalnızca payları çarpar.",
+  "Y24": "Kesirlerle çarpma ve bölmede ters çevirmeyi yanlış yerde kullanır (bölüneni ters çevirir, hiç çevirmez ya da çarparken çevirir).",
+  "Y25": "Çarpmanın sonucu her zaman büyüttüğünü, bölmenin her zaman küçülttüğünü düşünür (1'den küçük kesirlerde de).",
+  "Y26": "Negatif rasyonel sayıları mutlak değerlerine göre karşılaştırır ya da sayı doğrusundaki yerlerini ters belirler.",
+  "Y27": "Rasyonel sayılarla işlemde işaret kuralını yanlış uygular ya da işareti yok sayar.",
+  "Y28": "Oranı çarpımsal değil toplamsal ilişkiyle kurar; iki nicelik arasındaki farka bakar.",
+  "Y29": "Oranda veya orantıda nicelikleri ters sırada eşleştirir; birim oranı ters hesaplar.",
+  "Y30": "Devirli ondalık gösterimde devreden kısmı göz ardı eder ya da kesre çevirirken 9 yerine 10'un kuvvetine böler.",
+  "Y31": "İşlem önceliğine uymaz; işlemleri soldan sağa sırayla yapar.",
+  "Y32": "Bölünebilme kuralında yalnızca son basamağa bakar (3 ve 9 için rakamlar toplamını kullanmaz, 4 için son iki basamağa bakmaz).",
+  "Y33": "1'i ya da tek bileşik sayıları asal sanar; asal çarpanlara ayırmada asal olmayan çarpan yazar.",
+  "Y34": "Rasyonel ile irrasyoneli ayırırken yalnızca görünüşe bakar (kökün içindeki her sayıyı irrasyonel, uzun veya devirli ondalığı irrasyonel sanır).",
+  "Y35": "İstenen olayın olasılığı yerine tümleyeninin olasılığını verir ya da tümleyeni hesaplarken 1'den çıkarmayı unutur.",
   "Y00": "Bir strateji kullanmadan tahmin eder; belirli bir yanılgıya bağlanamaz."
 }

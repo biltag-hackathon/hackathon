@@ -65,7 +65,7 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 | 1.6 | Ücretsiz servisleri ve maliyetleri değerlendirme | TK | Devam ediyor | Cloud Run ve GPU maliyetini ölç. SIM tarifesini, otomatik SMS koşullarını ve Twilio deneme sınırlarını kontrol et. |
 | 1.7 | İki asistan için Türkçe veri kaynaklarını, lisansları ve kullanım izinlerini listeleme | Musa | Devam ediyor | [Kaynak listesi](veri/1.7-kaynaklar.md): 40 kaynak, bağlantılar ve örnek satırlar kontrol edildi. İzzet ve Temel'in incelemesi bekleniyor. |
 | 1.8 | Kısa SMS ve telefon konuşması örneklerini bulma, kişisel verileri ayıklama | Musa | Devam ediyor | İzzet'in veri isteğine göre [veri/v1](veri/v1/SURUM.md) hazırlandı: 80 soruluk soru bankası, diyalog denetleme ve bölme aracı, ses kayıt listesi. SMS ve ses diyalogları başka kaynaktan bekleniyor. Gerçek SMS örnekleri KVKK gereği kullanılmadı. |
-| 1.9 | Sınıf ve kazanıma göre ders, soru, çözüm ve yanlış cevap örnekleri toplama | Musa | Devam ediyor | [Kesirler pilot verisi](veri/1.9-ders-soru-ornekleri.md) v0.1: 1.060 soru (679 şablon, 381 Matematik.ai), 36 anlatım, 23 yanılgı kodu. Cevaplar doğrulandı. JSONL biçiminde. |
+| 1.9 | Sınıf ve kazanıma göre ders, soru, çözüm ve yanlış cevap örnekleri toplama | Musa | Devam ediyor | [Kesirler verisi](veri/1.9-ders-soru-ornekleri.md) v0.2, 2–8. sınıf: 2.120 soru (1.623 şablon, 497 Matematik.ai), 120 anlatım (30 kazanım × 4 biçim), 36 yanılgı kodu. Cevaplar bağımsız kontrolle doğrulandı. JSONL biçiminde. |
 | 1.10 | Tekrarları ayıklama, eğitim, doğrulama ve test kümelerini ayırıp sürümleme | Musa | Devam ediyor | [v1 hazırlama aracı](veri/araclar/v1_hazirla.py): diyalogları denetler, cekirdek_id'ye göre %80/%10/%10 böler (test yalnızca özgün kayıtlar, her durumdan en az 2), [SURUM.md](veri/v1/SURUM.md) yazar. Diyaloglar gelince çalıştırılacak. |
 
 <a id="asama-2"></a>
@@ -152,8 +152,8 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 7.1 | Müfredat ve konu ilişkileri | Musa | Devam ediyor | [Kesirler bilgi haritası](veri/7.1-7.2-bilgi-haritasi.md) v0.1: 2–6. sınıf 19 öğrenme çıktısı, [JSON](veri/7.1-7.2-kesirler-bilgi-haritasi.json). Diğer temalar sırada. |
-| 7.2 | Ön koşul bilgilerini belirleme | Musa | Devam ediyor | Kesirler için 51 ön koşul ilişkisi, 48'i programın temel kabullerinden. [Bilgi haritası](veri/7.1-7.2-bilgi-haritasi.md#72--ön-koşullar) |
+| 7.1 | Müfredat ve konu ilişkileri | Musa | Devam ediyor | [Kesirler bilgi haritası](veri/7.1-7.2-bilgi-haritasi.md) v0.2: 1–8. sınıf programları tarandı; 2–8. sınıf 32 öğrenme çıktısı (24 kesir, 6 ön koşul, 2 olasılık uygulaması), [JSON](veri/7.1-7.2-kesirler-bilgi-haritasi.json). Diğer temalar sırada. |
+| 7.2 | Ön koşul bilgilerini belirleme | Musa | Devam ediyor | Kesirler için 97 ön koşul ilişkisi, 81'i programın temel kabullerinden. [Bilgi haritası](veri/7.1-7.2-bilgi-haritasi.md#72--ön-koşullar) |
 | 7.3 | Öğrenme eksikliklerini tespit etme | Temel | Bekliyor | — |
 | 7.4 | Kök neden analizi | Temel | Bekliyor | — |
 | 7.5 | Kavram yanılgılarını belirleme | Temel | Bekliyor | — |
