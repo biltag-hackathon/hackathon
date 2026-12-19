@@ -1,17 +1,15 @@
-# Graph Report - hackathon  (2026-12-19)
+# Graph Report - .  (2026-12-19)
 
 ## Corpus Check
-- 296 files · ~253,644 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 41 file(s) not represented in the graph (top: .jsonl 22, (none) 7, .xml 3)
+- cluster-only mode — file stats not available
 
 ## Summary
-- 2879 nodes · 7206 edges · 139 communities (114 shown, 25 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 278 edges (avg confidence: 0.87)
+- 2805 nodes · 6508 edges · 134 communities (116 shown, 18 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 259 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0c2c310c`
+- Built from commit: `b82bb43a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -25,8 +23,8 @@
 - workshop.ts
 - Uretici
 - optical.ts
-- app/optical.tsx
-- Text
+- dependencies
+- v1_hazirla.py
 - test_baglam.py
 - scripts
 - supabase/README.md
@@ -37,50 +35,50 @@
 - dependencies
 - 4. Biçim
 - demo_uret.py
-- screens/radar.tsx
-- cevap_kontrol.py
+- kesir_veri_uret.py
 - v1_soru_bankasi.py
-- ses_kayit_listesi.md
+- Aşama 10. Eğitim Erişim Asistanı
 - test_channels.py
 - screens/assistant.tsx
 - EşitAI RAG servisi: büyük model (uygulama ve web asistanı)
-- app/lab.tsx
+- Sanal laboratuvar
 - use-lab.ts
 - 15.8 Uçtan uca öğrenci ve öğretmen senaryoları
-- web-booklets.mjs
-- EşitAI
+- start-supabase.mjs
+- TK
 - web-classes.mjs
-- useLab
-- account.ts
-- art.ts
-- screens/optical.tsx
-- 1.9-ders-soru-ornekleri.md
+- EşitAI
+- poll
+- screens/account.tsx
+- useSharedPlans
+- Ekip yol haritası
 - EşitAI – Yapay Zekâ Destekli Eğitim Eşitliği Platformu
 - screens/knowledge-map.tsx
-- app/workshop.tsx
-- package.json
-- ref_react
+- public.profiles
+- devDependencies
+- public.my_courses
+- screens/lab.tsx
 - kesir
 - radar.ts
 - access.py
-- screens/access.tsx
-- useDesk
-- channels.py
-- use-optical.ts
+- package.json
+- propose
+- sms
+- Çevrimdışı öncelikli çalışma planı
 - screens/materials.tsx
 - local-accounts.mjs
 - lab.py
 - screens/access.tsx
-- EsitSmsModule.kt
-- README.md
-- json
-- useStudy
-- mobile/package.json
+- public.courses
+- web-workshop.mjs
+- telefon_servis.py
+- Aşama 11. Cihazsız eğitim sistemi
+- dependencies
 - library.ts
-- ondalik
-- EsitVideoModule.kt
-- expo
+- expo-image-manipulator
 - src/index.ts
+- expo
+- reader.ts
 - compilerOptions
 - page.tsx
 - lab-figure.ts
@@ -89,459 +87,453 @@
 - materials.ts
 - web/package.json
 - guvenlik.py
-- time
-- BellekDeposu
-- materials.py
+- studio-art.ts
+- sms_asistani.py
+- Temel
 - radar.mjs
 - test_sms_asistani.py
-- useSource
+- booklets.mjs
 - knowledge.ts
-- screens/reader.tsx
+- react
 - assistant.ts
-- test_materials.py
-- .baglam
+- web-materials.mjs
+- SmsAsistani
 - game-scene.tsx
 - web-reader.mjs
-- web-screens.mjs
-- tanilama_ve_ayrim.py
-- useLearning
+- Test ve optimizasyon
+- expo-file-system
+- Aşama 5. Dinamik öğrenci profili
 - 1.7 | Türkçe veri kaynakları
-- useAssistant
-- useOptical
-- EsitVideoModule.swift
-- sms_asistani.py
+- 20261219150000_skill_maps.sql
+- expo-crypto
+- EsitSmsModule
+- model_istemci.py
 - learning.ts
 - bookletPDF
-- useLibrary
+- metro.config.js
 - courses.mjs
 - 7.1–7.2 | Kesirler bilgi haritası (1–8. sınıf)
-- useGames
-- controls
-- use-materials.ts
+- expo-image-picker
 - main.py
 - sms-telefon-asistani/README.md
-- channel_assistant.py
-- re
-- app/courses.tsx
+- channels.py
+- Fraction
+- use-materials.ts
 - OpticalCamera
-- Receiver
-- Listener
-- EşitAI veri v1 — sürüm notu
+- expo
+- mobile/package.json
 - TelefonAsistani
-- diyalog_uret.py
-- kesirler_64582212.md
-- listen
-- AGENTS.md
+- tts.py
+- expo-document-picker
 - mobile/tsconfig.json
-- anlam
-- bolunmus
-- karsilastir
-- BENIOKU.md
-- Kesirler örnek dosyası DOCX
+- @react-three/fiber
 - baseline.py
-- Kesirler örnek dosyası PDF
-- Kesirler örnek dosyası PPTX
+- react-native-svg
+- local-env.mjs
 - esitai-api
-- numpy
-- screens/account.tsx
+- yeniden_ornekle
+- iOS hesap testi
 - Bolutleyici
-- app/studio.tsx
+- games.ts
+- ses_araclari.py
+- @esitai/shared
+- BaseModel
+- post
 - 1.9 | Kesirler ders, soru, çözüm ve yanlış cevap örnekleri (1–8. sınıf)
 - calistir.sh
-- RagServisi
+- Protocol
 
 ## God Nodes (most connected - your core abstractions)
-1. `Text()` - 84 edges
+1. `TK` - 116 edges
 2. `Uretici` - 76 edges
 3. `scripts` - 50 edges
-4. `Depo` - 36 edges
-5. `Student()` - 32 edges
-6. `useLab()` - 32 edges
-7. `Student()` - 30 edges
-8. `RagServisi` - 28 edges
-9. `useAssistant()` - 25 edges
-10. `react-native` - 24 edges
+4. `Depo` - 35 edges
+5. `RagServisi` - 28 edges
+6. `15.8 Uçtan uca öğrenci ve öğretmen senaryoları` - 27 edges
+7. `Temel` - 27 edges
+8. `Ekip yol haritası` - 24 edges
+9. `ham()` - 22 edges
+10. `EşitAI` - 22 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `4.10 `genel/ogretmen_odevleri.jsonl` ve `genel/rag_sorulari.jsonl`` --references--> `Odev`  [INFERRED]
-  ai/VERI_ISTEGI_GENEL_ASISTAN.md → ai/rag/esitai_rag/depo.py
-- `Henüz yok` --references--> `Depo`  [INFERRED]
-  ai/rag/README.md → ai/rag/esitai_rag/depo.py
-- `bookletPDF()` --ilgili uygulama--> `Örnek kitapçık ve yanıt sayfası`  [EXTRACTED]
-  packages/shared/src/book-pdf.ts → output/pdf/EsitAI-ornek-kitapcik.pdf
-- `Gerilemeler ve açık noktalar` --references--> `denetle()`  [INFERRED]
-  sms-telefon-asistani/degerlendirme/COLAB_DENEME_1.md → sms-telefon-asistani/asistan/guvenlik.py
-- `Puanlama kuralları` --references--> `esdeger_mi()`  [INFERRED]
-  veri/demo/README.md → veri/araclar/cevap_kontrol.py
+- `sms()` --references--> `Kayıt alanları`  [INFERRED]
+  backend/channels.py → veri/1.9-ders-soru-ornekleri.md
+- `sms()` --references--> `Puanlama kuralları`  [INFERRED]
+  backend/channels.py → veri/demo/README.md
+- `sms()` --references--> `Ham diyalog dosyaları buraya`  [INFERRED]
+  backend/channels.py → veri/v1/ham/BENIOKU.md
+- `gemini:demo` --references--> `Yapay zekâ: Gemini API`  [EXTRACTED]
+  package.json → README.md
+- `EsitSmsModule` --uygulama kaydı--> `10.10 Android SMS izinlerini ve Google Play uygunluğunu gerçek cihaz prototipiyle değerlendirme`  [EXTRACTED]
+  apps/mobile/modules/esit-sms/android/src/main/java/expo/modules/esitsms/EsitSmsModule.kt → EsitAI-Ekip-Yol-Haritasi.md
 
 ## Import Cycles
-- None detected.
+- 3-file cycle: `packages/shared/src/assistant.ts -> packages/shared/src/index.ts -> packages/shared/src/knowledge.ts -> packages/shared/src/assistant.ts`
+- 3-file cycle: `packages/shared/src/index.ts -> packages/shared/src/reader.ts -> packages/shared/src/learning.ts -> packages/shared/src/index.ts`
+- 3-file cycle: `packages/shared/src/index.ts -> packages/shared/src/library.ts -> packages/shared/src/learning.ts -> packages/shared/src/index.ts`
+- 4-file cycle: `packages/shared/src/access.ts -> packages/shared/src/assistant.ts -> packages/shared/src/index.ts -> packages/shared/src/knowledge.ts -> packages/shared/src/access.ts`
+- 4-file cycle: `packages/shared/src/assistant.ts -> packages/shared/src/learning.ts -> packages/shared/src/index.ts -> packages/shared/src/knowledge.ts -> packages/shared/src/assistant.ts`
+- 4-file cycle: `packages/shared/src/evaluation.ts -> packages/shared/src/learning.ts -> packages/shared/src/index.ts -> packages/shared/src/knowledge.ts -> packages/shared/src/evaluation.ts`
+- 5-file cycle: `packages/shared/src/access.ts -> packages/shared/src/assistant.ts -> packages/shared/src/learning.ts -> packages/shared/src/index.ts -> packages/shared/src/knowledge.ts -> packages/shared/src/access.ts`
+- 5-file cycle: `packages/shared/src/assistant.ts -> packages/shared/src/evaluation.ts -> packages/shared/src/learning.ts -> packages/shared/src/index.ts -> packages/shared/src/knowledge.ts -> packages/shared/src/assistant.ts`
 
-## Communities (139 total, 25 thin omitted)
+## Communities (134 total, 18 thin omitted)
 
 ### Community 0 - "api.py"
-Cohesion: 0.09
-Nodes (24): AramaIstegi, BaglamCikti, BelgeCikti, CevapCikti, CevapIstegi, dosyadan_metin(), EslesenSoruCikti, _kaynak() (+16 more)
+Cohesion: 0.11
+Nodes (28): AramaIstegi, BaglamCikti, BelgeCikti, CevapCikti, CevapIstegi, dosyadan_metin(), EslesenSoruCikti, _kaynak() (+20 more)
 
 ### Community 1 - "EşitAI | Ekip yol haritası"
 Cohesion: 0.09
-Nodes (22): 10. Eğitim Erişim Asistanı, 11. Cihazsız eğitim sistemi, 12. Erişilebilir eğitim, 13. Öğretmen paneli ve Eşitsizlik Radarı, 14. Sanal laboratuvar, 15. Test ve optimizasyon, 16. Hackathon hazırlığı, 1. Proje analizi ve planlama (+14 more)
+Nodes (21): 10. Eğitim Erişim Asistanı, 11. Cihazsız eğitim sistemi, 12. Erişilebilir eğitim, 13. Öğretmen paneli ve Eşitsizlik Radarı, 14. Sanal laboratuvar, 15. Test ve optimizasyon, 16. Hackathon hazırlığı, 1. Proje analizi ve planlama (+13 more)
 
 ### Community 2 - "test_paper.py"
-Cohesion: 0.23
-Nodes (12): align(), digit_choice(), normalized(), scan(), teacher(), templates(), upload(), jpg() (+4 more)
+Cohesion: 0.19
+Nodes (18): local_auth(), require_role(), student(), align(), digit_choice(), normalized(), post, In-memory reader for EşitAI's second A4 page. No automatic grade writes. (+10 more)
 
 ### Community 3 - "test_telefon.py"
-Cohesion: 0.15
-Nodes (14): Cozum, SessizTTS, asistan(), _konusma_cerceveleri(), _konusmayi_al(), SahteSTT, test_duyulamayinca_iki_denemede_kapatir(), test_karsilama_evet_soru_sorar() (+6 more)
+Cohesion: 0.18
+Nodes (15): Cozum, asistan(), _konusma_cerceveleri(), _konusmayi_al(), Telefon asistanı testleri (model, STT ve TTS sahte)., Asistanın bir konuşmasını (media... mark) okur, mark adını döndürür., SahteSTT, test_duyulamayinca_iki_denemede_kapatir() (+7 more)
 
 ### Community 4 - "screens/booklets.tsx"
-Cohesion: 0.10
-Nodes (35): Booklets(), device, Panel(), pick(), Props, Review(), s, ui() (+27 more)
+Cohesion: 0.16
+Nodes (22): device, Panel(), pick(), Props, Review(), s, ui(), Panel() (+14 more)
 
 ### Community 5 - "on_kontrol.py"
-Cohesion: 0.12
-Nodes (12): degerlendir(), Degerlendirme, kesir_bul(), _ortak(), sadele(), _sayilastir(), _soz_sayi(), aciklama() (+4 more)
+Cohesion: 0.15
+Nodes (18): parametrize, degerlendir(), Degerlendirme, katla(), kesir_bul(), _ortak(), Öğrenci cevabını modelden önce kural tabanlı değerlendirir. Baseline'da model…, Sistem istemine eklenecek tek satırlık karar notu. (+10 more)
 
 ### Community 6 - "workshop.ts"
-Cohesion: 0.12
-Nodes (33): restoreLab(), useWorkshop(), filter(), mixAgain(), pour(), remove(), retry(), select() (+25 more)
+Cohesion: 0.13
+Nodes (32): add(), benchDrawing(), repeat(), star(), svg(), vial(), blend(), Contents (+24 more)
 
 ### Community 7 - "Uretici"
-Cohesion: 0.08
-Nodes (3): ascii_sms(), ham(), Uretici
+Cohesion: 0.09
+Nodes (6): ascii_sms(), ham(), SMS için Türkçe karakterleri sadeleştirir (GSM-7, 160 karakter)., yanlislar: [(cevap, yanılgı_kodu)]. Tekrar ve çakışma varsa None döner., Seçenekleri soru gövdesinde karışık sırayla yazar: 'a, b ve c'., Uretici
 
 ### Community 8 - "optical.ts"
-Cohesion: 0.14
-Nodes (21): fixture(), source(), Config, crc(), crcTable, density, broadcast(), tick() (+13 more)
+Cohesion: 0.07
+Nodes (54): c, encoder, Local, media(), nativePrepare(), nativeSink(), Optical(), reader() (+46 more)
 
-### Community 9 - "app/optical.tsx"
-Cohesion: 0.14
-Nodes (12): reader(), source(), WebMedia, webPrepare(), webSink(), Optical(), zxing-wasm@^3.1.9, boardPreset (+4 more)
+### Community 9 - "dependencies"
+Cohesion: 0.09
+Nodes (23): dependencies, @fontsource-variable/manrope, @fontsource-variable/plus-jakarta-sans, idb-keyval, lucide-react, next, react, react-dom (+15 more)
 
-### Community 10 - "Text"
-Cohesion: 0.13
-Nodes (26): lucide-react-native@^1.94.0, cache, Courses(), Library(), action(), heading(), hint(), size() (+18 more)
+### Community 10 - "v1_hazirla.py"
+Cohesion: 0.38
+Nodes (9): bol(), cumle_sayisi(), denetle(), main(), oku(), ozet(), Path, EşitAI veri v1 | Diyalogları denetler, kümelere ayırır ve SURUM.md'yi yazar… (+1 more)
 
 ### Community 11 - "test_baglam.py"
 Cohesion: 0.09
-Nodes (15): BaglamSaglayici, DosyaEslemesi, kisa_mi(), OgrenciBilgisi, rag_sorusunu_cevir(), RagIstemci, SahteRag, test_dosya_eslemesi() (+7 more)
+Nodes (24): BaglamSaglayici, DosyaEslemesi, kisa_mi(), OgrenciBilgisi, rag_sorusunu_cevir(), RagIstemci, Temel'in RAG servisine ve TK'nin öğrenci eşlemesine bağlantı. 1. Öğrenci…, SMS'e (Musa'nın kısa `soru_sms` metniyle de olabilir) ve telefona sığıyor mu?… (+16 more)
 
 ### Community 12 - "scripts"
 Cohesion: 0.04
 Nodes (50): scripts, api, build:web, channels:api, channels:check, channels:init, channels:listen, channels:pilot (+42 more)
 
 ### Community 14 - "esitai_rag/servis.py"
-Cohesion: 0.09
-Nodes (16): ara(), belge_ara(), BelgeSonucu, en_iyi_odevler(), kelime_puani(), Sonuc, soru_ara(), soru_numarasi() (+8 more)
+Cohesion: 0.08
+Nodes (40): ara(), belge_ara(), BelgeSonucu, en_iyi_odevler(), kelime_puani(), date, Sınıf filtreli hibrit arama: anlamsal benzerlik + Türkçe kök eşleşmesi., Öğrencinin sorusunu öğretmenin yüklediği sorularla eşleştirir (yalnızca o… (+32 more)
 
 ### Community 15 - "veri.py"
-Cohesion: 0.11
-Nodes (16): varsayilan_servis(), Belge, BgeM3Embedder, ortamdan_llm(), anlatim_belgeleri(), bilgi_tabanini_yukle(), BilgiHaritasi, harita_belgeleri() (+8 more)
+Cohesion: 0.10
+Nodes (32): Gerçek bge-m3 ve Musa'nın verisiyle uçtan uca deneme (büyük model asistanı).…, ESITAI_VERI: Musa'nın veri klasörü (bilgi haritası için). Bilgi tabanının…, varsayilan_servis(), Belge, Müfredat bilgi tabanındaki bir kayıt: kazanım, anlatım, soru veya kavram…, BgeM3Embedder, BAAI/bge-m3: çok dilli, Türkçeyi destekler, 1024 boyutlu vektör üretir., EşitAI RAG servisi: büyük modelin (uygulama ve web) bilgi tabanı ve öğretmen… (+24 more)
 
 ### Community 16 - "Depo"
-Cohesion: 0.13
-Nodes (5): Depo, Odev, _odev(), _ozet(), Parca
+Cohesion: 0.08
+Nodes (25): Depo, Odev, _ozet(), date, ndarray, Önceki sürümle oluşturulmuş veritabanlarını yeni sütunlarla günceller., Bir sınıfın tüm parçalarını ve vektörlerini döndürür. Başka sınıfın verisi asla…, Bir sınıfın öğretmen sorularını ve vektörlerini döndürür. Başka sınıfın sorusu… (+17 more)
 
 ### Community 17 - "test_rag.py"
-Cohesion: 0.05
-Nodes (26): OpenAIUyumluLLM, ascii_yap(), kisalt(), parcala(), BozukLLM, _jsonl(), _llm_sunucusu(), SahteLLM (+18 more)
+Cohesion: 0.04
+Nodes (39): OpenAIUyumluLLM, `dusunme`: reasoning_effort değeri. Gemma 4 gibi düşünen modeller varsayılan…, ascii_yap(), kisalt(), parcala(), SMS'in GSM-7 ile 160 karaktere sığması için Türkçe harfleri sadeleştirir., Metni cümle sınırından keserek `sinir` karaktere indirir., Metni paragraf sınırlarını koruyarak yaklaşık `hedef` karakterlik parçalara… (+31 more)
 
 ### Community 18 - "dependencies"
-Cohesion: 0.11
-Nodes (23): dependencies, base64-js@^1.5.1, mediabunny@^1.66.8, @noble/hashes@^1.8.0, pdf-lib@^1.17.1, @pdf-lib/fontkit@^1.1.1, qrcode@^1.5.4, @supabase/supabase-js@^2.120.1 (+15 more)
+Cohesion: 0.07
+Nodes (28): base64-js, mediabunny, @noble/hashes, dependencies, base64-js, mediabunny, @noble/hashes, pdf-lib (+20 more)
 
 ### Community 19 - "4. Biçim"
 Cohesion: 0.11
 Nodes (18): 1. Model ve yöntem, 2. Kapsam, 3. Veri türleri, öncelik ve kayıt sayıları, 4.10 `genel/ogretmen_odevleri.jsonl` ve `genel/rag_sorulari.jsonl`, 4.1 `soru_bankasi.jsonl` (ortak, İzzet'in biçimi ve `kazanim`), 4.2 `kavram_yanilgilari.jsonl` (ortak), 4.3 `genel/diyalog.jsonl` (ana eğitim verisi), 4.4 `genel/altin_set.jsonl` (yalnızca test, eğitime asla girmez) (+10 more)
 
 ### Community 20 - "demo_uret.py"
-Cohesion: 0.10
-Nodes (18): cevapla(), kagit(), main(), oneriler(), rng_for(), yaz(), zor_durum(), durum() (+10 more)
+Cohesion: 0.06
+Nodes (38): cevapla(), kagit(), main(), oneriler(), Sunum demosu için örnek öğrenciler, çözülmüş ön-son testler ve beklenen…, Ön testten sonra önerilen çalışma: önce ön koşullar, sonra destek gereken,…, Öğrencinin bu soruya verdiği cevap: (secenek_harfi, deger). Profildeki…, Kâğıda yazılan ifade. Açık uçlu yazan öğrenci doğru cevabı farklı geçerli… (+30 more)
 
-### Community 21 - "screens/radar.tsx"
-Cohesion: 0.13
-Nodes (21): RadarConsent(), RoomPanel(), s, RoomPanel(), TeacherPanel(), lessons, details(), fields (+13 more)
-
-### Community 22 - "cevap_kontrol.py"
-Cohesion: 0.13
-Nodes (10): _bulunma(), deger_oku(), _devirli(), duzle(), esdeger_mi(), kesir_soz(), _payda_eki(), sayi_soz() (+2 more)
+### Community 22 - "kesir_veri_uret.py"
+Cohesion: 0.07
+Nodes (43): fractions, unicodedata, _bulunma(), deger_oku(), _devirli(), duzle(), esdeger_mi(), kesir_soz() (+35 more)
 
 ### Community 23 - "v1_soru_bankasi.py"
-Cohesion: 0.14
-Nodes (14): butunden(), cikar(), deger(), denetle(), denk(), k(), kalan(), kayitlar() (+6 more)
+Cohesion: 0.10
+Nodes (27): anlam(), bolunmus(), butunden(), cikar(), deger(), denetle(), denk(), k() (+19 more)
+
+### Community 24 - "Aşama 10. Eğitim Erişim Asistanı"
+Cohesion: 0.10
+Nodes (38): Access(), Student(), access_reply(), model_lesson(), Provider boundary for İzzet. No phone number or student identity is passed., 1. Eğitim Erişim Asistanı, Uygulamada internetsiz SMS modu, Mobil testler ve kalan kontroller (+30 more)
 
 ### Community 25 - "test_channels.py"
-Cohesion: 0.12
-Nodes (23): transaction(), run_one(), call(), pin(), send(), setup(), sync(), test_call_context_pin_and_retries() (+15 more)
+Cohesion: 0.11
+Nodes (25): call(), pin(), fixture, send(), setup(), sync(), test_call_context_pin_and_retries(), test_delivery_waits_for_all_unique_parts() (+17 more)
 
 ### Community 26 - "screens/assistant.tsx"
-Cohesion: 0.17
-Nodes (19): Assistant(), button(), font(), c, c, Evaluation(), go(), Assistant() (+11 more)
+Cohesion: 0.16
+Nodes (19): Assistant(), c, c, Evaluation(), Assistant(), icons, Evaluation(), levels (+11 more)
 
 ### Community 27 - "EşitAI RAG servisi: büyük model (uygulama ve web asistanı)"
-Cohesion: 0.29
-Nodes (6): EşitAI RAG servisi: büyük model (uygulama ve web asistanı), Henüz yok, Kurulum ve çalıştırma, Tasarım kararları, Uç noktalar, Öğretmenin konu ve soru yüklemesi
+Cohesion: 0.15
+Nodes (9): Öğrenciye söylenmemesi gereken cevaplar (yardım düzeyi ipucu ya da yok olan…, Yardım düzeyine göre modele yalnızca gerekenler verilir: "yok" ise cevap ve…, _soru_metni(), EşitAI RAG servisi: büyük model (uygulama ve web asistanı), Henüz yok, Kurulum ve çalıştırma, Tasarım kararları, Uç noktalar (+1 more)
 
-### Community 28 - "app/lab.tsx"
-Cohesion: 0.16
-Nodes (23): Laboratory(), b(), f(), note(), p(), title(), useGraphics(), useTurntable() (+15 more)
+### Community 28 - "Sanal laboratuvar"
+Cohesion: 0.13
+Nodes (18): Laboratory(), Laboratory(), dateLabel(), reportLine(), restoreLab(), useLab(), Deney defteri ve paylaşım, Laboratuvar testleri (+10 more)
 
 ### Community 29 - "use-lab.ts"
-Cohesion: 0.12
-Nodes (26): Axis, Control, Experiment, guidance(), ids, instruction(), Issue, LabId (+18 more)
+Cohesion: 0.10
+Nodes (34): Axis, comparison(), Control, decimal(), Experiment, feedback(), finish(), guidance() (+26 more)
 
 ### Community 30 - "15.8 Uçtan uca öğrenci ve öğretmen senaryoları"
-Cohesion: 0.26
-Nodes (11): account(), login(), email(), id, ios(), see(), tap(), errors (+3 more)
+Cohesion: 0.19
+Nodes (15): 15.8 Uçtan uca öğrenci ve öğretmen senaryoları, account(), email(), id, ios(), see(), tap(), iOS öğrenci profili eşitleme testi (+7 more)
 
-### Community 31 - "web-booklets.mjs"
-Cohesion: 0.20
-Nodes (4): [network], dir, errors, panel()
-
-### Community 32 - "EşitAI"
-Cohesion: 0.04
-Nodes (48): Android SMS geçidi, Ağ ve eşitleme ölçümleri, Belge servisi ve çevrimdışı kullanım, Bilgi haritasını paylaşma, Cihazsız eğitim ve çalışma kitapçıkları, Deney defteri ve paylaşım, Deneyler ve ölçümler, Ders, konu ve sınıfa atama (+40 more)
+### Community 32 - "TK"
+Cohesion: 0.07
+Nodes (49): TK, LessonPanel(), img(), Student(), Guide(), simple, İlk çalışan sürüm, Kabul testi (+41 more)
 
 ### Community 33 - "web-classes.mjs"
+Cohesion: 0.22
+Nodes (8): Sınıf oluşturma ve katılım, iOS sınıf oluşturma ve kodla katılım, env, id, ios(), password, register(), tap()
+
+### Community 34 - "EşitAI"
+Cohesion: 0.12
+Nodes (26): SMS geçidi olarak Android telefon, Barındırma adayları · Cloud Run, Supabase, Model sunucusu adayları · Runpod, 10. Teknoloji kararları ve paralel geliştirme, Henüz seçilmemiş hizmetler, Sesli aramalar için ilk aday Twilio Voice, SMS geçidi olarak Android telefon, Eğitim erişim asistanı (+18 more)
+
+### Community 35 - "poll"
+Cohesion: 0.19
+Nodes (15): cache, Classrooms(), ClassCache, Classroom, displayCode(), useClassrooms(), canPoll(), poll() (+7 more)
+
+### Community 36 - "screens/account.tsx"
 Cohesion: 0.11
-Nodes (12): files, hash, paths, status, client(), config, signup(), env (+4 more)
+Nodes (17): Account(), c, Props, storage, Account(), AccountDialog(), metadata, accountClient() (+9 more)
 
-### Community 34 - "useLab"
-Cohesion: 0.15
-Nodes (16): finish(), start(), Device, same(), useLab(), answer(), changeSetting(), download() (+8 more)
+### Community 37 - "useSharedPlans"
+Cohesion: 0.40
+Nodes (9): SharedPlans(), useSharedPlans(), public.learning_profile(), public.learning_profiles, public.shared_plans(), public.update_shared_plan(), public.class_members, public.classrooms (+1 more)
 
-### Community 35 - "account.ts"
-Cohesion: 0.10
-Nodes (24): cache, Classrooms(), s, AccountDialog(), client, Booklets(), cache, Classrooms() (+16 more)
-
-### Community 36 - "art.ts"
-Cohesion: 0.14
-Nodes (6): metadata, art, cover, levels, sectors, svg()
-
-### Community 37 - "screens/optical.tsx"
+### Community 38 - "Ekip yol haritası"
 Cohesion: 0.13
-Nodes (14): c, Code(), media(), nativePrepare(), nativeSink(), Optical(), button(), font() (+6 more)
-
-### Community 38 - "1.9-ders-soru-ornekleri.md"
-Cohesion: 0.21
-Nodes (3): Bilgi haritası: öğretmen onay listesi, kontrol(), main()
+Nodes (19): Musa, Graphify, Graphify, Grafik güncellik kontrolü, Sınırlı sorgu ve kaynak doğrulama, Artımlı güncelleme, Değişiklik denetimi, Pilot kapsamı ve roller (+11 more)
 
 ### Community 39 - "EşitAI – Yapay Zekâ Destekli Eğitim Eşitliği Platformu"
-Cohesion: 0.08
-Nodes (25): 10. Teknoloji kararları ve paralel geliştirme, 1. Eğitim Erişim Asistanı, 2. Kişiselleştirilmiş Eğitim Asistanı, 3. Engelli Öğrenciler İçin Erişilebilir Eğitim, 4. Öğrenme Eksikliklerinin Tespit Edilmesi, 5. Kendini Değerlendiren Yapay Zekâ Öğretmeni, 6. Eğitim Materyallerinin Dönüştürülmesi, 7. Sanal Laboratuvar (+17 more)
+Cohesion: 0.12
+Nodes (27): 5. Kendini Değerlendiren Yapay Zekâ Öğretmeni, 7. Sanal Laboratuvar, 8. Öğretmen Paneli ve Eğitim Eşitsizliği Radarı, 9. Çevrimdışı öncelikli çalışma planı, EşitAI – Yapay Zekâ Destekli Eğitim Eşitliği Platformu, Planlı telefon görüşmeleri, Problem, Projenin Temel Farkı (+19 more)
 
 ### Community 40 - "screens/knowledge-map.tsx"
-Cohesion: 0.22
-Nodes (12): expo-sqlite@~58.0.19, client, button(), c, font(), KnowledgeMap(), f(), p() (+4 more)
+Cohesion: 0.15
+Nodes (21): button(), c, font(), KnowledgeMap(), MapReview(), states, icons, KnowledgeMap() (+13 more)
 
-### Community 41 - "app/workshop.tsx"
-Cohesion: 0.19
-Nodes (15): button(), Canvas, Stage(), svg(), Workshop(), Action, useMixFrame(), benchDrawing() (+7 more)
+### Community 41 - "public.profiles"
+Cohesion: 0.24
+Nodes (8): auth.users, scoreSync(), useIdentity(), public.create_profile, create_profile_on_signup, public.lesson_scores, public.profiles, public.sync_scores()
 
-### Community 42 - "package.json"
+### Community 42 - "devDependencies"
 Cohesion: 0.11
-Nodes (24): dependencies, three@0.180.0, devDependencies, axe-core@^4.14.1, playwright@^1.58.0, prettier@^3.6.0, supabase@^3.7.0, tsx@^4.20.0 (+16 more)
+Nodes (19): axe-core, devDependencies, axe-core, playwright, prettier, supabase, tsx, @types/qrcode (+11 more)
 
-### Community 44 - "ref_react"
-Cohesion: 0.12
-Nodes (22): config, { getDefaultConfig }, expo@~58.1.4, covers, GameCanvas(), LabCanvas(), useTurntable(), device (+14 more)
+### Community 43 - "public.my_courses"
+Cohesion: 0.27
+Nodes (13): Ders, konu ve sınıfa atama, public.assign_course(), public.course_assignments, public.course_topics, public.courses, public.create_course(), public.my_courses(), public.class_members (+5 more)
+
+### Community 44 - "screens/lab.tsx"
+Cohesion: 0.10
+Nodes (33): covers, LabCanvas(), useTurntable(), device, s, Scene(), s, Stage() (+25 more)
 
 ### Community 45 - "kesir"
-Cohesion: 0.19
-Nodes (4): Kayıt alanları, devirli(), kesir(), yuzde()
+Cohesion: 0.22
+Nodes (3): devirli(), kesir(), Devirli ondalık gösterim: devreden kısım tekrarlanıp '...' ile biter (2/3 ->…
 
 ### Community 46 - "radar.ts"
-Cohesion: 0.09
-Nodes (35): room(), Topic, methods, Access, basic(), constrained(), Field, gaps() (+27 more)
+Cohesion: 0.05
+Nodes (79): controls(), RadarConsent(), RoomPanel(), s, TeacherPanel(), Bar(), RadarConsent(), RoomPanel() (+71 more)
 
 ### Community 47 - "access.py"
-Cohesion: 0.11
-Nodes (19): consent(), disable(), Input, local_auth(), outbound_enabled(), pilot(), require_role(), Schedule (+11 more)
+Cohesion: 0.18
+Nodes (23): blocked(), consent(), disable(), enabled(), enqueue(), exchange(), get_event(), Input (+15 more)
 
-### Community 48 - "screens/access.tsx"
-Cohesion: 0.16
-Nodes (12): direct(), EsitSmsModule, inbox, Access(), b(), f(), p(), title() (+4 more)
+### Community 48 - "package.json"
+Cohesion: 0.22
+Nodes (8): dependencies, three, name, private, workspaces, apps/*, packages/*, three
 
-### Community 50 - "channels.py"
-Cohesion: 0.15
-Nodes (26): blocked(), enabled(), enqueue(), exchange(), get_event(), latest(), normalize(), stop() (+18 more)
+### Community 49 - "propose"
+Cohesion: 0.19
+Nodes (13): propose(), useBookHistory(), useDesk(), public.book_desk(), public.booklets, public.my_booklets(), public.paper_learners, public (+5 more)
 
-### Community 52 - "use-optical.ts"
+### Community 50 - "sms"
 Cohesion: 0.14
-Nodes (10): encoder, Local, Info, Reading, Sink, Source, Asset, Engine (+2 more)
+Nodes (24): ask(), base(), deliver(), dialogue(), digest(), end(), prepare_sms(), Claim exactly once. Uncertain network outcomes require reconciliation. (+16 more)
+
+### Community 52 - "Çevrimdışı öncelikli çalışma planı"
+Cohesion: 0.14
+Nodes (14): Hesap ve sınıf · bağlantı gereksinimleri, Öğrenci profili · bağlantı gereksinimleri, Ders ve sohbet · bağlantı gereksinimleri, Kişiselleştirme ve telafi · bağlantı gereksinimleri, Test ve ödev · bağlantı gereksinimleri, Bilgi haritası · bağlantı gereksinimleri, Öğretim yöntemini değerlendirme · bağlantı gereksinimleri, Erişilebilirlik · bağlantı gereksinimleri (+6 more)
 
 ### Community 53 - "screens/materials.tsx"
-Cohesion: 0.14
-Nodes (12): c, Layout, speech, MaterialReader(), SourceEditor(), speech, formats, variants (+4 more)
+Cohesion: 0.12
+Nodes (24): c, elements(), Layout, MaterialReader(), SourceEditor(), speech, MaterialReader(), SourceEditor() (+16 more)
 
 ### Community 54 - "local-accounts.mjs"
-Cohesion: 0.09
-Nodes (21): answers, args, mine(), ok(), paper, post, account(), client() (+13 more)
+Cohesion: 0.11
+Nodes (17): 15.4 Güvenlik testleri, post, account(), client(), env, args, material, ok() (+9 more)
 
 ### Community 55 - "lab.py"
-Cohesion: 0.18
-Nodes (4): guide(), pack(), Query, question()
+Cohesion: 0.22
+Nodes (10): guide(), pack(), BaseModel, post, Query, question(), Optional extension cards and a replaceable guide. The base lab runs locally., get (+2 more)
 
 ### Community 56 - "screens/access.tsx"
-Cohesion: 0.09
-Nodes (22): device, Channel, channels, Command, delays, empty, Feed, mergeEvents() (+14 more)
+Cohesion: 0.11
+Nodes (29): direct(), EsitSmsModule, inbox, c, device, useStudentAccess(), Access(), device (+21 more)
 
-### Community 58 - "README.md"
-Cohesion: 0.14
-Nodes (11): Manrope yazı tipi lisansı, playwright, checkpoint(), errors, open(), errors, press(), student() (+3 more)
+### Community 58 - "web-workshop.mjs"
+Cohesion: 0.50
+Nodes (3): click(), errors, open()
 
-### Community 59 - "json"
-Cohesion: 0.10
-Nodes (18): valid_pin(), asistan_sms(), imza_dogru(), _isle_ve_gonder(), OgrenciGirdi, saglik(), sms_gonder(), SmsGirdi (+10 more)
-
-### Community 60 - "useStudy"
-Cohesion: 0.15
-Nodes (7): Speaker, useNarration(), play(), advance(), useStudy(), apply(), toggle()
-
-### Community 61 - "mobile/package.json"
+### Community 59 - "telefon_servis.py"
 Cohesion: 0.05
-Nodes (54): dependencies, @esitai/shared@*, expo-asset@~58.0.21, expo-camera@~58.0.15, expo-crypto@~58.0.9, expo-document-picker@~58.0.5, expo-file-system@~58.0.18, expo-font@^58.0.12 (+46 more)
+Nodes (47): Ödevlerin ve vektör parçalarının SQLite deposu. Prototip için yerel SQLite…, asyncio, BackgroundTasks, base64, collections, hashlib, hmac, json (+39 more)
+
+### Community 60 - "Aşama 11. Cihazsız eğitim sistemi"
+Cohesion: 0.14
+Nodes (27): 4. Öğrenme Eksikliklerinin Tespit Edilmesi, 6. Eğitim Materyallerinin Dönüştürülmesi, Aynı sınıfta tek kaynaktan farklı dersler, Cihazı olmayan öğrenciler için kişisel çalışma kitapçığı, Kişisel bilgi haritası ve eksikliğin kaynağını araştırma, Eğitim Materyallerinin Dönüştürülmesi, Aynı sınıfta tek kaynaktan farklı dersler, Ortak öğrenme hedefi (+19 more)
+
+### Community 61 - "dependencies"
+Cohesion: 0.06
+Nodes (35): dependencies, expo-asset, expo-camera, expo-font, expo-gl, @expo-google-fonts/plus-jakarta-sans, expo-keep-awake, expo-media-library (+27 more)
 
 ### Community 62 - "library.ts"
-Cohesion: 0.12
+Cohesion: 0.14
 Nodes (22): Course, coursesFor(), curriculum, gradeLevel(), grades, Item, [M, F, T, E, S, K, H, I], plan (+14 more)
 
-### Community 63 - "ondalik"
+### Community 64 - "src/index.ts"
 Cohesion: 0.12
-Nodes (4): ek(), ondalik(), _son_sozcuk(), sonlu_mu()
+Nodes (19): files, hash, paths, add(), boot(), App, createLearningApp(), mergeScores() (+11 more)
 
 ### Community 65 - "expo"
-Cohesion: 0.25
-Nodes (7): expo, name, plugins, scheme, slug, userInterfaceStyle, version
+Cohesion: 0.14
+Nodes (13): expo, name, plugins, scheme, slug, userInterfaceStyle, version, expo-sharing (+5 more)
 
-### Community 66 - "src/index.ts"
+### Community 66 - "reader.ts"
 Cohesion: 0.12
-Nodes (26): boot(), createLearningApp(), connect(), start(), sync(), mergeScores(), score(), Screen (+18 more)
+Nodes (28): Props, ReaderSettings(), s, speaker, ui(), ReaderSettings(), speaker, Lesson (+20 more)
 
 ### Community 67 - "compilerOptions"
-Cohesion: 0.11
-Nodes (17): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+9 more)
+Cohesion: 0.08
+Nodes (25): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+17 more)
 
 ### Community 68 - "page.tsx"
-Cohesion: 0.11
-Nodes (26): Access(), useStudentAccess(), Account(), Assistant, Classrooms, Home(), img(), KnowledgeMap (+18 more)
+Cohesion: 0.14
+Nodes (18): Assistant, Classrooms, KnowledgeMap, Laboratory, LearnerProfile, Optical, TeacherPanel, Canvas (+10 more)
 
 ### Community 69 - "lab-figure.ts"
-Cohesion: 0.42
-Nodes (7): diagram(), sun(), times(), useFrameTime(), measure(), Run, values()
+Cohesion: 0.21
+Nodes (15): Sanal Laboratuvar, diagram(), sun(), times(), useFrameTime(), measure(), Run, values() (+7 more)
 
 ### Community 70 - "student.tsx"
-Cohesion: 0.16
-Nodes (20): TeacherPanel(), App(), c, db, Optical(), Session(), Student(), wash (+12 more)
+Cohesion: 0.14
+Nodes (19): App(), c, db, Optical(), wash, c, CourseCards(), Games() (+11 more)
 
 ### Community 71 - "evaluation.ts"
-Cohesion: 0.22
-Nodes (20): fresh(), mark(), pair(), prefs, Answer, begin(), correct(), delay (+12 more)
+Cohesion: 0.18
+Nodes (26): fresh(), mark(), pair(), prefs, restore(), Turn, Answer, begin() (+18 more)
 
 ### Community 72 - "materials.ts"
-Cohesion: 0.23
-Nodes (14): material, topic, activities, Extraction, fractionIndex(), ignore, instructions, levelForMaterial() (+6 more)
+Cohesion: 0.11
+Nodes (27): convert(), extract(), office(), paragraphs(), pdf(), post, Read text only. Uploaded documents are never written to a file., material (+19 more)
 
 ### Community 73 - "web/package.json"
-Cohesion: 0.07
-Nodes (38): dependencies, @esitai/shared@*, @fontsource-variable/manrope@^5.2.0, @fontsource-variable/plus-jakarta-sans@^5.3.1, idb-keyval@^6.2.2, lucide-react@^1.0.0, next@16.5.3, react@19.3.0 (+30 more)
+Cohesion: 0.13
+Nodes (14): devDependencies, serve, @types/node, @types/react-dom, name, private, scripts, build (+6 more)
 
 ### Community 74 - "guvenlik.py"
-Cohesion: 0.09
-Nodes (19): cevap_bicimleri(), cevap_sizdi_mi(), cozum_acikla(), denetle(), gsm7_mi(), kisalt(), sms_metni(), sms_parca_sayisi() (+11 more)
+Cohesion: 0.13
+Nodes (23): cevap_bicimleri(), cevap_sizdi_mi(), cozum_acikla(), denetle(), gsm7_mi(), kisalt(), Model çıktısı için son süzgeç ve modelsiz yedek cevaplar. Model ne üretirse…, Mesajın kaç SMS'e bölüneceği (GSM-7: 160/153, UCS-2: 70/67). (+15 more)
 
-### Community 75 - "time"
-Cohesion: 0.20
-Nodes (6): main(), EmaTTS, _gonder_http(), main(), ogrenci_sesleri(), sms()
+### Community 75 - "studio-art.ts"
+Cohesion: 0.19
+Nodes (9): palette, gameArt, gameDrawing(), labArt, libraryArt, repeat(), star(), svg() (+1 more)
 
-### Community 77 - "materials.py"
-Cohesion: 0.18
-Nodes (5): convert(), extract(), office(), paragraphs(), pdf()
+### Community 76 - "sms_asistani.py"
+Cohesion: 0.11
+Nodes (14): Senaryolu SMS sohbeti: öğrenci mesajlarını sırayla gönderir, asistanın…, EşitAI SMS (10.2) ve telefon (10.3) erişim asistanı çekirdeği., varsayilan_model(), BellekDeposu, Oturum, 10.2 SMS üzerinden yapay zekâ iletişimi: tek giriş noktası SmsAsistani.isle().…, soru_bankasi_yukle(), 10.3 Telefonda sesli diyalog akışı ve bağlam takibi. Arama durumları: karsilama… (+6 more)
+
+### Community 77 - "Temel"
+Cohesion: 0.17
+Nodes (21): Temel, 2. Kişiselleştirilmiş Eğitim Asistanı, Dinamik öğrenci profili, Kişiselleştirilmiş Eğitim Asistanı, Eğitime dönüş için telafi programı, Dinamik öğrenci profili, delay, exampleFor() (+13 more)
 
 ### Community 78 - "radar.mjs"
-Cohesion: 0.29
-Nodes (8): args, change(), first(), join(), ok(), post, read(), settings
+Cohesion: 0.31
+Nodes (9): args, change(), deny(), first(), join(), ok(), post, read() (+1 more)
 
 ### Community 79 - "test_sms_asistani.py"
-Cohesion: 0.25
-Nodes (15): SahteModel, _soruya_getir(), test_asistan_ciktisi_hep_tek_sms(), test_ayni_mesaj_kimligi_iki_kez_puanlanmaz(), test_dogru_cevapta_sonraki_soru_gelir(), test_dur_ve_yeniden_basla(), test_ilk_mesaj_soru_verir(), test_model_kapaliyken_yedek_cevap() (+7 more)
+Cohesion: 0.18
+Nodes (20): Exception, ModelHatasi, KapaliModel, SMS asistanı testleri: python -m pytest testler -q, SahteModel, _soruya_getir(), test_asistan_ciktisi_hep_tek_sms(), test_ayni_mesaj_kimligi_iki_kez_puanlanmaz() (+12 more)
 
-### Community 80 - "useSource"
-Cohesion: 0.19
-Nodes (10): draftFrom(), extractFile(), sectionsFor(), sentences(), SourceFile, useSource(), load(), prepare() (+2 more)
+### Community 80 - "booklets.mjs"
+Cohesion: 0.25
+Nodes (8): room(), answers, args, desk(), mine(), ok(), paper, share()
 
 ### Community 81 - "knowledge.ts"
-Cohesion: 0.08
-Nodes (28): icons, KnowledgeMap(), MapReview(), store, RadarConsent(), add(), AccessEvent, analyze() (+20 more)
-
-### Community 82 - "screens/reader.tsx"
-Cohesion: 0.20
-Nodes (10): LessonPanel(), p(), Props, ReaderSettings(), s, speaker, ui(), b() (+2 more)
+Cohesion: 0.16
+Nodes (23): b, p, AccessEvent, Book, Draft, notes, outcome(), Pupil (+15 more)
 
 ### Community 83 - "assistant.ts"
-Cohesion: 0.22
+Cohesion: 0.26
 Nodes (15): Action, actions, difficulty(), exercise(), fractionReply(), interpret(), Journal, makePlan() (+7 more)
 
-### Community 84 - "test_materials.py"
-Cohesion: 0.16
-Nodes (4): send(), test_convert(), test_invalid(), test_scanned_and_encrypted()
+### Community 84 - "web-materials.mjs"
+Cohesion: 0.20
+Nodes (13): send(), test_convert(), test_invalid(), test_scanned_and_encrypted(), library, Belge servisi ve çevrimdışı kullanım, Kaynaktan kişiselleştirilmiş ders, seq (+5 more)
 
-### Community 85 - ".baglam"
-Cohesion: 0.17
-Nodes (7): KazanimBilgisi, _soru_metni(), test_baglam_ilgi_alanina_uygun_anlatimi_secer(), test_baglam_kazanim_on_kosul_anlatim_ornek_ve_yanilgi_getirir(), test_baglam_sadece_kendi_sinifinin_odevini_ekler(), test_baglam_ust_sinif_icerigini_getirmez(), test_soru_yanilgiyi_dile_getirirse_yanilgi_dogrudan_gelir()
+### Community 85 - "SmsAsistani"
+Cohesion: 0.19
+Nodes (7): main(), numara_ozeti(), ogrenci: TK'den gelen {"sinif_id", "sinif_duzeyi", "ilgi_alani"} (isteğe bağlı)., Önce çözülmemiş, kolaydan zora. TK'nin bilgi haritası bağlanınca burası…, Oturum başında bir kez: öğrenci bilgisi (TK) + RAG'dan uygun sorular + yerel…, SmsAsistani, Yanit
 
 ### Community 86 - "game-scene.tsx"
-Cohesion: 0.08
-Nodes (57): GameCanvas(), LabCanvas(), FirstFrame(), Viewport(), covers, GameCanvas(), LabCanvas(), Karışım atölyesi kapak görseli (+49 more)
+Cohesion: 0.07
+Nodes (45): GameCanvas(), Viewport(), Karışım atölyesi kapak görseli, Kütüphane kapak görseli, Basit devre kapak görseli, Küp Atölyesi kapak görseli, Serbest düşüş kapak görseli, Yaprak ve ışık kapak görseli (+37 more)
 
 ### Community 87 - "web-reader.mjs"
-Cohesion: 0.18
-Nodes (5): key(), button(), errors, tap(), violations
+Cohesion: 0.11
+Nodes (15): Erişilebilirlik testleri, Yerel doğrulama, 15.3 Erişilebilirlik testleri, client(), config, signup(), iOS sesli anlatım ve altyazı testi, iOS iki dilli erişilebilir ders testi (+7 more)
 
-### Community 88 - "web-screens.mjs"
-Cohesion: 0.33
-Nodes (5): errors, inspect(), layout(), screens, sizes
+### Community 88 - "Test ve optimizasyon"
+Cohesion: 0.12
+Nodes (20): 3. Engelli Öğrenciler İçin Erişilebilir Eğitim, Öğrenciye göre uyarlanan arayüz, Öğretmen Paneli ve Eğitim Eşitsizliği Radarı, Engelli Öğrenciler İçin Erişilebilir Eğitim, Öğrenciye göre uyarlanan arayüz, Düşük veri tüketimli görünüm, cover, Test ve optimizasyon (+12 more)
 
-### Community 89 - "tanilama_ve_ayrim.py"
-Cohesion: 0.27
-Nodes (8): ayrim_uygula(), _ciftler(), _kod_sira(), _madde(), _sira(), tanilama_uret(), uygula(), _uygun()
-
-### Community 90 - "useLearning"
-Cohesion: 0.33
-Nodes (4): Store, useLearning(), resolve(), save()
+### Community 90 - "Aşama 5. Dinamik öğrenci profili"
+Cohesion: 0.25
+Nodes (8): useLearning(), Aşama 5. Dinamik öğrenci profili, 5.1 Öğrenciyi tanıma anketi, 5.3 Teknolojik imkânlar, 5.4 Erişilebilirlik ihtiyaçları, 5.5 Akademik seviye belirleme, 5.6 Günlük çalışma kapasitesi, 5.7 Otomatik profil güncelleme
 
 ### Community 91 - "1.7 | Türkçe veri kaynakları"
 Cohesion: 0.12
-Nodes (14): 1.7 | Türkçe veri kaynakları, 1. Resmî müfredat ve MEB kaynakları, 2. Ders, soru ve çözüm kümeleri (Kişiselleştirilmiş Eğitim Asistanı), 3. Yanlış cevaplar ve kavram yanılgıları, 4. Diyalog, SMS ve konuşma (Eğitim Erişim Asistanı), 5. Genel Türkçe talimat kümeleri (destek), Nasıl kontrol edildi, Sonraki görevler için notlar (+6 more)
+Nodes (15): 1.7 İki asistan için Türkçe veri kaynaklarını, lisansları ve kullanım izinlerini listeleme, 1.7 | Türkçe veri kaynakları, 1. Resmî müfredat ve MEB kaynakları, 2. Ders, soru ve çözüm kümeleri (Kişiselleştirilmiş Eğitim Asistanı), 3. Yanlış cevaplar ve kavram yanılgıları, 4. Diyalog, SMS ve konuşma (Eğitim Erişim Asistanı), 5. Genel Türkçe talimat kümeleri (destek), Nasıl kontrol edildi (+7 more)
 
-### Community 92 - "useAssistant"
-Cohesion: 0.29
-Nodes (10): restore(), Store, useAssistant(), answer(), changeTrial(), choose(), clear(), openReview() (+2 more)
+### Community 92 - "20261219150000_skill_maps.sql"
+Cohesion: 0.33
+Nodes (6): public.clear_skill_map, public.learning_profiles, on_class_exit, on_plan_share_change, public.skill_maps, public.classrooms
 
-### Community 93 - "useOptical"
-Cohesion: 0.27
-Nodes (8): eta(), inspect(), useOptical(), dispose(), fail(), prepare(), reset(), startScan()
+### Community 94 - "EsitSmsModule"
+Cohesion: 0.14
+Nodes (10): EsitSmsModule, EsitVideoModule, Module, EsitVideoModule, AVFoundation, Context, EsitVideo Android ve iOS modül kaydı, ExpoModulesCore (+2 more)
 
-### Community 94 - "EsitVideoModule.swift"
-Cohesion: 0.29
-Nodes (4): EsitVideoModule, AVFoundation, EsitVideo Android ve iOS modül kaydı, ExpoModulesCore
-
-### Community 95 - "sms_asistani.py"
-Cohesion: 0.06
-Nodes (15): load_env(), main(), _env_dosyasi(), ModelHatasi, OpenAIIstemci, _ortam(), _ortam_anahtar(), varsayilan_model() (+7 more)
+### Community 95 - "model_istemci.py"
+Cohesion: 0.14
+Nodes (10): _env_dosyasi(), OpenAIIstemci, _ortam(), _ortam_anahtar(), OpenAI uyumlu sohbet uç noktası istemcisi (vLLM, llama.cpp llama-server,…, Sunucusuz deneme için: llama-cpp-python ile GGUF dosyasını süreç içinde…, ESITAI_MODEL_<ad> yoksa ESITAI_LLM_<ad karşılığı> (Temel'in adları)., Depo kökündeki .env'den GEMINI_* ayarlarını okur (gerçek ortam değişkenleri… (+2 more)
 
 ### Community 96 - "learning.ts"
-Cohesion: 0.10
-Nodes (37): Button(), Choices(), LearnerProfile(), s, SharedPlans(), size(), Choices(), LearnerProfile() (+29 more)
+Cohesion: 0.11
+Nodes (37): client, cache, Classrooms(), s, Choices(), LearnerProfile(), s, SharedPlans() (+29 more)
 
 ### Community 97 - "bookletPDF"
-Cohesion: 0.28
-Nodes (7): Örnek kitapçık ve yanıt sayfası, bookletPDF(), box(), paragraph(), text(), title(), Store
-
-### Community 98 - "useLibrary"
-Cohesion: 0.18
-Nodes (3): useLibrary(), comparable(), fits()
+Cohesion: 0.21
+Nodes (11): Booklets(), Booklets(), device, Örnek kitapçık ve yanıt sayfası, Manrope yazı tipi lisansı, bookletPDF(), Cihazsız eğitim ve çalışma kitapçıkları, Kitapçık kurulumu ve testleri (+3 more)
 
 ### Community 99 - "courses.mjs"
 Cohesion: 0.33
@@ -551,109 +543,101 @@ Nodes (5): args, list(), ok(), [room], topics
 Cohesion: 0.29
 Nodes (7): 7.1–7.2 | Kesirler bilgi haritası (1–8. sınıf), 7.1 | Öğrenme çıktıları, 7.2 | Ön koşullar, Ekip için notlar, Harita, Kaynak, Sonraki adımlar
 
-### Community 101 - "useGames"
-Cohesion: 0.31
-Nodes (7): useGames(), choose(), play(), reset(), run(), succeed(), visit()
-
-### Community 102 - "controls"
-Cohesion: 0.47
-Nodes (9): controls(), b(), bar(), font(), h(), p(), Bar(), percent() (+1 more)
-
-### Community 103 - "use-materials.ts"
-Cohesion: 0.32
-Nodes (6): Course, Library, Mode, Room, Material, Topic
-
 ### Community 104 - "main.py"
-Cohesion: 0.09
-Nodes (18): _env_dosyasi(), access_reply(), model_lesson(), ask(), enabled(), one_line(), example(), ExampleRequest (+10 more)
+Cohesion: 0.17
+Nodes (13): example(), ExampleRequest, general(), BaseModel, post, Sample assistants. Account data and progress are handled by Supabase., Gemini writes the explanation; the reviewed sample is the reference and…, teach() (+5 more)
 
 ### Community 105 - "sms-telefon-asistani/README.md"
-Cohesion: 0.10
-Nodes (17): 10.18 Başlangıç performansı (ince ayar öncesi), Bulgular, İnce ayar sonrası hedef (10.19), Colab deneme 1: LoRA hattı (36 örnek, T4), Gerilemeler ve açık noktalar, Sonraki adım, T4 süreleri, Önce / sonra (kural tabanlı puanlama, açgözlü çözümleme) (+9 more)
+Cohesion: 0.11
+Nodes (14): 10.18 Başlangıç performansı (ince ayar öncesi), Bulgular, İnce ayar sonrası hedef (10.19), Colab deneme 1: LoRA hattı (36 örnek, T4), Gerilemeler ve açık noktalar, Sonraki adım, T4 süreleri, Önce / sonra (kural tabanlı puanlama, açgözlü çözümleme) (+6 more)
 
-### Community 106 - "channel_assistant.py"
+### Community 106 - "channels.py"
+Cohesion: 0.06
+Nodes (32): _env_dosyasi(), OpenAI uyumlu sohbet istemcisi. Aynı istemci; yerelde Ollama…, Depo kökündeki .env'den GEMINI_* ayarlarını okur (gerçek ortam değişkenleri…, context(), engines(), Bridge to the team's local SMS and telephone dialogue engines, without a second…, sms_reply(), voice_reply() (+24 more)
+
+### Community 107 - "Fraction"
+Cohesion: 0.12
+Nodes (16): Random, Nasıl doğrulandı, deger(), dogrula(), dogrula_02(), dolgu_secenek(), _fr(), ondalik() (+8 more)
+
+### Community 108 - "use-materials.ts"
+Cohesion: 0.11
+Nodes (24): cache, Courses(), Props, s, client, cache, Courses(), Library() (+16 more)
+
+### Community 112 - "mobile/package.json"
 Cohesion: 0.29
-Nodes (6): call_lock(), context(), engines(), sms_reply(), voice_reply(), VoiceTurn
-
-### Community 107 - "re"
-Cohesion: 0.13
-Nodes (16): acik_uclu_ekle(), cevap_bicimi(), deger(), dogrula(), dogrula_02(), dolgu_secenek(), _fr(), kabul_listesi() (+8 more)
-
-### Community 108 - "app/courses.tsx"
-Cohesion: 0.15
-Nodes (12): cache, Courses(), Library(), MaterialReader, Props, SourceEditor, blank(), CourseCache (+4 more)
-
-### Community 112 - "EşitAI veri v1 — sürüm notu"
-Cohesion: 0.33
-Nodes (5): Bilinen eksikler, Dosyalar, Düzeltme yaparken, EşitAI veri v1 — sürüm notu, İçerik
+Nodes (6): main, name, private, scripts, start, version
 
 ### Community 113 - "TelefonAsistani"
-Cohesion: 0.21
-Nodes (6): Arama, ses_soru_metni(), SesYaniti, TelefonAsistani, Telefon asistanı (10.3, 10.4, 10.5), test_telefon_odev_evetten_sonra_okunur_ve_rag_sorusu_sorulur()
+Cohesion: 0.13
+Nodes (12): Arama, Bağlam burada BİR KEZ çekilir: öğrenci bilgisi (TK), soru planı (RAG + banka),…, Telefonda okunacak soru: şıklar kısa, sayılar TTS'te sözle okunur., ses_soru_metni(), SesYaniti, TelefonAsistani, Colab'da ince ayar (10.19), Klasörler (+4 more)
 
-### Community 114 - "diyalog_uret.py"
-Cohesion: 0.15
-Nodes (13): kesir_soz(), konusma_metni(), sayi_soz(), diyalog(), gecerli_mi(), ilk_cumle(), ipucu_yanlis(), main() (+5 more)
-
-### Community 116 - "listen"
-Cohesion: 1.00
-Nodes (3): listen(), fail(), next()
+### Community 114 - "tts.py"
+Cohesion: 0.18
+Nodes (11): EmaTTS, kesir_soz(), konusma_metni(), 10.5 Metni konuşmaya çevirme: EMA Lightning (Apache 2.0, Türkçe, 8,6M…, 3, 12 -> 'on ikide üç' (Türkçede kesir paydadan başlayarak okunur)., Telefonda okunacak metin: kesirler ve sayılar sözle, şık harfleri ve işaretler…, 48 kHz float32 parçalar üretir (ilk parça ~1 sn)., Testler için: okunacak metnin yaklaşık süresi kadar sessizlik (saniyede ~14… (+3 more)
 
 ### Community 118 - "mobile/tsconfig.json"
 Cohesion: 0.40
 Nodes (4): compilerOptions, strict, extends, expo/tsconfig.base
 
+### Community 120 - "@react-three/fiber"
+Cohesion: 0.50
+Nodes (4): @react-three/fiber, @react-three/fiber, @react-three/fiber, @react-three/fiber
+
 ### Community 125 - "baseline.py"
 Cohesion: 0.06
-Nodes (22): calistir(), HF, LlamaCpp, main(), oku(), OpenAIUyumlu, Referans, veri_yukle() (+14 more)
+Nodes (39): baseline, calistir(), HF, LlamaCpp, main(), oku(), OpenAIUyumlu, Başlangıç (baseline) değerlendirmesi: modeli diyalog örneklerinde çalıştırır ve… (+31 more)
 
-### Community 134 - "numpy"
+### Community 134 - "yeniden_ornekle"
 Cohesion: 0.17
-Nodes (12): AkisSeyreltici, _alcak_geciren(), mulaw_coz(), mulaw_kodla(), wav_oku(), wav_yaz(), yeniden_ornekle(), main() (+4 more)
+Nodes (10): AkisSeyreltici, _alcak_geciren(), Kaiser pencereli sinc alçak geçiren FIR. kesim: Nyquist'e oranla (0-1)., Örtüşmesiz (anti-aliasing) yeniden örnekleme: L katı ara örnek, FIR süzgeç, M…, Akış hâlinde gelen parçalar için durumlu tam sayı oranlı aşağı örnekleme (ör.…, yeniden_ornekle(), ndarray, Twilio'ya gidecek 8 kHz μ-law bayt parçaları (örtüşmesiz, parça sınırında tık… (+2 more)
 
-### Community 135 - "screens/account.tsx"
-Cohesion: 0.22
-Nodes (8): react-native-safe-area-context@^5.6.2, Account(), c, Form(), Props, storage, mark, react-native-safe-area-context
+### Community 135 - "iOS hesap testi"
+Cohesion: 0.67
+Nodes (3): Form(), Hesap testleri, iOS hesap testi
 
 ### Community 136 - "Bolutleyici"
-Cohesion: 0.15
-Nodes (5): Bolutleyici, WhisperSTT, AramaOturumu, Bilesenler, medya()
+Cohesion: 0.23
+Nodes (6): Bolutleyici, Enerji tabanlı konuşma bölütleme (VAD). 20 ms'lik çerçevelerle beslenir, bitmiş…, Konuşma bittiyse tüm konuşmayı (float32) döndürür, yoksa None., AramaOturumu, Metinleri sırayla seslendirir; sonunda bir işaret (mark) yollar., WebSocket
 
-### Community 138 - "app/studio.tsx"
-Cohesion: 0.13
-Nodes (23): Canvas, Games(), img(), Shelf, Stage(), arrows, Board, directions (+15 more)
+### Community 138 - "games.ts"
+Cohesion: 0.21
+Nodes (14): arrows, Board, directions, GameId, games, move(), puzzle(), rounds (+6 more)
+
+### Community 141 - "ses_araclari.py"
+Cohesion: 0.24
+Nodes (10): io, mulaw_coz(), mulaw_kodla(), ndarray, Telefon sesi yardımcıları (yalnızca numpy): G.711 μ-law, yeniden örnekleme,…, μ-law baytları -> float32 [-1, 1]., float32 [-1, 1] -> μ-law baytları (G.711)., wav_oku() (+2 more)
+
+### Community 143 - "@esitai/shared"
+Cohesion: 0.50
+Nodes (4): @esitai/shared, @esitai/shared, @esitai/shared, @esitai/shared
 
 ### Community 146 - "1.9 | Kesirler ders, soru, çözüm ve yanlış cevap örnekleri (1–8. sınıf)"
-Cohesion: 0.17
-Nodes (12): 0.2'de eklenen yanılgı kodları, 0.3'te neler değişti, 1.9 | Kesirler ders, soru, çözüm ve yanlış cevap örnekleri (1–8. sınıf), Bulunan sorun: Matematik.ai'de 6. sınıf kodları, Kaynaklar, Küme ayrımı, Nasıl doğrulandı, Sonraki adımlar (+4 more)
+Cohesion: 0.10
+Nodes (18): 0.2'de eklenen yanılgı kodları, 0.3'te neler değişti, 1.9 | Kesirler ders, soru, çözüm ve yanlış cevap örnekleri (1–8. sınıf), Bulunan sorun: Matematik.ai'de 6. sınıf kodları, Kaynaklar, Kayıt alanları, Küme ayrımı, Sonraki adımlar (+10 more)
 
 ### Community 157 - "calistir.sh"
 Cohesion: 0.50
 Nodes (3): HF_HUB_DISABLE_XET, NO_PROXY, calistir.sh script
 
-### Community 161 - "RagServisi"
-Cohesion: 0.12
-Nodes (12): KokHashEmbedder, LLM, Cevap, RagServisi, _tarih_yazisi(), ogretmenli_servis(), servis(), test_arama_baska_sinifin_odevini_asla_dondurmez() (+4 more)
-
 ## Knowledge Gaps
-- **12 isolated node(s):** `ExpoModulesCore`, `AVFoundation`, `expo/tsconfig.base`, `esitai-api`, `HF_HUB_DISABLE_XET` (+7 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 970 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **469 isolated node(s):** `extends`, `expo/tsconfig.base`, `strict`, `device`, `icons` (+464 more)
+  These have ≤1 connection - possible missing edges or undocumented components.
+- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `playwright` connect `README.md` to `15.8 Uçtan uca öğrenci ve öğretmen senaryoları`, `web-classes.mjs`, `package.json`, `web-reader.mjs`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
-- **What connects `ExpoModulesCore`, `AVFoundation`, `expo/tsconfig.base` to the rest of the system?**
-  _12 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `TK` connect `TK` to `test_paper.py`, `screens/booklets.tsx`, `Aşama 10. Eğitim Erişim Asistanı`, `Sanal laboratuvar`, `15.8 Uçtan uca öğrenci ve öğretmen senaryoları`, `EşitAI`, `Ekip yol haritası`, `EşitAI – Yapay Zekâ Destekli Eğitim Eşitliği Platformu`, `public.my_courses`, `radar.ts`, `propose`, `sms`, `Çevrimdışı öncelikli çalışma planı`, `screens/materials.tsx`, `local-accounts.mjs`, `Aşama 11. Cihazsız eğitim sistemi`, `src/index.ts`, `reader.ts`, `lab-figure.ts`, `evaluation.ts`, `materials.ts`, `Temel`, `web-reader.mjs`, `Test ve optimizasyon`, `Aşama 5. Dinamik öğrenci profili`, `bookletPDF`, `main.py`?**
+  _High betweenness centrality (0.187) - this node is a cross-community bridge._
+- **Why does `EşitAI` connect `EşitAI` to `TK`, `bookletPDF`, `reader.ts`, `web-classes.mjs`, `Ekip yol haritası`, `optical.ts`, `screens/knowledge-map.tsx`, `games.ts`, `public.my_courses`, `radar.ts`, `web-materials.mjs`, `screens/materials.tsx`, `Test ve optimizasyon`, `screens/assistant.tsx`, `Sanal laboratuvar`?**
+  _High betweenness centrality (0.123) - this node is a cross-community bridge._
+- **Why does `Twilio ve Android SMS pilotu` connect `EşitAI` to `channels.py`, `access.py`, `sms`, `Aşama 10. Eğitim Erişim Asistanı`, `test_channels.py`?**
+  _High betweenness centrality (0.111) - this node is a cross-community bridge._
+- **Are the 8 inferred relationships involving `Depo` (e.g. with `varsayilan_servis()` and `ara()`) actually correct?**
+  _`Depo` has 8 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `extends`, `expo/tsconfig.base`, `strict` to the rest of the system?**
+  _469 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `api.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.09041835357624832 - nodes in this community are weakly interconnected._
-- **Why does `EşitAI` connect `EşitAI` to `README.md`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+  _Cohesion score 0.10795454545454546 - nodes in this community are weakly interconnected._
 - **Should `EşitAI | Ekip yol haritası` be split into smaller, more focused modules?**
-  _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
-- **Why does `scripts` connect `scripts` to `package.json`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
-- **Should `screens/booklets.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.10338164251207729 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
