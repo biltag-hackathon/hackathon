@@ -188,10 +188,19 @@ def pilot(owner=None, number=None):
 
 
 def consent(p, kind):
+    # An adult's pilot permission covers inbound trial calls only. It does
+    # not replace guardian consent for a student account or enable SMS.
+    adult_trial = (
+        kind == "call"
+        and os.getenv("TWILIO_TRIAL") == "1"
+        and p is not None
+        and p.get("verified") is True
+        and p.get("adultTrialConsent") is True
+    )
     return bool(
         p
         and p.get("studentConsent") is True
-        and p.get("guardianConsent") is True
+        and (p.get("guardianConsent") is True or adult_trial)
         and p.get(kind) is True
         and (
             kind != "call"
@@ -223,7 +232,14 @@ def enabled(kind):
             "PUBLIC_BASE_URL",
         ]
     )
-    return os.getenv("ACCESS_LIVE") == "1" and all(os.getenv(k) for k in keys)
+    inbound_trial = (
+        kind == "call"
+        and os.getenv("TWILIO_TRIAL") == "1"
+        and os.getenv("TWILIO_TRIAL_INBOUND") == "1"
+    )
+    return (os.getenv("ACCESS_LIVE") == "1" or inbound_trial) and all(
+        os.getenv(k) for k in keys
+    )
 
 
 def outbound_enabled(kind):

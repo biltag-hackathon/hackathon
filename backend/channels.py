@@ -454,6 +454,8 @@ async def voice(request: Request, step: str = "start", turn: int = 0):
     ):
         raise HTTPException(403)
     outbound = params.get("Direction", "").startswith("outbound")
+    if outbound and env("TWILIO_TRIAL") == "1":
+        raise HTTPException(403)
     if params.get("From" if outbound else "To") != env("TWILIO_FROM"):
         raise HTTPException(403)
     p = pilot(number=params.get("To" if outbound else "From", ""))

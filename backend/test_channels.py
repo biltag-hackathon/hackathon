@@ -37,6 +37,7 @@ def setup(tmp_path, monkeypatch):
         "GEMINI_MODEL",
         "GEMINI_REASONING",
         "TWILIO_TRIAL",
+        "TWILIO_TRIAL_INBOUND",
         "ESITAI_GGUF",
         "ESITAI_MODEL_URL",
         "ESITAI_LLM_URL",
@@ -484,3 +485,47 @@ def test_voice_trial_only_accepts_incoming_calls(monkeypatch):
     assert "geri arama" in call("ready", 1, "2", sid="CA2").text
     assert "Hangup" in call("talk", 10, "1").text
     assert not channels.run_one()
+
+
+def test_adult_trial_consent_is_scoped_to_inbound_voice(monkeypatch):
+    monkeypatch.setenv("ACCESS_LIVE", "0")
+    monkeypatch.setenv("TWILIO_TRIAL", "1")
+    monkeypatch.setenv("TWILIO_TRIAL_INBOUND", "1")
+    p = {**access.pilot(owner="ada"), "guardianConsent": False}
+    assert not access.consent(p, "call")
+    p["adultTrialConsent"] = True
+    assert access.consent(p, "call")
+    assert not access.consent(p, "sms")
+    assert not access.consent({**p, "studentConsent": False}, "call")
+    assert not access.consent({**p, "verified": False}, "call")
+    assert not access.consent({**p, "pin": ""}, "call")
+    assert access.enabled("call") and not access.outbound_enabled("call")
+    assert not access.enabled("sms")
+    monkeypatch.setattr(channels, "pilot", lambda *args, **kwargs: p)
+    assert call(bad=True).status_code == 403
+    assert "Başlamak" in call().text
+    assert "kodunu" in call("ready", 1, "1").text
+    assert "doğrulanamadı" in call("pin", 2, "0000").text
+    monkeypatch.setenv("TWILIO_TRIAL", "0")
+    assert not access.consent(p, "call") and not access.enabled("call")
+
+
+def test_origin_proof_and_voice_only_routes(tmp_path):
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    from voice_gateway import create_app
+
+    key = Ed25519PrivateKey.generate()
+    path = tmp_path / "origin"
+    path.write_bytes(key.private_bytes_raw())
+    app = TestClient(create_app(path))
+    nonce = "ab" * 32
+    proof = app.get("/_voice/proof", params={"nonce": nonce})
+    assert proof.headers["cache-control"] == "no-store"
+    key.public_key().verify(
+        base64.b64decode(proof.content), b"esitai-voice-v1:" + nonce.encode()
+    )
+    assert app.get("/_voice/proof?nonce=other").status_code == 422
+    assert app.post("/webhooks/voice").status_code == 403
+    for path in ("/webhooks/sms", "/v1/access/sync", "/docs", "/openapi.json"):
+        assert app.post(path).status_code == 404
