@@ -220,7 +220,67 @@ def test_trial_proxy_wrong_pin(panel):
     assert "doğrulanamadı" in result.text and "Gather" not in result.text
 
 
-def test_private_tutor_opt_in_and_delayed_answer(panel, monkeypatch):
+@pytest.mark.parametrize(
+    ("account", "courses", "expected"),
+    [
+        (
+            "test",
+            [{"title": "Ödev · Kesirler"}, {"title": "Konu anlatımı"}],
+            "1 ödev görünüyor. Kesirler",
+        ),
+        ("test", [], "ödev görünmüyor"),
+        ("other", [], "kontrol edemiyorum"),
+        ("test", None, "kontrol edemiyorum"),
+    ],
+)
+def test_homework_scoped_to_team_student(
+    panel, monkeypatch, account, courses, expected
+):
+    monkeypatch.setattr(
+        team_calls, "local_auth", lambda: ("http://127.0.0.1:54321", "demo")
+    )
+    monkeypatch.setattr(
+        team_calls,
+        "roster",
+        lambda: [
+            (
+                "key",
+                {"owner": "test"},
+                {"eposta": "test@example.invalid", "parola": "fake"},
+            )
+        ],
+    )
+    seen = []
+
+    def post(client, path, **kwargs):
+        seen.append(path)
+        if path.startswith("/auth/v1/token"):
+            data = {"user": {"id": account}, "access_token": "local"}
+        elif path.startswith("/auth/v1/logout"):
+            data = {}
+        else:
+            assert client.headers["Authorization"] == "Bearer local"
+            assert kwargs["json"] == {"expected_user": "test"}
+            assert account == "test"
+            if courses is None:
+                raise httpx.ReadTimeout("offline")
+            data = (
+                [{"id": "class"}]
+                if path.endswith("my_classrooms")
+                else {"courses": courses}
+            )
+        return httpx.Response(
+            200, request=httpx.Request("POST", "http://localhost"), json=data
+        )
+
+    monkeypatch.setattr(httpx.Client, "post", post)
+    assert "kontrol edemiyorum" in team_calls.team_homework("unknown") and not seen
+    text = team_calls.team_homework("test")
+    assert expected in text and "Konu anlatımı" not in text
+    assert seen[-1] == "/auth/v1/logout?scope=local"
+
+
+def test_private_tutor_direct_question_and_delayed_answer(panel, monkeypatch):
     from concurrent.futures import Future
 
     import trial_gemini
@@ -242,13 +302,8 @@ def test_private_tutor_opt_in_and_delayed_answer(panel, monkeypatch):
     pin = proxy(next_url(proxy(url)), Digits="1")
     welcome = proxy(next_url(pin), Digits="4321")
     assert "Google Gemini" in welcome.text
-    local = proxy(next_url(welcome), SpeechResult="Payda nedir")
-    assert "Payda" in local.text and not submitted
-    accepted = proxy(next_url(local), Digits="8")
-    assert "denemesi açık" in accepted.text
-    private = proxy(next_url(accepted), SpeechResult="PIN 4321")
-    assert "Kişisel" in private.text and not submitted
-    pending = proxy(next_url(private), SpeechResult="Güneş neden sıcak?")
+    assert "sekiz" not in welcome.text and not submitted
+    pending = proxy(next_url(welcome), SpeechResult="Güneş neden sıcak?")
     assert len(submitted) == 1
     assert all(item not in str(submitted) for item in [line, sid, "4321", caller])
     target = ElementTree.fromstring(pending.text).find("Redirect").text
@@ -257,6 +312,19 @@ def test_private_tutor_opt_in_and_delayed_answer(panel, monkeypatch):
     reply = proxy(target)
     assert "enerji" in reply.text and "Gather" in reply.text
     assert proxy(target).status_code == 403
+    private = proxy(next_url(reply), SpeechResult="PIN 4321")
+    assert "Kişisel" in private.text and len(submitted) == 1
+    owners = []
+
+    def lookup(owner):
+        owners.append(owner)
+        return "Bir ödevin var."
+
+    monkeypatch.setattr(team_calls, "team_homework", lookup)
+    result = proxy(next_url(private), SpeechResult="Bugün ödevim var mı?")
+    assert (
+        "Bir ödevin var" in result.text and owners == ["test"] and len(submitted) == 1
+    )
 
 
 @pytest.mark.parametrize(

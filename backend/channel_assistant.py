@@ -60,7 +60,7 @@ def call_lock(sid):
     return _call_locks[hash(sid) % len(_call_locks)]
 
 
-def voice_reply(pilot, sid, turn, *, adult_demo=False):
+def voice_reply(pilot, sid, turn, *, adult_demo=False, homework_lookup=None):
     _, phone = engines()
     for key, session in list(phone.aramalar.items()):
         if time.time() - session.baslangic > 660:
@@ -73,18 +73,15 @@ def voice_reply(pilot, sid, turn, *, adult_demo=False):
     if not session:
         return Reply("Oturum sona erdi. Yeniden arayabilirsin.", True)
     tutor = session.tutor
-    if not adult_demo:
-        tutor.demo = False
     if turn.waiting:
         return tutor.resolve() if tutor.future else Reply(LISTEN)
     command = normalize(turn.answer)
-    if adult_demo and command == "8" and not tutor.demo:
-        tutor.demo = True
-        tutor.asking = True
-        tutor.last = ""
-        tutor.rest.clear()
+    # Account-specific requests never enter a model prompt or the SMS queue.
+    if re.search(r"\b(odev\w*|verilen gorev\w*|atanan calisma\w*)\b", command):
+        if homework_lookup is not None:
+            return Reply(homework_lookup(pilot["owner"]))
         return Reply(
-            "Gemini denemesi açık. Kişisel bilgi vermeden ders sorunu sorabilirsin."
+            " ".join(session.odevler) or "Ödev kayıtlarına şu an erişemiyorum."
         )
     if command in (
         "6",
@@ -120,7 +117,12 @@ def voice_reply(pilot, sid, turn, *, adult_demo=False):
         command,
     ):
         tutor.asking = True
-        return tutor.explain(phone.model, turn.answer, (session.soru or {}).get("konu"))
+        return tutor.explain(
+            phone.model,
+            turn.answer,
+            (session.soru or {}).get("konu"),
+            adult_demo=adult_demo,
+        )
     else:
         answer = {"1": "A", "2": "B", "3": "C", "4": "ipucu", "5": "tekrar et"}.get(
             command, turn.answer

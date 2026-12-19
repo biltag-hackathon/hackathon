@@ -7,6 +7,7 @@ import os
 import re
 import secrets
 import time
+from contextlib import suppress
 from pathlib import Path
 from typing import Literal
 from urllib.parse import parse_qs, parse_qsl, urlsplit
@@ -18,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 import trial_gemini
-from access import blocked, consent, enabled, enqueue, pilot, transaction
+from access import blocked, consent, enabled, enqueue, local_auth, pilot, transaction
 from channels import base, digest, valid_pin, voice_turn
 
 router = APIRouter(prefix="/team")
@@ -61,6 +62,81 @@ def roster():
         if not p["number"].endswith(row["telefonSonDort"]):
             continue
         yield digest(row["id"]), p, row
+
+
+def team_homework(owner):
+    """Use the verified test student's own classroom permissions, only on local Supabase."""
+    unavailable = (
+        "Şu an ödevlerini kontrol edemiyorum. Biraz sonra tekrar sorabilirsin."
+    )
+    try:
+        row = next((r for _, p, r in roster() if p["owner"] == owner), None)
+        url, key = local_auth()
+        if not row or not re.fullmatch(r"http://(?:127\.0\.0\.1|localhost):\d+", url):
+            return unavailable
+        with httpx.Client(
+            base_url=url,
+            headers={"apikey": key},
+            trust_env=False,
+            follow_redirects=False,
+            timeout=0.45,
+        ) as client:
+            account = (
+                client.post(
+                    "/auth/v1/token?grant_type=password",
+                    json={"email": row["eposta"], "password": row["parola"]},
+                )
+                .raise_for_status()
+                .json()
+            )
+            client.headers["Authorization"] = "Bearer " + account["access_token"]
+            try:
+                if account["user"]["id"] != owner:
+                    return unavailable
+                rooms = (
+                    client.post(
+                        "/rest/v1/rpc/my_classrooms", json={"expected_user": owner}
+                    )
+                    .raise_for_status()
+                    .json()
+                )
+                if rooms == []:
+                    return "Henüz bir sınıfa katılmamışsın. Ödevlerini görmek için uygulamadan sınıf koduyla katılabilirsin."
+                if not isinstance(rooms, list):
+                    return unavailable
+                courses = (
+                    client.post(
+                        "/rest/v1/rpc/my_courses", json={"expected_user": owner}
+                    )
+                    .raise_for_status()
+                    .json()["courses"]
+                )
+            finally:
+                # End only this lookup's session, leaving the app and web sessions alone.
+                with suppress(httpx.HTTPError):
+                    client.post("/auth/v1/logout?scope=local")
+        titles = [
+            c["title"].removeprefix("Ödev · ").strip()
+            for c in courses
+            if c["title"].startswith("Ödev · ")
+        ]
+        if not titles:
+            return "Sınıflarında yayımlanmış bir ödev görünmüyor."
+        return (
+            f"Sana atanmış {len(titles)} ödev görünüyor. "
+            + ". ".join(titles[:3])
+            + "."
+            + (" Kalanları uygulamada görebilirsin." if len(titles) > 3 else "")
+        )
+    except (
+        HTTPException,
+        httpx.HTTPError,
+        KeyError,
+        ValueError,
+        TypeError,
+        AttributeError,
+    ):
+        return unavailable
 
 
 class Action(BaseModel):
@@ -192,9 +268,15 @@ def trial_turn(token, params):
     adult_demo = trial_gemini.available() and row["owner"] in read_private(
         "arama-ekibi.json"
     )
-    if adult_demo and value == "8" and not params.get("Digits"):
-        value = "sekiz"
-    xml = voice_turn(p, sid, row["step"], row["turn"], value, adult_demo=adult_demo)
+    xml = voice_turn(
+        p,
+        sid,
+        row["step"],
+        row["turn"],
+        value,
+        adult_demo=adult_demo,
+        homework_lookup=team_homework,
+    )
     # Derive the next step solely from our own generated TwiML.
     response = ElementTree.fromstring(xml)
     gather = response.find("Gather")

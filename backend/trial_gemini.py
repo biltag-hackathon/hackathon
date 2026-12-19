@@ -1,4 +1,4 @@
-"""Opt-in experiment for the private adult team dialer only."""
+"""Experiment for PIN-verified calls from the private adult team dialer only."""
 
 import os
 import re
@@ -7,11 +7,7 @@ from pathlib import Path
 import certifi
 import httpx
 
-PROMPT = (
-    "Sorunu şimdi sorabilirsin. Sadece yetişkin ekip denemesinde, "
-    "soru metninin Google Gemini'ye iletilmesini kabul ediyorsan sekize bas. "
-    "Kişisel bilgi paylaşma. Test için bir."
-)
+PROMPT = "Google Gemini ile konuşuyorsun. Kişisel bilgi paylaşma. Dersle ilgili ne sormak istersin?"
 
 
 def available():

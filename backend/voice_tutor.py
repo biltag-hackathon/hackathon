@@ -181,9 +181,8 @@ class Tutor:
         self.future = None
         self.fallback = ""
         self.waits = 0
-        self.demo = False
 
-    def explain(self, model, value, current):
+    def explain(self, model, value, current, *, adult_demo=False):
         query = normalize(value)
         if sensitive(query):
             return Reply(
@@ -217,8 +216,8 @@ class Tutor:
             if more != reference:
                 self.fallback += " " + more
         self.waits = 0
-        if self.demo or local_model(model):
-            if self.demo:
+        if adult_demo or local_model(model):
+            if adult_demo:
                 model = trial_gemini.AdultDemo()
             self.future = WORKERS.submit(
                 generate,

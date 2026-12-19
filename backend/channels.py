@@ -485,7 +485,7 @@ async def voice(request: Request, step: str = "start", turn: int = 0):
     return Response(xml, media_type="application/xml")
 
 
-def voice_turn(p, sid, step, turn, value, *, adult_demo=False):
+def voice_turn(p, sid, step, turn, value, *, adult_demo=False, homework_lookup=None):
     owner = p["owner"]
     key = f"voice:{sid}:{step}:{turn}"
     with assistant.call_lock(sid):
@@ -506,7 +506,9 @@ def voice_turn(p, sid, step, turn, value, *, adult_demo=False):
                 return reply
 
         try:
-            result = assistant.voice_reply(p, sid, reply, adult_demo=adult_demo)
+            result = assistant.voice_reply(
+                p, sid, reply, adult_demo=adult_demo, homework_lookup=homework_lookup
+            )
         except Exception:  # noqa: BLE001 - end the call without disclosing provider errors
             result = assistant.Reply(
                 "Ders asistanına ulaşılamadı. Lütfen tekrar ara.", True
