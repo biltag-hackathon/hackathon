@@ -601,6 +601,7 @@ name = "esitai-api"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "certifi" },
     { name = "cryptography" },
     { name = "defusedxml" },
     { name = "fastapi" },
@@ -623,6 +624,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "certifi", specifier = ">=2024.7.4" },
     { name = "cryptography", specifier = ">=51.0.1" },
     { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "fastapi", specifier = ">=0.115,<1" },

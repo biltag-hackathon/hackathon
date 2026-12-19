@@ -3,10 +3,16 @@
 import os
 import time
 
+import certifi
+
 
 def main():
     if not os.getenv("GEMINI_API_KEY"):
         raise SystemExit("backend/.env.gemini içinde GEMINI_API_KEY gerekli.")
+
+    # urllib may have no system roots on macOS. Keep TLS checks enabled and
+    # respect a developer-supplied certificate bundle.
+    os.environ.setdefault("SSL_CERT_FILE", certifi.where())
 
     import channel_assistant
     import llm
@@ -43,7 +49,10 @@ def main():
     phone.bitir("demo")
     for name, result in (("SMS", text), ("Telefon", voice)):
         source = "Gemini" if result.model_kullanildi else "Yedek yanıt"
-        print(name, "·", source, result.yedek_nedeni or "", result.model_sure or "")
+        duration = (
+            f"{result.model_sure:.2f} sn" if result.model_sure is not None else ""
+        )
+        print(name, "·", source, duration, result.yedek_nedeni or "")
     if not (text.model_kullanildi and voice.model_kullanildi):
         raise SystemExit("En az bir kanal yedek yanıt kullandı.")
 
