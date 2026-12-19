@@ -39,6 +39,7 @@
     "test:radar": "node tests/radar.mjs",
     "test:web-radar": "node tests/web-radar.mjs",
     "test:labs": "node tests/labs.mjs",
+    "test:web-optical": "node tests/web-optical.mjs",
     "test:web-graphics": "node tests/web-graphics.mjs",
     "test:web-studio": "node tests/web-studio.mjs",
     "test:web-workshop": "node tests/web-workshop.mjs",
@@ -48,6 +49,7 @@
     "test:web-shared-device": "node tests/web-shared-device.mjs"
   },
   "devDependencies": {
+    "@types/qrcode": "^1.5.6",
     "@types/react": "~19.3.0",
     "@types/three": "0.180.0",
     "axe-core": "^4.14.1",

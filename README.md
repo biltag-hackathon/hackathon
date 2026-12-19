@@ -424,7 +424,7 @@ Yerel Supabase, API ve web önizlemesi gerekir. Testler örnek öğrenci ve öğ
 | Kapsam | Nasıl çalıştırılır | Son yerel sonuç |
 |---|---|---|
 | Mobil ve web tip denetimi | `npm run check` | Geçti |
-| Ortak hesaplamalar ve eşitleme | `npm test` | 50 geçti |
+| Ortak hesaplamalar ve eşitleme | `npm test` | 55 geçti |
 | FastAPI, içerik, SMS ve arama benzetimleri | `npm run test:api` | 22 geçti |
 | Yetki ve veri akışları | Aşağıdaki ilk döngü | 9 komut geçti |
 | Chrome, öğrenci ve öğretmen | Aşağıdaki ikinci döngü | 19 komut geçti |
@@ -441,11 +441,11 @@ do
 done
 ```
 
-[Arayüz testi](tests/web-screens.mjs) öğrenci ve öğretmenin 15 sekmesini normal yazı, büyük yazı ve büyük yazıyla birlikte yüksek kontrast, sade görünüm ve büyük düğmeler açıkken sınar. Misafir ekranları, formlar ve ayarlarla birlikte 55 görünümü 320–1440 piksel arasında 16 genişlikte kontrol eder. İçerik açıldığında taşmaları, menü hizasını, 44 × 44 pikselden küçük düğmeleri ve koyu zeminde kaybolan rol etiketlerini denetler. Her görünümü 320 pikselde axe ile WCAG 2.0 ve 2.1 A ve AA kuralları açısından tarar. [Okuyucu testi](tests/web-reader.mjs) klavye, odak, açıklama ve dil seçeneklerini tamamlar. Otomatik taramaya ek olarak gerçek kullanıcılarla ekran okuyucu ve dokunma testi yapılacak.
+[Arayüz testi](tests/web-screens.mjs) öğrenci ve öğretmenin 17 sekmesini normal yazı, büyük yazı ve büyük yazıyla birlikte yüksek kontrast, sade görünüm ve büyük düğmeler açıkken sınar. Misafir ekranları, formlar ve ayarlarla birlikte 61 görünümü 320–1440 piksel arasında 16 genişlikte kontrol eder. İçerik açıldığında taşmaları, menü hizasını, 44 × 44 pikselden küçük düğmeleri ve koyu zeminde kaybolan rol etiketlerini denetler. Her görünümü 320 pikselde axe ile WCAG 2.0 ve 2.1 A ve AA kuralları açısından tarar. [Okuyucu testi](tests/web-reader.mjs) klavye, odak, açıklama ve dil seçeneklerini tamamlar. Otomatik taramaya ek olarak gerçek kullanıcılarla ekran okuyucu ve dokunma testi yapılacak.
 
 ### Ağ ve eşitleme ölçümleri
 
-[Bağlantı testi](tests/web-network.mjs) Chrome’da 390 × 844 piksellik bir sayfa açar. İndirme hızı 2 Mbit/sn, gecikme 150 ms olarak ayarlanır. Misafir ana ekranında ilk ders düğmesi görünene kadar yüklenen sıkıştırılmamış JS boyutu yaklaşık 927 kB olarak ölçüldü. Laboratuvar, panel ve diğer ikincil ekranların kodu açıldıklarında çalışır. Web önbelleği çevrimdışı kullanım için bu dosyaları önceden indirir. Toplam indirme miktarı ve ilk ekrandaki JS miktarı farklı ölçümlerdir.
+[Bağlantı testi](tests/web-network.mjs) Chrome’da 390 × 844 piksellik bir sayfa açar. İndirme hızı 2 Mbit/sn, gecikme 150 ms olarak ayarlanır. Misafir ana ekranında ilk ders düğmesi görünene kadar yüklenen sıkıştırılmamış JS boyutu yaklaşık 928 kB olarak ölçüldü. Laboratuvar, panel ve diğer ikincil ekranların kodu açıldıklarında çalışır. Web önbelleği çevrimdışı kullanım için bu dosyaları önceden indirir. Toplam indirme miktarı ve ilk ekrandaki JS miktarı farklı ölçümlerdir.
 
 İlk açılış iki sürümde de yaklaşık 1,9 saniye sürdü. Son yerel ölçümde önbellek hazırken yeniden açılıştan ilk ders içeriğine kadar 105 ms geçti. Bunlar tek makinedeki denemelerdir. İnternet kapatıldıktan sonra 3B deney de açıldı. Önbellekte yalnızca uygulamanın ana sayfası ve statik dosyalar bulunur.
 
@@ -476,3 +476,17 @@ done
 Web’de ilk yükleme tamamlandıktan sonra kütüphane ve oyunlar çevrimdışı çalışır. Yer imleri, ek konu yanıtları ve oyunlarda geçilen en yüksek tur bu cihazdaki hesaba kaydedilir. Misafirler aynı cihazda misafir kaydını kullanır. Alıştırmaların ve oyunların sonuçları öğretmen raporlarına gönderilmez. Mevcut puan eşitlemesi, bilgi haritası ve asistan kesirler pilotuna bağlıdır.
 
 Yerel önizleme ve Supabase açıkken [oyun ve kütüphane testi](tests/web-studio.mjs) için `npm run test:web-studio` çalıştırın. [Ortak testler](packages/shared/studio.test.ts) soru seçeneklerini, ilerlemeyi, robotun rotasını ve küp hedeflerini sınar.
+
+
+## Hareketli QR ile çevrimdışı aktarım
+
+Öğretmen **QR aktar → Fotoğraf veya video seç** ile cihazındaki medyayı seçer. **Sıkıştır** fotoğrafı veya varsa ses iziyle birlikte videonun tamamını cihazda dönüştürür. **Orijinal** seçilen dosyanın baytlarını korur. Süreye göre kırpma yoktur. [Paket biçimi](packages/shared/src/optical.ts) tek dosya için 4 GiB altını destekler. Özellikle uzun bir videoda boş alan, bellek ve aktarım süresi belirleyicidir. Web’de video sıkıştırma için uyumlu tarayıcı kodlayıcısı gerekir. Desteklenmeyen dosyalarda orijinal modunu deneyin.
+
+**Akıllı tahta** ayarı 4 kod, 15 kare/sn ve 810 baytla başlar. **Telefon** ayarı 1 kod, 8 kare/sn ve 540 baytla başlar. 1, 2 veya 4 kod, 2–30 kare/sn ve 240, 540, 810 veya 1350 bayt seçilebilir. Tahtada yayını büyütün. Okuma zorlaşırsa önce hızı düşürün. Yoğunluk değişirse tüm alıcılar taramayı sıfırlamalıdır. İlk tur tahmini yayın süresidir. Her öğrencinin kamerası farklı hızda okuyabilir.
+
+Öğrenciler **QR aktar → Kamerayı aç** ile aynı yayına farklı zamanlarda katılabilir. Ekranı gören herkes dosyayı alabilir. Her alıcı kendi ilerlemesini görür. Eksik veriler için yayın otomatik olarak onarım paketleri üretir. Son öğrenci dosyayı doğrulayana kadar yayını açık tutun. Alıcı taramayı aynı ekranda duraklatıp sürdürebilir. Ekrandan çıkınca geçici aktarım kapanır. Sonucu mobilde galeriye kaydedin, web’de indirin veya yeniden yayınlayın.
+
+- [Web](apps/web/app/optical.tsx) ilk yüklemeden ve çevrimdışı önbellek kurulduktan sonra sunucusuz çalışır. Kamera için HTTPS veya localhost gerekir. QR okuyucusu uygulamayla birlikte gelir.
+- [Mobil](apps/mobile/src/screens/optical.tsx) kamera, galeri ve QR yayını için yerel cihaz özelliklerini kullanır. Expo Go’da video orijinal haliyle gönderilir. Video sıkıştırma ve Android’de eş zamanlı çoklu okuma için [yerel modülü](apps/mobile/modules/esit-video) içeren EşitAI derlemesi gerekir. Expo Go’nun geliştirme sunucusuna bağlı olduğu kurulum yerine kalıcı çevrimdışı kullanım için bağımsız paket kurun.
+- EşitAI gönderici ve alıcısı EA1 biçimini kullanır. Her pakette CRC32, dosyanın tamamında SHA-256 kontrolü vardır. Bu kontroller dosya bütünlüğünü sınar. Yayın şifrelenmez. 24 kaynak paketlik gruplarda sistematik Fountain kodlaması ve ikili denklem çözümü kullanılır. [Ortak testler](packages/shared/optical.test.ts) kayıp, tekrar, sıra değişikliği ve bozuk veriyi kapsar.
+- [Çevrimdışı kamera testi](tests/web-optical.mjs) için web önizlemesi açıkken `npm run test:web-optical` çalıştırın. İki sanal kamera aynı ekrandaki pikselleri okur. Sesli bir videoyu da sınamak için `VIDEO=/dosya/video.mp4 ORIGINAL=1 npm run test:web-optical` kullanın. Fiziksel tahta ve farklı telefonlarda mesafe, parlaklık ve hız ayrıca ölçülmelidir.

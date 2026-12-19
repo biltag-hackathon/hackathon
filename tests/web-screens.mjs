@@ -9,6 +9,7 @@ const sizes = [
 const screens = {
   Derslerim: ".hero",
   Lab: ".labCards",
+  "QR aktar": ".optical",
   Kütüphane: ".libraryGrid",
   Oyunlar: ".gameGrid",
   Panel: ".rStats",
@@ -141,7 +142,7 @@ try {
     await prepare(page);
     const nav = page.locator("header nav");
     const tabs = await nav.locator("button").allTextContents();
-    assert.equal(tabs.length, role === "student" ? 8 : 7);
+    assert.equal(tabs.length, role === "student" ? 9 : 8);
     for (const mode of ["normal", "large", "contrast"]) {
       if (mode === "large") await tap(page, "Büyük yazı");
       if (mode === "contrast") {

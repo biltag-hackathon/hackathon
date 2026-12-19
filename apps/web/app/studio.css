@@ -190,8 +190,11 @@
   .studio .bar nav.flex:has(button:nth-child(6)) {
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
-  .studio .bar nav.flex:has(button:nth-child(7):last-child) {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+  .studio .bar nav.flex:has(button:nth-child(6):last-child) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .studio .bar nav.flex:has(button:nth-child(9)) {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
   }
   .studio .bar nav.flex button {
     flex-direction: column;
@@ -221,11 +224,17 @@
     font-size: 0.85em;
   }
 }
-@media (max-width: 749px) {
+@media (max-width: 839px) {
   .studio .bar nav.flex:has(button:nth-child(6)) {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+  }
+  .studio .bar nav.flex:has(button:nth-child(9)) button:nth-child(n) {
+    flex: 0 0 calc(20% - 4px);
+    flex-direction: column;
+    overflow-wrap: anywhere;
+    font-size: clamp(11px, 2.9vw, 0.78em);
   }
   .studio .bar nav.flex:has(button:nth-child(6)) button {
     flex: 0 0 calc(25% - 3px);
