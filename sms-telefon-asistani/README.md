@@ -13,6 +13,8 @@ Görevler: 10.18 → 10.2 → 10.4 / 10.5 / 10.3 → 10.19 → 15.15. Model: Gem
 | `degerlendirme/baseline.py` | Modeli diyaloglarda çalıştırıp puanlar. Arka uçlar: `referans`, `llamacpp`, `openai` (vLLM/llama-server), `hf` (+LoRA). |
 | `egitim/esitai_lora_colab.ipynb` | 10.19 Colab defteri: Unsloth ile Gemma 4 E4B QLoRA, önce/sonra değerlendirme, Drive'a kaydetme (LoRA, 16-bit, GGUF). |
 | `egitim/veri_hazirla.py` | Diyalogları eğitim sohbetine çevirir (değerlendirmeyle aynı istem + bağlam paketi). |
+| `asistan/` | 10.2 SMS asistanı: `sms_asistani.py` (akış), `on_kontrol.py` (doğru/yanlış kararı), `guvenlik.py` (çıktı süzgeci + yedek cevaplar), `oturum.py`, `model_istemci.py`, `servis.py` (FastAPI). |
+| `testler/` | `python -m pytest testler -q` |
 | `degerlendirme/sonuclar/` | Ölçüm çıktıları (`<etiket>.jsonl` kayıt kayıt, `<etiket>.ozet.json`). |
 
 ## Çalıştırma
@@ -53,3 +55,27 @@ Kural tabanlı puanlama hızlı ama kaba. Pedagojik ve matematik doğruluğu iç
 4. Çalışma zamanı > Tümünü çalıştır. Çıktılar Drive'da `esitai/modeller/<sürüm>/` altına gelir: `lora/`, `birlesik-16bit/`, `gguf/`, `sonuclar/`, `SURUM.json`.
 
 Ayarlar: QLoRA 4-bit, r=16, 3 epoch, lr 2e-4, toplu 2×4. Yalnızca asistan cevaplarından öğrenir (`train_on_responses_only`).
+
+## SMS asistanı (10.2)
+
+Her gelen SMS şu sırayla işlenir:
+
+1. **Yineleme kontrolü:** Aynı `mesaj_id` ikinci kez gelirse aynı yanıt döner. Yeniden puanlanmaz, yeniden SMS gönderilmez.
+2. **Komutlar** modelsiz işlenir: `BASLA`, `DUR`, `YARDIM`, `IPUCU`, `YENI SORU`.
+3. **Ön kontrol** (`on_kontrol.py`) cevabı kodla değerlendirir: `A`, `a`, `3/12`, `3 bolu 12`, `on ikide üç`, `12 de 3`, `üçte on iki` ... Sonuç doğru, yanlış (yanlış türüyle), denk ama sade değil, belirsiz, anlamadım ya da serbest olur. Modelin işi doğru/yanlış kararı vermek değil, bu karara uygun kısa SMS'i yazmaktır. Baseline'daki "yanlışa doğru deme" hatası böyle önlenir.
+4. **Model** (Gemma 4 E4B, OpenAI uyumlu uç nokta) sistem istemi, soru bağlam paketi ve karar notuyla cevap yazar.
+5. **Süzgeç** (`guvenlik.py`): emoji ve biçim temizlenir, 160 karaktere kısaltılır. Yanlışa övgü, cevabın sızması (`3/12`, `on ikide üç`) ya da kişisel bilgi sorma varsa modelin cevabı atılır, soru bankasındaki ipucundan kurulan **yedek cevap** gider. Model kapalıyken de servis yedek cevaplarla çalışır.
+6. Doğru cevaptan sonra sıradaki soru ayrı SMS olarak gider. 3. yanlış denemeden sonra çözüm açıklanır ve yeni soruya geçilir.
+
+Telefon numarası saklanmaz; yalnızca gizli tuzla alınmış HMAC özeti tutulur (`ESITAI_NUMARA_TUZU`). Oturumlar şimdilik bellek içinde.
+
+```bash
+pip install fastapi uvicorn llama-cpp-python
+# model yerelde (sunucusuz) senaryolu deneme:
+ESITAI_GGUF=modeller/gemma-4-E4B-it-Q4_K_M.gguf python -m asistan.deneme_sohbeti
+# servis (model ayrı çalışan vLLM / llama-server):
+ESITAI_MODEL_URL=http://localhost:8080/v1 uvicorn asistan.servis:app --port 8000
+curl -s localhost:8000/asistan/sms -H 'Content-Type: application/json' -d '{"gonderen":"+905550000000","metin":"merhaba","mesaj_id":"1"}'
+```
+
+**TK ile bağlantı:** Ortak FastAPI, `/webhooks/sms`'i kendisi alıp `POST /asistan/sms`'i çağırabilir (`X-Esitai-Anahtar` başlığıyla) ya da pilotta geçit webhook'u doğrudan bu servisin `/webhooks/sms` ucuna verilebilir. Bu uç SMS Gateway for Android imzasını (HMAC-SHA256, `X-Signature` + `X-Timestamp`) doğrular, 30 sn sınırı için 200'ü hemen döner ve cevabı arka planda `POST /3rdparty/v1/messages` ile gönderir. Gerekli ortam değişkenleri `asistan/servis.py` başında.
