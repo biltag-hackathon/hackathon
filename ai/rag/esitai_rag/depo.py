@@ -6,10 +6,12 @@ Supabase PostgreSQL + pgvector ile değiştirilecek (TK, 2.2 / 2.6).
 
 from __future__ import annotations
 
+import hashlib
+import json
 import secrets
 import sqlite3
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 
 import numpy as np
@@ -35,6 +37,17 @@ CREATE TABLE IF NOT EXISTS parcalar (
     vektor    BLOB NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_parcalar_sinif ON parcalar(sinif_id);
+CREATE TABLE IF NOT EXISTS belgeler (
+    belge_id  TEXT PRIMARY KEY,
+    tur       TEXT NOT NULL,
+    kazanim   TEXT,
+    sinif     INTEGER,
+    metin     TEXT NOT NULL,
+    meta      TEXT NOT NULL,
+    ozet      TEXT NOT NULL,
+    vektor    BLOB NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_belgeler_tur ON belgeler(tur, kazanim);
 """
 
 # SMS etiketinde okunması kolay olsun diye karışabilecek karakterler (0/O, 1/I) çıkarıldı.
@@ -58,6 +71,21 @@ class Parca:
     odev: Odev
     sira: int
     metin: str
+
+
+@dataclass(frozen=True)
+class Belge:
+    """Müfredat bilgi tabanındaki bir kayıt: kazanım, anlatım, soru veya kavram yanılgısı.
+
+    Ödevlerden farkı: sınıfa (5A gibi) değil herkese açıktır; sınıf düzeyine (5) göre süzülür.
+    """
+
+    belge_id: str
+    tur: str  # kazanim | anlatim | soru | yanilgi
+    kazanim: str | None
+    sinif: int | None
+    metin: str
+    meta: dict = field(default_factory=dict, hash=False, compare=False)
 
 
 class Depo:
@@ -156,6 +184,65 @@ class Depo:
         parcalar = [Parca(odev=_odev(s[:9]), sira=s[9], metin=s[10]) for s in satirlar]
         vektorler = np.stack([np.frombuffer(s[11], dtype=np.float32) for s in satirlar])
         return parcalar, vektorler
+
+
+    # --- Müfredat bilgi tabanı ----------------------------------------------
+
+    def degismis_belgeler(self, belgeler: list[Belge]) -> list[Belge]:
+        """Metni değişmemiş belgeleri ayıklar; yeniden yüklemede boşuna embedding hesaplanmaz."""
+        with self._kilit:
+            mevcut = dict(self._baglanti.execute("SELECT belge_id, ozet FROM belgeler").fetchall())
+        return [b for b in belgeler if mevcut.get(b.belge_id) != _ozet(b)]
+
+    def belgeleri_yaz(self, belgeler: list[Belge], vektorler: np.ndarray) -> None:
+        if len(belgeler) != len(vektorler):
+            raise ValueError("Belge ve vektör sayısı eşleşmiyor")
+        with self._kilit, self._baglanti:
+            self._baglanti.executemany(
+                "INSERT OR REPLACE INTO belgeler VALUES (?,?,?,?,?,?,?,?)",
+                [
+                    (b.belge_id, b.tur, b.kazanim, b.sinif, b.metin,
+                     json.dumps(b.meta, ensure_ascii=False), _ozet(b),
+                     np.asarray(v, dtype=np.float32).tobytes())
+                    for b, v in zip(belgeler, vektorler)
+                ],
+            )
+
+    def belgeler(
+        self,
+        turler: tuple[str, ...] | None = None,
+        azami_sinif: int | None = None,
+        kazanimlar: tuple[str, ...] | None = None,
+        idler: tuple[str, ...] | None = None,
+    ) -> tuple[list[Belge], np.ndarray]:
+        kosullar, parametreler = [], []
+        for alan, degerler in (("tur", turler), ("kazanim", kazanimlar), ("belge_id", idler)):
+            if degerler is not None:
+                if not degerler:
+                    return [], np.zeros((0, 0), dtype=np.float32)
+                kosullar.append(f"{alan} IN ({','.join('?' * len(degerler))})")
+                parametreler += list(degerler)
+        if azami_sinif is not None:
+            kosullar.append("(sinif IS NULL OR sinif <= ?)")
+            parametreler.append(azami_sinif)
+        sorgu = "SELECT belge_id, tur, kazanim, sinif, metin, meta, vektor FROM belgeler"
+        if kosullar:
+            sorgu += " WHERE " + " AND ".join(kosullar)
+        with self._kilit:
+            satirlar = self._baglanti.execute(sorgu, parametreler).fetchall()
+        if not satirlar:
+            return [], np.zeros((0, 0), dtype=np.float32)
+        belgeler = [Belge(s[0], s[1], s[2], s[3], s[4], json.loads(s[5])) for s in satirlar]
+        return belgeler, np.stack([np.frombuffer(s[6], dtype=np.float32) for s in satirlar])
+
+    def belge_sayilari(self) -> dict[str, int]:
+        with self._kilit:
+            return dict(self._baglanti.execute("SELECT tur, COUNT(*) FROM belgeler GROUP BY tur").fetchall())
+
+
+def _ozet(belge: Belge) -> str:
+    icerik = json.dumps([belge.tur, belge.kazanim, belge.sinif, belge.metin, belge.meta], ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(icerik.encode()).hexdigest()[:16]
 
 
 def _odev(satir: tuple) -> Odev:

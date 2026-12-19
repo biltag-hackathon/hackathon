@@ -14,6 +14,7 @@ import io
 import os
 from datetime import date
 from functools import lru_cache
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field
@@ -21,7 +22,8 @@ from pydantic import BaseModel, Field
 from .depo import Depo, Odev
 from .embedding import BgeM3Embedder
 from .llm import ortamdan_llm
-from .servis import Kanal, RagServisi
+from .servis import Baglam, RagServisi
+from .veri import HARITA_DOSYASI, BilgiHaritasi
 
 DESTEKLENEN_METIN = {".txt", ".md"}
 GORSEL = {".jpg", ".jpeg", ".png", ".heic", ".webp"}
@@ -58,16 +60,61 @@ class KaynakCikti(BaseModel):
 
 
 class CevapIstegi(BaseModel):
-    sinif_id: str = Field(min_length=1)
     soru: str = Field(min_length=1)
-    kanal: Kanal = Kanal.UYGULAMA
+    ogrenci_sinifi: int | None = Field(default=None, ge=1, le=12, description="Örn. 5; üst sınıf içeriği gelmez")
+    ilgi_alani: str | None = Field(default=None, description="Örn. futbol, muzik")
+    sinif_id: str | None = Field(default=None, description="Örn. 5A; verilirse o sınıfın ödevleri de aranır")
+
+
+class KazanimCikti(BaseModel):
+    kod: str
+    baslik: str
+    sinif: int | None
+    on_kosullar: list[str]
+
+
+class BelgeCikti(BaseModel):
+    id: str
+    tur: str
+    kazanim: str | None
+    metin: str
+    meta: dict
+
+
+class BaglamCikti(BaseModel):
+    kazanimlar: list[KazanimCikti]
+    anlatimlar: list[BelgeCikti]
+    ornek_sorular: list[BelgeCikti]
+    yanilgilar: list[BelgeCikti]
+    odevler: list[KaynakCikti]
+    metin: str
+
+    @classmethod
+    def from_baglam(cls, b: Baglam) -> "BaglamCikti":
+        belge = lambda x: BelgeCikti(id=x.belge_id, tur=x.tur, kazanim=x.kazanim, metin=x.metin, meta=x.meta)
+        return cls(
+            kazanimlar=[KazanimCikti(kod=k.kod, baslik=k.baslik, sinif=k.sinif,
+                                     on_kosullar=[f"{kod} {bas}" for kod, bas in k.on_kosullar])
+                        for k in b.kazanimlar],
+            anlatimlar=[belge(x) for x in b.anlatimlar],
+            ornek_sorular=[belge(x) for x in b.ornek_sorular],
+            yanilgilar=[belge(x) for x in b.yanilgilar],
+            odevler=[_kaynak(s) for s in b.odevler],
+            metin=b.metin(),
+        )
 
 
 class CevapCikti(BaseModel):
     cevap: str
-    kanal: Kanal
     llm_kullanildi: bool
-    kaynaklar: list[KaynakCikti]
+    baglam: BaglamCikti
+
+
+def _kaynak(s) -> KaynakCikti:
+    return KaynakCikti(
+        odev_id=s.parca.odev.odev_id, ders=s.parca.odev.ders, baslik=s.parca.odev.baslik,
+        metin=s.parca.metin, puan=round(s.puan, 4),
+    )
 
 
 def dosyadan_metin(ad: str, icerik: bytes) -> str:
@@ -89,10 +136,15 @@ def dosyadan_metin(ad: str, icerik: bytes) -> str:
 
 @lru_cache
 def varsayilan_servis() -> RagServisi:
+    """ESITAI_VERI: Musa'nın veri klasörü (bilgi haritası için). Bilgi tabanının kendisi
+    `python -m esitai_rag.veri <klasör>` ile önceden ESITAI_RAG_DB'ye yüklenir."""
+    veri = os.environ.get("ESITAI_VERI")
+    harita_yolu = Path(veri) / HARITA_DOSYASI if veri else None
     return RagServisi(
         Depo(os.environ.get("ESITAI_RAG_DB", "esitai_rag.db")),
         BgeM3Embedder(),
         ortamdan_llm(),
+        BilgiHaritasi.dosyadan(harita_yolu) if harita_yolu and harita_yolu.exists() else None,
     )
 
 
@@ -137,29 +189,24 @@ def uygulama_olustur(servis_saglayici=varsayilan_servis) -> FastAPI:
 
     @app.post("/rag/search", response_model=list[KaynakCikti])
     def arama(istek: AramaIstegi, servis: RagServisi = Depends(servis_saglayici)) -> list[KaynakCikti]:
-        return [
-            KaynakCikti(
-                odev_id=s.parca.odev.odev_id, ders=s.parca.odev.ders, baslik=s.parca.odev.baslik,
-                metin=s.parca.metin, puan=round(s.puan, 4),
-            )
-            for s in servis.ara(istek.sinif_id, istek.soru, k=istek.k, sadece_aktif=istek.sadece_aktif)
-        ]
+        """Yalnızca bir sınıfın ödevlerinde arama."""
+        return [_kaynak(s) for s in servis.ara(istek.sinif_id, istek.soru, k=istek.k, sadece_aktif=istek.sadece_aktif)]
+
+    @app.post("/rag/baglam", response_model=BaglamCikti)
+    def baglam(istek: CevapIstegi, servis: RagServisi = Depends(servis_saglayici)) -> BaglamCikti:
+        """Modele verilecek bilgi paketi: kazanım, ön koşullar, anlatım, çözümlü örnekler, yanılgılar, ödevler."""
+        return BaglamCikti.from_baglam(servis.baglam(
+            istek.soru, ogrenci_sinifi=istek.ogrenci_sinifi, ilgi_alani=istek.ilgi_alani, sinif_id=istek.sinif_id
+        ))
 
     @app.post("/rag/ask", response_model=CevapCikti)
     def soru_sor(istek: CevapIstegi, servis: RagServisi = Depends(servis_saglayici)) -> CevapCikti:
-        cevap = servis.cevapla(istek.sinif_id, istek.soru, istek.kanal)
-        return CevapCikti(
-            cevap=cevap.metin,
-            kanal=cevap.kanal,
-            llm_kullanildi=cevap.llm_kullanildi,
-            kaynaklar=[
-                KaynakCikti(
-                    odev_id=s.parca.odev.odev_id, ders=s.parca.odev.ders, baslik=s.parca.odev.baslik,
-                    metin=s.parca.metin, puan=round(s.puan, 4),
-                )
-                for s in cevap.kaynaklar
-            ],
+        """Uygulama ve web asistanının cevabı. SMS ve telefon cevapları İzzet'in servisindedir."""
+        cevap = servis.cevapla(
+            istek.soru, ogrenci_sinifi=istek.ogrenci_sinifi, ilgi_alani=istek.ilgi_alani, sinif_id=istek.sinif_id
         )
+        return CevapCikti(cevap=cevap.metin, llm_kullanildi=cevap.llm_kullanildi,
+                          baglam=BaglamCikti.from_baglam(cevap.baglam))
 
     return app
 

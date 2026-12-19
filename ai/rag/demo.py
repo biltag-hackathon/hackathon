@@ -1,58 +1,56 @@
-"""Gerçek bge-m3 ile uçtan uca deneme.
+"""Gerçek bge-m3 ve Musa'nın verisiyle uçtan uca deneme (büyük model asistanı).
 
-    python demo.py
+    python demo.py <veri_klasoru> [--db demo.db]
 
-LLM bağlamak için (örn. yerel Ollama):
-    set ESITAI_LLM_URL=http://localhost:11434/v1
-    set ESITAI_LLM_MODEL=gemma4:e4b
+LLM bağlamak için (örn. yerel Ollama ya da Colab'daki büyük Gemma):
+    $env:ESITAI_LLM_URL = "http://localhost:11434/v1"
+    $env:ESITAI_LLM_MODEL = "gemma4:e4b"
 """
 
+import argparse
 import time
 from datetime import date, timedelta
+from pathlib import Path
 
-from esitai_rag import Depo, Kanal, RagServisi
+from esitai_rag import Depo, RagServisi, veri_klasorunu_oku
 from esitai_rag.embedding import BgeM3Embedder
 from esitai_rag.llm import ortamdan_llm
+from esitai_rag.veri import bilgi_tabanini_yukle
 
-bugun = date.today()
-t0 = time.perf_counter()
-servis = RagServisi(Depo(), BgeM3Embedder(), ortamdan_llm())
-print(f"Model yüklendi: {time.perf_counter() - t0:.1f} sn | LLM: {'var' if servis.llm else 'yok (hazır özet modu)'}\n")
+ayr = argparse.ArgumentParser()
+ayr.add_argument("veri_klasoru", type=Path)
+ayr.add_argument("--db", default="demo.db")
+arg = ayr.parse_args()
 
-ODEVLER = [
-    ("5A", "Matematik", "Kesirler", 3,
-     "S1) Bir maçta 12 şut atıldı, 3'ü gol oldu. Gol olan şutları kesirle yazınız.\n\n"
-     "S2) 3/12 kesrini sadeleştiriniz.\n\n"
-     "S3) Bir pastanın 2/8'i yendi. Kalan kısmı kesirle gösteriniz."),
-    ("5A", "Fen Bilimleri", "Fotosentez", 5,
-     "Bitkiler besinlerini nasıl üretir? Fotosentez için gerekli üç şeyi yazınız. "
-     "Evdeki bir saksı bitkisini 3 gün gözlemleyip yapraklarının rengini not ediniz."),
-    ("5A", "Türkçe", "Okuma günlüğü", 7,
-     "Bu hafta okuduğunuz kitaptan en sevdiğiniz karakteri anlatan 5 cümle yazınız."),
-    ("6B", "Matematik", "Kesirlerde toplama", 3,
-     "1/2 ile 1/3 kesirlerini toplayınız. Paydaları eşitlemeyi unutmayınız."),
-]
+t = time.perf_counter()
+veri = veri_klasorunu_oku(arg.veri_klasoru)
+servis = RagServisi(Depo(arg.db), BgeM3Embedder(), ortamdan_llm(), veri.harita)
+print(f"Model yüklendi: {time.perf_counter() - t:.1f} sn | LLM: {'var' if servis.llm else 'yok'}")
 
-for sinif, ders, baslik, gun, metin in ODEVLER:
-    t = time.perf_counter()
-    odev = servis.odev_ekle(sinif_id=sinif, ders=ders, baslik=baslik, metin=metin,
-                            son_tarih=bugun + timedelta(days=gun))
-    print(f"[{sinif}] {odev.odev_id} {ders}/{baslik} eklendi ({time.perf_counter() - t:.2f} sn) | SMS: {odev.sms_ozet}")
+t = time.perf_counter()
+yazilan = bilgi_tabanini_yukle(servis.depo, servis.embedder, veri)
+print(f"Bilgi tabanı: {servis.depo.belge_sayilari()} | yeni yazılan {yazilan} ({time.perf_counter() - t:.0f} sn)\n")
+
+if not servis.depo.odevler("5A"):
+    servis.odev_ekle(sinif_id="5A", ders="Matematik", baslik="Kesirler", son_tarih=date.today() + timedelta(days=3),
+                     metin="S1) 12 şutun 3'ü gol oldu. Gol olan şutları kesirle yazınız.\n\n"
+                           "S2) 3/12 kesrini sadeleştiriniz.")
 
 SORULAR = [
-    ("5A", "Bu haftaki matematik ödevim ne?", Kanal.SMS),
-    ("5A", "bitkilerle ilgili ödev neydi", Kanal.SESLI),
-    ("5A", "kitap karakteri ödevi ne zaman bitiyor", Kanal.SMS),
-    ("5A", "3/12 nasıl sadeleşir", Kanal.UYGULAMA),
-    ("6B", "ödevim ne", Kanal.SMS),
+    ("3/12 kesrini nasıl sadeleştiririm", 5, "futbol", "5A"),
+    ("paydası büyük olan kesir daha mı büyük", 4, None, None),
+    ("7/4 kesrini tam sayılı kesir olarak nasıl yazarım", 4, "futbol", None),
+    ("pay ve payda ne demek", 3, None, None),
+    ("0,45 ile 0,5 sayılarından hangisi büyük", 5, None, None),  # 6. sınıf konusu: 5'e gelmemeli
 ]
 
-print()
-for sinif, soru, kanal in SORULAR:
+for soru, sinif, ilgi, sinif_id in SORULAR:
     t = time.perf_counter()
-    sonuclar = servis.ara(sinif, soru, k=3)
-    cevap = servis.cevapla(sinif, soru, kanal, k=3)
-    print(f"[{sinif}] ({kanal.value}) {soru}")
-    for s in sonuclar:
-        print(f"    {s.puan:.2f} (anlamsal {s.anlamsal:.2f}, kelime {s.kelime:.2f}) {s.parca.odev.ders}/{s.parca.odev.baslik}")
-    print(f"    -> {cevap.metin!r} ({time.perf_counter() - t:.2f} sn)\n")
+    cevap = servis.cevapla(soru, ogrenci_sinifi=sinif, ilgi_alani=ilgi, sinif_id=sinif_id)
+    b = cevap.baglam
+    print(f"[{sinif}. sınıf{', ' + ilgi if ilgi else ''}{', ' + sinif_id if sinif_id else ''}] {soru}")
+    for k in b.kazanimlar:
+        print(f"    kazanım: {k.kod} {k.baslik} | ön koşul: {[o for o, _ in k.on_kosullar]}")
+    print(f"    anlatım: {[a.belge_id for a in b.anlatimlar]} | örnek: {[s.belge_id for s in b.ornek_sorular]}"
+          f" | yanılgı: {[y.belge_id for y in b.yanilgilar]} | ödev: {[s.parca.odev.odev_id for s in b.odevler]}")
+    print(f"    cevap ({'LLM' if cevap.llm_kullanildi else 'kaynak'}, {time.perf_counter() - t:.1f} sn): {cevap.metin[:400]!r}\n")

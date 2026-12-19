@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
-from .depo import Depo, Parca
+from .depo import Belge, Depo, Parca
 from .embedding import Embedder
 from .metin import kokler
 
@@ -57,6 +57,37 @@ def ara(
                 kelime=kel,
             )
         )
+    sonuclar.sort(key=lambda s: s.puan, reverse=True)
+    return sonuclar[:k]
+
+
+@dataclass(frozen=True)
+class BelgeSonucu:
+    belge: Belge
+    puan: float
+
+
+def belge_ara(
+    depo: Depo,
+    embedder: Embedder,
+    soru: str,
+    azami_sinif: int | None = None,
+    turler: tuple[str, ...] | None = None,
+    k: int = 20,
+    soru_vektoru=None,
+) -> list[BelgeSonucu]:
+    """Müfredat bilgi tabanında hibrit arama. `azami_sinif` verilirse üst sınıfların içeriği gelmez."""
+    belgeler, vektorler = depo.belgeler(turler=turler, azami_sinif=azami_sinif)
+    if not belgeler:
+        return []
+    if soru_vektoru is None:
+        soru_vektoru = embedder.kodla([soru])[0]
+    anlamsal = vektorler @ soru_vektoru
+    soru_kokleri = set(kokler(soru))
+    sonuclar = [
+        BelgeSonucu(b, ANLAMSAL_AGIRLIK * float(a) + KELIME_AGIRLIGI * kelime_puani(soru_kokleri, b.metin))
+        for b, a in zip(belgeler, anlamsal)
+    ]
     sonuclar.sort(key=lambda s: s.puan, reverse=True)
     return sonuclar[:k]
 

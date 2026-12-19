@@ -1,6 +1,7 @@
-"""EşitAI ödev RAG servisi: öğretmenin yüklediği ödevleri uygulama, SMS ve telefon kanallarına açar."""
+"""EşitAI RAG servisi: büyük modelin (uygulama ve web) bilgi tabanı ve öğretmen ödevleri."""
 
-from .depo import Depo, Odev
-from .servis import Cevap, Kanal, RagServisi
+from .depo import Belge, Depo, Odev
+from .servis import Baglam, Cevap, RagServisi
+from .veri import BilgiHaritasi, veri_klasorunu_oku
 
-__all__ = ["Cevap", "Depo", "Kanal", "Odev", "RagServisi"]
+__all__ = ["Baglam", "Belge", "BilgiHaritasi", "Cevap", "Depo", "Odev", "RagServisi", "veri_klasorunu_oku"]

@@ -1,5 +1,6 @@
 import json
 from datetime import date, timedelta
+from pathlib import Path
 
 import httpx
 import pytest
@@ -10,7 +11,8 @@ from esitai_rag.depo import Depo
 from esitai_rag.embedding import KokHashEmbedder
 from esitai_rag.llm import OpenAIUyumluLLM
 from esitai_rag.metin import ascii_yap, kisalt, kokler, parcala, sade_metin
-from esitai_rag.servis import SMS_CEVAP_SINIRI, SMS_SINIRI, Kanal, RagServisi
+from esitai_rag.servis import SMS_OZET_SINIRI, RagServisi
+from esitai_rag.veri import bilgi_tabanini_yukle, veri_klasorunu_oku
 
 BUGUN = date.today()
 KESIR_ODEVI = (
@@ -21,26 +23,65 @@ KESIR_ODEVI = (
 FOTOSENTEZ_ODEVI = "Fotosentez için gerekli üç şeyi yazınız. Bitkiler besinlerini nasıl üretir?"
 
 
-class SahteLLM:
-    def __init__(self, cevap: str = "Önce paydaki ve paydadaki ortak böleni bul.") -> None:
-        self.cevap = cevap
-        self.istekler: list[list[dict]] = []
+# --- Musa'nın biçiminde küçük bir veri klasörü --------------------------------
 
-    def sohbet(self, mesajlar, azami_token=400):
-        self.istekler.append(mesajlar)
-        if "SMS:" in mesajlar[-1]["content"] and "SESLI:" in mesajlar[-1]["content"]:
-            return "SMS: Matematik: kesirler, 3 soru, son gün yarın.\nSESLI: Matematikten kesirler ödevin var."
-        return self.cevap
-
-
-class BozukLLM:
-    def sohbet(self, mesajlar, azami_token=400):
-        raise ConnectionError("Colab koptu")
+def _jsonl(yol: Path, kayitlar: list[dict]) -> None:
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    yol.write_text("\n".join(json.dumps(k, ensure_ascii=False) for k in kayitlar) + "\n", encoding="utf-8")
 
 
 @pytest.fixture
-def servis():
-    s = RagServisi(Depo(), KokHashEmbedder())
+def veri_klasoru(tmp_path: Path) -> Path:
+    (tmp_path / "7.1-7.2-kesirler-bilgi-haritasi.json").write_text(json.dumps({
+        "dugumler": [
+            {"id": "MAT.3.1.11", "sinif": 3, "baslik": "Bir kesrin payı ile paydası arasındaki ilişkiyi çözümleyebilme",
+             "tanilama_sorusu": "3/8 kesrinde bütün kaç eş parçaya bölünmüştür?", "cevap": "8"},
+            {"id": "MAT.5.1.4", "sinif": 5, "baslik": "Kesirleri sadeleştirme ve genişletme ile denk kesirler oluşturabilme",
+             "tanilama_sorusu": "6/8 kesrini sadeleştirin.", "cevap": "3/4"},
+            {"id": "MAT.6.1.5", "sinif": 6, "baslik": "Ondalık gösterimleri karşılaştırabilme",
+             "tanilama_sorusu": "0,45 mi 0,5 mi büyük?", "cevap": "0,5"},
+        ],
+        "kenarlar": [{"on_kosul": "MAT.3.1.11", "konu": "MAT.5.1.4", "tur": "program"}],
+    }, ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "1.9").mkdir()
+    (tmp_path / "1.9" / "yanilgilar.json").write_text(json.dumps({
+        "Y06": "Genişletme veya sadeleştirmeyi yalnızca paya ya da yalnızca paydaya uygular.",
+        "Y03": "Pay ile paydanın yerini karıştırır.",
+    }, ensure_ascii=False), encoding="utf-8")
+    _jsonl(tmp_path / "1.9" / "kesirler-anlatimlar.jsonl", [
+        {"id": "a1", "kazanim": "MAT.5.1.4", "sinif": 5, "bicim": "standart", "kanal": "uygulama", "ilgi_alani": None,
+         "metin": "Bir kesri sadeleştirmek için pay ve paydayı aynı sayıya böleriz. 6/8 kesrinde ikisini de 2'ye böleriz."},
+        {"id": "a2", "kazanim": "MAT.5.1.4", "sinif": 5, "bicim": "ilgi_futbol", "kanal": "uygulama", "ilgi_alani": "futbol",
+         "metin": "Takım 8 maçın 6'sını kazandı: 6/8. Sadeleştirmek için pay ve paydayı 2'ye böleriz, 3/4 olur."},
+        {"id": "a3", "kazanim": "MAT.5.1.4", "sinif": 5, "bicim": "sms", "kanal": "sms", "ilgi_alani": None,
+         "metin": "Sadelestirme: pay ve paydayi ayni sayiya bol."},
+    ])
+    _jsonl(tmp_path / "1.9" / "kesirler-sorular.jsonl", [
+        {"id": "s1", "kazanim": "MAT.5.1.4", "sinif": 5, "soru": "6/8 kesrini sadeleştiriniz.",
+         "secenekler": ["A) 3/4", "B) 6/4", "C) 3/8"], "dogru_secenek": "A", "cozum": "Pay ve payda 2'ye bölünür: 3/4.",
+         "yanlis_secenekler": [{"secenek": "B", "yanilgi_kodu": "Y06", "yanilgi": "Genişletme veya sadeleştirmeyi yalnızca paya ya da yalnızca paydaya uygular."},
+                               {"secenek": "C", "yanilgi_kodu": "Y06", "yanilgi": "Genişletme veya sadeleştirmeyi yalnızca paya ya da yalnızca paydaya uygular."}],
+         "ipucu": "Pay ve paydayı aynı sayıya böl.", "zorluk": 1, "gorsel_gerekli": False, "kaynak": "EşitAI şablon üretimi"},
+        {"id": "s2", "kazanim": "MAT.5.1.4", "sinif": 5, "soru": "Şekildeki boyalı kısmı sadeleştiriniz.",
+         "secenekler": ["A) 1/2", "B) 2/4"], "dogru_secenek": "A", "cozum": "-", "yanlis_secenekler": [],
+         "gorsel_gerekli": True, "kaynak": "Matematik.ai MEB Maarif kümesi"},
+        {"id": "s3", "kazanim": "MAT.6.1.5", "sinif": 6, "soru": "0,45 ile 0,5 sayılarından hangisi büyüktür?",
+         "secenekler": ["A) 0,45", "B) 0,5"], "dogru_secenek": "B", "cozum": "0,50 > 0,45",
+         "yanlis_secenekler": [], "gorsel_gerekli": False, "kaynak": "EşitAI şablon üretimi"},
+    ])
+    _jsonl(tmp_path / "v1" / "soru_bankasi.jsonl", [
+        {"id": "soru-0001", "sinif": 3, "kazanim": "MAT.3.1.11", "soru": "12 şutun 3'ü gol oldu. Kaçta kaçı gol?",
+         "secenekler": {"A": "3/9", "B": "3/12", "C": "12/3"}, "dogru": "B", "cozum": "Pay 3, payda 12.",
+         "ipuclari": ["Tüm şutlar nereye yazılır?"], "yanlislar": {"C": "Y03"}},
+    ])
+    return tmp_path
+
+
+@pytest.fixture
+def servis(veri_klasoru):
+    veri = veri_klasorunu_oku(veri_klasoru)
+    s = RagServisi(Depo(), KokHashEmbedder(), harita=veri.harita)
+    bilgi_tabanini_yukle(s.depo, s.embedder, veri)
     s.odev_ekle(sinif_id="5A", ders="Matematik", baslik="Kesirler", metin=KESIR_ODEVI,
                 son_tarih=BUGUN + timedelta(days=3))
     s.odev_ekle(sinif_id="5A", ders="Fen", baslik="Fotosentez", metin=FOTOSENTEZ_ODEVI,
@@ -50,13 +91,30 @@ def servis():
     return s
 
 
+class SahteLLM:
+    def __init__(self, cevap: str = "Önce paydaki ve paydadaki ortak böleni bul.") -> None:
+        self.cevap = cevap
+        self.istekler: list[list[dict]] = []
+
+    def sohbet(self, mesajlar, azami_token=400):
+        self.istekler.append(mesajlar)
+        if "SMS:" in mesajlar[-1]["content"] and "SESLI:" in mesajlar[-1]["content"]:
+            return "**SMS:** Matematik: kesirler, 3 soru, son gün yarın.\nSESLI: Matematikten kesirler ödevin var."
+        return self.cevap
+
+
+class BozukLLM:
+    def sohbet(self, mesajlar, azami_token=400):
+        raise ConnectionError("Colab koptu")
+
+
 # --- metin yardımcıları ---------------------------------------------------
 
 def test_turkce_kucuk_harf_ve_kokler():
     assert kokler("KESİRLER ile Işık") == ["kesir", "ışık"]
 
 
-def test_ascii_yap_sms_icin():
+def test_ascii_yap():
     assert ascii_yap("Ödevin şu: çğış") == "Odevin su: cgis"
 
 
@@ -66,16 +124,78 @@ def test_kisalt_cumle_sinirindan_keser():
 
 
 def test_parcala_paragraflari_korur_ve_uzunu_boler():
-    parcalar = parcala("a" * 50 + "\n\n" + "b" * 50, hedef=80)
-    assert parcalar == ["a" * 50, "b" * 50]
+    assert parcala("a" * 50 + "\n\n" + "b" * 50, hedef=80) == ["a" * 50, "b" * 50]
     assert all(len(p) <= 80 for p in parcala("x" * 300, hedef=80))
 
 
-# --- arama ----------------------------------------------------------------
+def test_sade_metin_markdown_ve_latex_temizler():
+    assert sade_metin("**Cevap:** $\\frac{3}{12}$ olur.\n- ipucu") == "Cevap: 3/12 olur. ipucu"
+
+
+# --- veri yükleme ------------------------------------------------------------
+
+def test_veri_klasoru_okunur_sms_anlatimi_ve_gorselli_soru_atlanir(veri_klasoru):
+    veri = veri_klasorunu_oku(veri_klasoru)
+    idler = {b.belge_id for b in veri.belgeler}
+    assert "anlatim:a1" in idler and "anlatim:a3" not in idler
+    assert "soru:s1" in idler and "soru:s2" not in idler
+    assert {"kazanim:MAT.5.1.4", "yanilgi:Y06", "soru:soru-0001"} <= idler
+    assert veri.harita.on_kosullar("MAT.5.1.4") == ["MAT.3.1.11"]
+
+
+def test_iki_soru_bicimi_ayni_alanlara_cevrilir(veri_klasoru):
+    sorular = {b.belge_id: b for b in veri_klasorunu_oku(veri_klasoru).belgeler if b.tur == "soru"}
+    eski, yeni = sorular["soru:s1"].meta, sorular["soru:soru-0001"].meta
+    assert eski["secenekler"] == {"A": "3/4", "B": "6/4", "C": "3/8"} and eski["dogru"] == "A"
+    assert yeni["dogru"] == "B" and yeni["yanlislar"] == [
+        {"secenek": "C", "kod": "Y03", "aciklama": "Pay ile paydanın yerini karıştırır."}]
+
+
+def test_yeniden_yukleme_degismeyeni_atlar(veri_klasoru):
+    veri = veri_klasorunu_oku(veri_klasoru)
+    depo = Depo()
+    assert bilgi_tabanini_yukle(depo, KokHashEmbedder(), veri) == len(veri.belgeler)
+    assert bilgi_tabanini_yukle(depo, KokHashEmbedder(), veri) == 0
+
+
+# --- bağlam paketi -------------------------------------------------------------
+
+def test_baglam_kazanim_on_kosul_anlatim_ornek_ve_yanilgi_getirir(servis):
+    b = servis.baglam("6/8 kesrini nasıl sadeleştiririm", ogrenci_sinifi=5)
+    assert b.kazanimlar[0].kod == "MAT.5.1.4"
+    assert b.kazanimlar[0].on_kosullar[0][0] == "MAT.3.1.11"
+    assert b.anlatimlar[0].belge_id == "anlatim:a1"
+    assert b.ornek_sorular[0].belge_id == "soru:s1"
+    assert [y.belge_id for y in b.yanilgilar] == ["yanilgi:Y06"]
+    assert "Yanlış seçeneklerin nedeni" in b.metin()
+
+
+def test_soru_yanilgiyi_dile_getirirse_yanilgi_dogrudan_gelir(servis):
+    b = servis.baglam("pay ile paydanın yerini karıştırıyorum", ogrenci_sinifi=5)
+    assert b.yanilgilar[0].belge_id == "yanilgi:Y03"
+
+
+def test_baglam_ilgi_alanina_uygun_anlatimi_secer(servis):
+    b = servis.baglam("kesri sadeleştirme", ogrenci_sinifi=5, ilgi_alani="futbol")
+    assert b.anlatimlar[0].belge_id == "anlatim:a2"
+
+
+def test_baglam_ust_sinif_icerigini_getirmez(servis):
+    b = servis.baglam("0,45 ile 0,5 hangisi büyük", ogrenci_sinifi=5)
+    assert all((x.sinif or 0) <= 5 for x in b.ornek_sorular + b.anlatimlar)
+    assert all((k.sinif or 0) <= 5 for k in b.kazanimlar)
+
+
+def test_baglam_sadece_kendi_sinifinin_odevini_ekler(servis):
+    b = servis.baglam("kesirler ödevim", ogrenci_sinifi=5, sinif_id="5A")
+    assert b.odevler and all(s.parca.odev.sinif_id == "5A" for s in b.odevler)
+    assert "Gizli 6B" not in b.metin()
+
+
+# --- ödev arama ----------------------------------------------------------------
 
 def test_arama_dogru_odevi_bulur(servis):
-    sonuclar = servis.ara("5A", "kesirler ödevim ne?")
-    assert sonuclar[0].parca.odev.baslik == "Kesirler"
+    assert servis.ara("5A", "kesirler ödevim ne?")[0].parca.odev.baslik == "Kesirler"
 
 
 def test_arama_baska_sinifin_odevini_asla_dondurmez(servis):
@@ -96,60 +216,43 @@ def test_sinif_id_zorunlu(servis):
         servis.ara("", "kesir")
 
 
-# --- cevaplama --------------------------------------------------------------
+# --- özetler ve cevap ------------------------------------------------------------
 
-def test_llmsiz_sms_hazir_ozeti_doner(servis):
-    cevap = servis.cevapla("5A", "matematik kesir ödevi ne", Kanal.SMS)
-    assert not cevap.llm_kullanildi
-    assert cevap.metin.startswith("Matematik odevi: Kesirler")
-    assert len(cevap.metin) <= SMS_SINIRI
-
-
-def test_llm_ile_ipucu_kurali_ve_kanal_kurali_gonderilir(servis):
-    llm = SahteLLM()
-    servis.llm = llm
-    cevap = servis.cevapla("5A", "3/12 nasıl sadeleşir", Kanal.SESLI)
-    sistem = llm.istekler[-1][0]["content"]
-    assert cevap.llm_kullanildi
-    assert "cevabını doğrudan verme" in sistem
-    assert "sesli okunacak" in sistem
-    assert "Gizli 6B" not in llm.istekler[-1][1]["content"]
-
-
-def test_sms_cevabi_sinirlanir_ve_sadelesir(servis):
-    servis.llm = SahteLLM("Çok uzun bir açıklama. " * 40)
-    cevap = servis.cevapla("5A", "kesir", Kanal.SMS)
-    assert len(cevap.metin) <= SMS_CEVAP_SINIRI
-    assert "ç" not in cevap.metin.lower()
-
-
-def test_llm_kopunca_hazir_ozete_doner(servis):
-    servis.llm = BozukLLM()
-    cevap = servis.cevapla("5A", "kesir ödevi", Kanal.SESLI)
-    assert not cevap.llm_kullanildi
-    assert "Kesirler" in cevap.metin
-
-
-def test_odev_yoksa_kibar_cevap():
+def test_llmsiz_ozet_sablonu_turkce_kalir():
     s = RagServisi(Depo(), KokHashEmbedder())
-    assert "bulamadım" in s.cevapla("9Z", "ödevim ne").metin
+    odev = s.odev_ekle(sinif_id="5A", ders="Türkçe", baslik="Okuma günlüğü", metin="5 cümle yaz")
+    assert odev.sms_ozet.startswith("Türkçe ödevi: Okuma günlüğü")  # GSM-7 çevirisi İzzet'te
+    assert len(odev.sms_ozet) <= SMS_OZET_SINIRI
 
 
 def test_llm_varsa_ozetler_llmden_gelir():
     s = RagServisi(Depo(), KokHashEmbedder(), SahteLLM())
     odev = s.odev_ekle(sinif_id="5A", ders="Matematik", baslik="Kesirler", metin=KESIR_ODEVI)
-    assert odev.sms_ozet == "Matematik: kesirler, 3 soru, son gun yarin."
+    assert odev.sms_ozet == "Matematik: kesirler, 3 soru, son gün yarın."
     assert odev.sesli_ozet == "Matematikten kesirler ödevin var."
 
 
-def test_sade_metin_markdown_ve_latex_temizler():
-    assert sade_metin("**Cevap:** $\\frac{3}{12}$ olur.\n- ipucu") == "Cevap: 3/12 olur. ipucu"
+def test_cevap_istemine_baglam_profil_ve_odev_kurali_girer(servis):
+    llm = SahteLLM()
+    servis.llm = llm
+    cevap = servis.cevapla("3/12 nasıl sadeleşir", ogrenci_sinifi=5, ilgi_alani="futbol", sinif_id="5A")
+    sistem, kullanici = llm.istekler[-1][0]["content"], llm.istekler[-1][1]["content"]
+    assert cevap.llm_kullanildi
+    assert "cevabını asla doğrudan verme" in sistem
+    assert "5. sınıf, ilgi alanı: futbol" in kullanici
+    assert "## Konu anlatımı" in kullanici and "## Öğretmenin ödevleri" in kullanici
+    assert "Gizli 6B" not in kullanici
 
 
-def test_sesli_cevapta_markdown_kalmaz(servis):
-    servis.llm = SahteLLM("**İpucu:** $\\frac{3}{12}$ kesrinde ortak böleni düşün.")
-    cevap = servis.cevapla("5A", "3/12 nasıl sadeleşir", Kanal.SESLI)
-    assert cevap.metin == "İpucu: 3/12 kesrinde ortak böleni düşün."
+def test_llm_kopunca_kaynaktan_cevap_doner(servis):
+    servis.llm = BozukLLM()
+    cevap = servis.cevapla("6/8 kesrini sadeleştir", ogrenci_sinifi=5)
+    assert not cevap.llm_kullanildi
+    assert "pay ve paydayı aynı sayıya böleriz" in cevap.metin
+
+
+def test_kaynak_yoksa_kibar_cevap():
+    assert "bulamadım" in RagServisi(Depo(), KokHashEmbedder()).cevapla("ödevim ne", sinif_id="9Z").metin
 
 
 def _llm_sunucusu(icerik):
@@ -159,25 +262,18 @@ def _llm_sunucusu(icerik):
         gelenler.append(json.loads(istek.content))
         return httpx.Response(200, json={"choices": [{"message": {"content": icerik}}]})
 
-    llm = OpenAIUyumluLLM("http://llm.test/v1", "gemma4:e4b")
+    llm = OpenAIUyumluLLM("http://llm.test/v1", "gemma4:26b")
     llm._istemci = httpx.Client(base_url="http://llm.test/v1", transport=httpx.MockTransport(isle))
     return llm, gelenler
 
 
-def test_llm_istemcisi_dusunmeyi_kapatir():
+def test_llm_istemcisi_dusunmeyi_kapatir_ve_bos_cevabi_reddeder():
     llm, gelenler = _llm_sunucusu("Merhaba")
     assert llm.sohbet([{"role": "user", "content": "x"}]) == "Merhaba"
     assert gelenler[0]["reasoning_effort"] == "none"
-
-
-def test_bos_llm_cevabi_hazir_ozete_doner(servis):
-    llm, _ = _llm_sunucusu("")  # düşünme bütçeyi yiyince içerik boş gelir
+    bos, _ = _llm_sunucusu("")
     with pytest.raises(ValueError):
-        llm.sohbet([{"role": "user", "content": "x"}])
-    servis.llm = llm
-    cevap = servis.cevapla("5A", "kesir ödevi", Kanal.SMS)
-    assert not cevap.llm_kullanildi
-    assert cevap.metin.startswith("Matematik odevi")
+        bos.sohbet([{"role": "user", "content": "x"}])
 
 
 # --- API ------------------------------------------------------------------
@@ -187,7 +283,7 @@ def istemci(servis):
     return TestClient(uygulama_olustur(lambda: servis))
 
 
-def test_api_odev_yukle_ve_sor(istemci):
+def test_api_odev_yukle_listele_sil(istemci):
     yanit = istemci.post(
         "/odevler",
         data={"sinif_id": "7C", "ders": "Tarih", "baslik": "Osmanlı kuruluşu", "son_tarih": str(BUGUN)},
@@ -195,12 +291,6 @@ def test_api_odev_yukle_ve_sor(istemci):
     )
     assert yanit.status_code == 201, yanit.text
     odev_id = yanit.json()["odev_id"]
-    assert len(odev_id) == 4
-
-    soru = istemci.post("/rag/ask", json={"sinif_id": "7C", "soru": "Osmanlı ödevi ne?", "kanal": "sms"})
-    assert soru.status_code == 200
-    assert soru.json()["kaynaklar"][0]["odev_id"] == odev_id
-
     assert [o["odev_id"] for o in istemci.get("/odevler", params={"sinif_id": "7C"}).json()] == [odev_id]
     assert istemci.delete(f"/odevler/{odev_id}", params={"sinif_id": "6B"}).status_code == 404
     assert istemci.delete(f"/odevler/{odev_id}", params={"sinif_id": "7C"}).status_code == 204
@@ -210,6 +300,15 @@ def test_api_fotograf_ve_bos_istek_reddedilir(istemci):
     form = {"sinif_id": "5A", "ders": "Fen", "baslik": "x"}
     assert istemci.post("/odevler", data=form, files={"dosya": ("a.jpg", b"\xff")}).status_code == 415
     assert istemci.post("/odevler", data=form).status_code == 422
+
+
+def test_api_baglam_ve_soru(istemci):
+    istek = {"soru": "6/8 kesrini sadeleştir", "ogrenci_sinifi": 5, "sinif_id": "5A"}
+    baglam = istemci.post("/rag/baglam", json=istek).json()
+    assert baglam["kazanimlar"][0]["kod"] == "MAT.5.1.4"
+    assert baglam["ornek_sorular"][0]["meta"]["dogru"] == "A"
+    cevap = istemci.post("/rag/ask", json=istek).json()
+    assert cevap["llm_kullanildi"] is False and cevap["cevap"]
 
 
 def test_api_arama_sinif_filtresi(istemci):
