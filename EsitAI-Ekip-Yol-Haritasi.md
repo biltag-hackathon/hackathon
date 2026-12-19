@@ -284,13 +284,13 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 15.1 | Fonksiyonel testler | TK | Tamamlandı | 50 ortak kod testi, 22 API testi, 9 yerel Supabase ve 19 web senaryosu geçti. [Tekrar çalıştırma](README.md#test-ve-optimizasyon). |
+| 15.1 | Fonksiyonel testler | TK | Tamamlandı | 55 ortak kod testi, 22 API testi, 9 yerel Supabase ve 19 web senaryosu geçti. [Tekrar çalıştırma](README.md#test-ve-optimizasyon). |
 | 15.2 | Yapay zekâ doğruluk testleri | TK | Devam ediyor | Hazır yanıtların konu, seviye ve yöntem seçimi doğrulandı. Model doğruluğu için iki eğitilmiş sürüm ve cevap anahtarı bekleniyor. |
-| 15.3 | Erişilebilirlik testleri | TK | Devam ediyor | [55 görünüm](tests/web-screens.mjs) için axe, 16 genişlikte yerleşim ve düğme kontrolleri, web klavye ve iOS iki dil testi geçti. Android ve iOS’ta büyük yazı kontrol edildi. Kullanıcı ve fiziksel cihaz testleri kaldı. |
+| 15.3 | Erişilebilirlik testleri | TK | Devam ediyor | [61 görünüm](tests/web-screens.mjs) için axe, 16 genişlikte yerleşim ve düğme kontrolleri, web klavye ve iOS iki dil testi geçti. Android ve iOS’ta büyük yazı kontrol edildi. Kullanıcı ve fiziksel cihaz testleri kaldı. |
 | 15.4 | Güvenlik testleri | TK | Devam ediyor | Yerel rol, üyelik, paylaşım, geri çekme, imzalı kart ve webhook kontrolleri geçti. Canlı ortam yapılandırması ayrıca sınanacak. |
 | 15.5 | Düşük internet hızında çalışma testleri | TK | Tamamlandı | [Yavaş bağlantı testi](tests/web-network.mjs) 2 Mbit/sn ve 150 ms gecikmeyle açıldı, önbellekten ders ve çevrimdışı 3B deney çalıştı. |
 | 15.6 | Gelen ve giden Twilio Voice çağrılarını ayrı test etme | TK | Devam ediyor | İmzalı Twilio istekleri ve planlı arama testleri yerel benzetimde geçti. Gerçek gelen ve giden arama, gecikme ve ücret ölçülmedi. |
-| 15.7 | Performans ve maliyet optimizasyonu | TK | Devam ediyor | İlk yüklenen JS yaklaşık 927 kB ölçüldü. 3D oyun kodu gerektiğinde açılıyor. Arka plandaki periyodik sorgular duraklıyor. Canlı kullanım maliyeti ölçülecek. |
+| 15.7 | Performans ve maliyet optimizasyonu | TK | Devam ediyor | İlk yüklenen JS yaklaşık 928 kB ölçüldü. 3D oyun kodu gerektiğinde açılıyor. Arka plandaki periyodik sorgular duraklıyor. Canlı kullanım maliyeti ölçülecek. |
 | 15.8 | Uçtan uca öğrenci ve öğretmen senaryoları | TK | Tamamlandı | Yerel öğrenci ve öğretmen hesaplarıyla sınıf, atama, ders, profil, harita, kitapçık, radar ve deney paylaşımı geçti. |
 | 15.9 | Öğrenci telefonunda internet kapalıyken Android SMS geçidini uçtan uca sınama | TK | Devam ediyor | İnternetsiz Android emülatöründe imzalı SMS otomatik alındı. Gerçek geçit hattı, tuşlu telefon ve bağlantı kesintisi testi kaldı. |
 | 15.10 | İzin reddi ve iOS senaryolarında elle gönderim ve içe aktarmayı deneme | TK | Devam ediyor | [Android izin reddi](tests/android-pilot.yaml) sonrası elle giriş ve [iOS imzalı kart içe aktarma](tests/ios-access.yaml) geçti. Gerçek SMS gönderimi bekliyor. |
@@ -315,3 +315,8 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 | 16.6 | Teknik dokümantasyon | TK | Bekliyor | — |
 | 16.7 | Sürdürülebilirlik ve gelir modeli | TK | Bekliyor | — |
 | 16.8 | Jüri sorularına hazırlık | TK | Bekliyor | — |
+
+
+## Sınıfta çevrimdışı medya dağıtımı
+
+TK, [hareketli QR aktarımını](README.md#hareketli-qr-ile-çevrimdışı-aktarım) mobil ve web ekranlarına ekledi. [Sanal kamera testi](tests/web-optical.mjs) iki alıcının çevrimdışı dosya almasını ve yeniden yayını doğrular. Tam uzunlukta, düşük bit hızlı 10 dakikalık sesli video orijinal modunda karşılaştırıldı. Sınıf denemesinde bağımsız Android ve iOS derlemeleriyle gerçek akıllı tahtada birden fazla alıcı, galeriye kayıt, uzun süreli ısınma ve etkin veri hızı kontrol edilecek.

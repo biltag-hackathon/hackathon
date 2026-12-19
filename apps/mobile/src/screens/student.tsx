@@ -25,6 +25,7 @@ import {
   MessagesSquare,
   House,
   LibraryBig,
+  QrCode,
   Gamepad2,
   FlaskConical,
   ChartNoAxesColumn,
@@ -66,6 +67,13 @@ const db = openDatabaseAsync("esitai.sqlite").then(async (conn) => {
 const ink = "#142e3b",
   pine = "#006d60",
   wash = ["#ffebc7", "#e8e3ff", "#cff2ea"];
+function Optical(
+  props: React.ComponentProps<typeof import("./optical").default>,
+) {
+  const module: typeof import("./optical") = require("./optical");
+  const Screen = module.default;
+  return <Screen {...props} />;
+}
 export default function App() {
   return (
     <SafeAreaProvider>
@@ -148,7 +156,7 @@ function Student({
   const shelf = useLibrary(s, prefs, () =>
     ref.current?.scrollTo({ y: 0, animated: false }),
   );
-  const tabs = profile ? (teacher ? 7 : 8) : 5;
+  const tabs = profile ? (teacher ? 8 : 9) : 6;
   const wrapTabs = width < tabs * 70 * textScale;
   const columns = wrapTabs ? Math.ceil(tabs / 2) : tabs;
   const inlineTabs = width / columns > 112 * textScale;
@@ -264,6 +272,12 @@ function Student({
       >
         {!s.ready ? (
           <Text style={f(16)}>Dersler hazırlanıyor…</Text>
+        ) : screen === "optical" ? (
+          <Optical
+            back={() => go("home")}
+            r={r}
+            top={() => ref.current?.scrollTo({ y: 0, animated: false })}
+          />
         ) : screen === "games" ? (
           <Games
             s={s}
@@ -660,6 +674,7 @@ function Student({
             ["library", "Kütüphane", LibraryBig],
             ["games", "Oyunlar", Gamepad2],
             ["lab", "Lab", FlaskConical],
+            ["optical", "QR aktar", QrCode],
             ...(teacher ? [["panel", "Panel", LayoutDashboard] as const] : []),
             ...(profile ? [["classes", "Sınıflarım", Users] as const] : []),
             ["progress", teacher ? "Sonuçlar" : "İlerlemem", ChartNoAxesColumn],
@@ -678,6 +693,7 @@ function Student({
               : screen === "games" ||
                   screen === "library" ||
                   screen === "lab" ||
+                  screen === "optical" ||
                   screen === "panel" ||
                   screen === "profile" ||
                   screen === "classes" ||
@@ -694,7 +710,13 @@ function Student({
               style={[
                 c.inline,
                 {
-                  flexBasis: wrapTabs ? (columns === 4 ? "25%" : "33.33%") : 0,
+                  flexBasis: wrapTabs
+                    ? columns === 5
+                      ? "20%"
+                      : columns === 4
+                        ? "25%"
+                        : "33.33%"
+                    : 0,
                   flexGrow: wrapTabs ? 0 : 1,
                   flexDirection: inlineTabs ? "row" : "column",
                   justifyContent: "center",

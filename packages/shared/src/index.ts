@@ -17,6 +17,7 @@ type Storage = {
 };
 export type Screen =
   | "library"
+  | "optical"
   | "games"
   | "lab"
   | "panel"

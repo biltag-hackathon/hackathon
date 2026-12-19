@@ -11,9 +11,25 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Kitapçık yanıtlarını incelemek için seçtiğin fotoğrafı kullanırız.",
-          "cameraPermission": false,
+          "photosPermission": "Paylaşmak istediğin fotoğrafı, videoyu veya kitapçık yanıtını seç.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Hareketli QR kodlarını tarayıp dosyayı almak için kamerayı kullan.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Aktarılan fotoğraf ve videoları galerine kaydet.",
+          "savePhotosPermission": "Aldığın fotoğraf ve videoları galerine kaydet.",
+          "granularPermissions": []
         }
       ]
     ]

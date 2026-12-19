@@ -3,6 +3,7 @@ import { lazy, Suspense, useMemo, useEffect, useRef, useState } from "react";
 import { get, set } from "idb-keyval";
 import {
   ArrowRight,
+  QrCode,
   Gamepad2,
   LibraryBig,
   House,
@@ -46,6 +47,7 @@ import {
   type Profile,
 } from "@esitai/shared/src/account";
 
+const Optical = lazy(() => import("./optical"));
 const LearnerProfile = lazy(() =>
   import("./learner").then((m) => ({ default: m.LearnerProfile })),
 );
@@ -173,6 +175,7 @@ function Student({
     : {
         library: "Kütüphane",
         games: "Oyun odası",
+        optical: "QR ile aktar",
         lab: "Laboratuvar",
         classes: "Sınıflarım",
         profile: "Profilim",
@@ -213,6 +216,7 @@ function Student({
                 ["library", "Kütüphane", LibraryBig],
                 ["games", "Oyunlar", Gamepad2],
                 ["lab", "Lab", FlaskConical],
+                ["optical", "QR aktar", QrCode],
                 ...(teacher
                   ? [["panel", "Panel", LayoutDashboard] as const]
                   : []),
@@ -281,6 +285,8 @@ function Student({
         >
           {!s.ready ? (
             <p role="status">Dersler hazırlanıyor…</p>
+          ) : screen === "optical" ? (
+            <Optical back={toHome} />
           ) : screen === "library" ? (
             <Library s={s} m={shelf} />
           ) : screen === "games" ? (
