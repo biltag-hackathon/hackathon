@@ -8,7 +8,8 @@ Akış (her gelen SMS için):
 5. Çıktı süzgeci (guvenlik) kuralları uygular; bozulursa yedek cevap gider.
 6. Doğru cevaptan sonra sıradaki soru ayrı SMS olarak eklenir. 3. yanlıştan sonra çözüm açıklanır.
 
-Öğrenciye giden yanıt bir SMS listesidir; her biri ≤ 160 karakter ve emojisiz (GSM-7'ye yakın).
+Öğrenciye giden yanıt bir SMS listesidir; her biri GSM-7 kodlu tek SMS'tir (≤ 160 karakter, emojisiz;
+ç, ğ, ı, ş sadeleştirilir, ö ve ü kalır). Bkz. guvenlik.sms_metni.
 """
 import json
 import logging
@@ -98,6 +99,7 @@ class SmsAsistani:
             if mesaj_id and mesaj_id in o.islenen:
                 return Yanit(list(o.islenen[mesaj_id]), "yinelenen", yinelenen=True)
             y = self._isle(o, metin or "")
+            y.mesajlar = [guvenlik.sms_metni(m) for m in y.mesajlar]  # tek SMS, GSM-7
             o.islendi(mesaj_id, y.mesajlar)
             self.depo.kaydet(o)
         log.info("sms %s karar=%s model=%s yedek=%s", anahtar[:8], y.karar, y.model_kullanildi, y.yedek_nedeni)

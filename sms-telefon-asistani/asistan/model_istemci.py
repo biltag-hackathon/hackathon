@@ -4,6 +4,9 @@ Ortam değişkenleri:
   ESITAI_MODEL_URL   ör. http://localhost:8080/v1  (boşsa model kapalı: yalnızca yedek cevaplar)
   ESITAI_MODEL_ADI   ör. esitai-sms-ses-e4b-lora-v1
   ESITAI_MODEL_ZAMAN_ASIMI  saniye (varsayılan 15)
+  ESITAI_MODEL_DUSUNME  reasoning_effort değeri (varsayılan "none"; boş bırakılırsa gönderilmez).
+      Gemma 4 vLLM/Ollama'da varsayılan olarak düşünme moduna girip kısa token bütçesini düşünmeye
+      harcayabiliyor ve boş cevap dönüyor; "none" bunu kapatır.
 """
 import json
 import os
@@ -22,6 +25,7 @@ class OpenAIIstemci:
         self.model = model or os.environ.get("ESITAI_MODEL_ADI", "esitai")
         self.zaman_asimi = float(zaman_asimi or os.environ.get("ESITAI_MODEL_ZAMAN_ASIMI", 15))
         self.max_token, self.sicaklik = max_token, sicaklik
+        self.dusunme = os.environ.get("ESITAI_MODEL_DUSUNME", "none") or None
 
     @property
     def acik(self):
@@ -30,8 +34,11 @@ class OpenAIIstemci:
     def uret(self, mesajlar):
         if not self.acik:
             raise ModelHatasi("model kapalı")
-        govde = json.dumps({"model": self.model, "messages": mesajlar, "max_tokens": self.max_token,
-                            "temperature": self.sicaklik}).encode()
+        govde = {"model": self.model, "messages": mesajlar, "max_tokens": self.max_token,
+                 "temperature": self.sicaklik}
+        if self.dusunme:
+            govde["reasoning_effort"] = self.dusunme
+        govde = json.dumps(govde).encode()
         istek = urllib.request.Request(self.url + "/chat/completions", govde, {"Content-Type": "application/json"})
         t0 = time.time()
         try:
@@ -39,7 +46,10 @@ class OpenAIIstemci:
                 veri = json.load(y)
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
             raise ModelHatasi(str(e)) from e
-        return veri["choices"][0]["message"]["content"] or "", time.time() - t0
+        metin = (veri["choices"][0]["message"].get("content") or "").strip()
+        if not metin:
+            raise ModelHatasi("model boş cevap döndürdü")
+        return metin, time.time() - t0
 
 
 class YerelGGUF:

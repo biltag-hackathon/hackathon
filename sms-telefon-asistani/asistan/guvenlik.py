@@ -86,6 +86,43 @@ def denetle(metin, karar, soru, sinir=SMS_SINIR):
     return t, sorunlar
 
 
+# --- SMS kodlaması (GSM-7) ---
+# GSM-7 temel tablosu: ö, ü, Ö, Ü, Ç var; ç, ğ, ı, ş, İ, Ğ, Ş YOK. Bunlardan biri bile geçerse SMS UCS-2'ye
+# döner ve tek SMS 160 yerine 70 karaktere düşer (160 karakterlik cevap 3 SMS olur). Bu yüzden SMS'te
+# yalnızca GSM-7 dışı Türkçe harfler sadeleştirilir. Geçidin Türkçe dil tablosunu desteklediği doğrulanırsa
+# ESITAI_SMS_TURKCE=1 ile kapatılabilir.
+GSM7_TEMEL = set("@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                 "ÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà")
+GSM7_EK = set("^{}\\[~]|€")  # 2 septet
+_SADELESTIR = str.maketrans({"ç": "c", "ğ": "g", "ı": "i", "ş": "s", "İ": "I", "Ğ": "G", "Ş": "S",
+                             "’": "'", "‘": "'", "“": '"', "”": '"', "…": "...", "–": "-", "—": "-",
+                             "â": "a", "î": "i", "û": "u", "Â": "A", "Î": "I", "Û": "U"})
+
+
+def gsm7_mi(metin):
+    return all(ch in GSM7_TEMEL or ch in GSM7_EK for ch in metin)
+
+
+def sms_parca_sayisi(metin):
+    """Mesajın kaç SMS'e bölüneceği (GSM-7: 160/153, UCS-2: 70/67)."""
+    if gsm7_mi(metin):
+        n = sum(2 if ch in GSM7_EK else 1 for ch in metin)
+        return 1 if n <= 160 else -(-n // 153)
+    n = len(metin)
+    return 1 if n <= 70 else -(-n // 67)
+
+
+def sms_metni(metin):
+    """Öğrenciye gidecek son SMS metni: GSM-7'ye uygun ve tek SMS (160 septet)."""
+    import os
+    if os.environ.get("ESITAI_SMS_TURKCE") == "1":
+        return kisalt(metin, SMS_SINIR)
+    t = metin.translate(_SADELESTIR)
+    t = "".join(ch if (ch in GSM7_TEMEL or ch in GSM7_EK) else "" for ch in t)
+    t = kisalt(t, SMS_SINIR - sum(1 for ch in t if ch in GSM7_EK))
+    return t
+
+
 # --- Modelsiz yedek cevaplar (model kapalıyken ya da süzgeçten geçemezse) ---
 
 def soru_metni(soru):

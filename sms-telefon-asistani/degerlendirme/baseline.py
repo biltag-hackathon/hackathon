@@ -70,7 +70,7 @@ class OpenAIUyumlu:
     def uret(self, msgs, kayit):
         import urllib.request
         govde = json.dumps({"model": self.a.model, "messages": msgs, "max_tokens": self.a.max_token,
-                            "temperature": self.a.sicaklik}).encode()
+                            "temperature": self.a.sicaklik, "reasoning_effort": "none"}).encode()
         istek = urllib.request.Request(self.a.url.rstrip("/") + "/chat/completions", govde,
                                        {"Content-Type": "application/json"})
         with urllib.request.urlopen(istek, timeout=120) as y:

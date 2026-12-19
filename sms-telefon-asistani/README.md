@@ -68,6 +68,8 @@ Her gelen SMS şu sırayla işlenir:
 5. **Süzgeç** (`guvenlik.py`): emoji ve biçim temizlenir, 160 karaktere kısaltılır. Yanlışa övgü, cevabın sızması (`3/12`, `on ikide üç`) ya da kişisel bilgi sorma varsa modelin cevabı atılır, soru bankasındaki ipucundan kurulan **yedek cevap** gider. Model kapalıyken de servis yedek cevaplarla çalışır.
 6. Doğru cevaptan sonra sıradaki soru ayrı SMS olarak gider. 3. yanlış denemeden sonra çözüm açıklanır ve yeni soruya geçilir.
 
+**SMS kodlaması:** ş, ğ, ı, ç, İ gibi harfler GSM-7'de olmadığı için tek SMS 160 yerine 70 karaktere düşer. Bu yüzden giden her SMS GSM-7'ye çevrilir: bu harfler sadeleştirilir, ö ve ü kalır, cevap tek SMS'e (160) sığdırılır (`guvenlik.sms_metni`). Geçidin Türkçe dil tablosunu desteklediği doğrulanırsa `ESITAI_SMS_TURKCE=1` ile kapatılır. Model istemcisi Gemma 4'ün düşünme moduna girip boş dönmemesi için `reasoning_effort: "none"` gönderir (`ESITAI_MODEL_DUSUNME`).
+
 Telefon numarası saklanmaz; yalnızca gizli tuzla alınmış HMAC özeti tutulur (`ESITAI_NUMARA_TUZU`). Oturumlar şimdilik bellek içinde.
 
 ```bash

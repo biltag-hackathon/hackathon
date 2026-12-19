@@ -142,7 +142,7 @@ def test_model_kapaliyken_yedek_cevap():
     a = yeni(KapaliModel())
     _soruya_getir(a, "+905550000004", "soru-0001")
     y = a.isle("+905550000004", "B", "1")
-    assert y.yedek_nedeni == ["model-yok"] and "İpucu" in y.mesajlar[0]
+    assert y.yedek_nedeni == ["model-yok"] and "Ipucu" in y.mesajlar[0]
     y = a.isle("+905550000004", "o", "2")
     assert "A, B ya da C" in y.mesajlar[0]
 
@@ -184,3 +184,35 @@ def test_webhook_imza_ve_yineleme(monkeypatch):
     assert len(gonderilen) == 1  # aynı messageId ikinci kez SMS göndermez
     r = c.post("/asistan/sms", json={"gonderen": "+905550000008", "metin": "merhaba", "mesaj_id": "q"})
     assert r.status_code == 200 and r.json()["karar"] == "basla"
+
+
+def test_sms_gsm7_tek_parca():
+    t = guvenlik.sms_metni("Yaklaştın! Payda tüm şutları, pay gol olanları gösterir. Üstte ne var? Ğ İ ı ç “x”")
+    assert guvenlik.gsm7_mi(t) and guvenlik.sms_parca_sayisi(t) == 1
+    assert "ü" in t and "ö" in t and "ş" not in t and "ı" not in t
+    assert guvenlik.sms_parca_sayisi("Yaklaştın " * 10) > 1  # Türkçe harf UCS-2: 70 karakter sınırı
+
+
+def test_asistan_ciktisi_hep_tek_sms():
+    a = yeni(SahteModel("Çok yaklaştın, şu an payda ile payı karıştırdın. Ğüzel deneme, tekrar dener misin? " * 3))
+    a.isle("+905550000010", "basla", "0")
+    for i, m in enumerate(["B", "anlamadim", "A", "o"]):
+        for sms in a.isle("+905550000010", m, str(i + 1)).mesajlar:
+            assert guvenlik.gsm7_mi(sms) and guvenlik.sms_parca_sayisi(sms) == 1
+
+
+def test_bos_model_cevabi_yedege_duser(monkeypatch):
+    import json as _j
+    from asistan import model_istemci as mi
+
+    gonderilen = {}
+
+    def sahte_ac(istek, timeout):
+        gonderilen.update(_j.loads(istek.data))
+        import io
+        return io.BytesIO(_j.dumps({"choices": [{"message": {"content": ""}}]}).encode())
+    monkeypatch.setattr(mi.urllib.request, "urlopen", sahte_ac)
+    m = mi.OpenAIIstemci(url="http://x/v1")
+    with pytest.raises(ModelHatasi):
+        m.uret([{"role": "user", "content": "a"}])
+    assert gonderilen["reasoning_effort"] == "none"
