@@ -41,6 +41,19 @@ npm run mobile -- --localhost --port 8086
 
 [Web önizlemesi](http://127.0.0.1:3100) · [FastAPI şeması](http://127.0.0.1:8100/docs). Geliştirme için web’de `npm run web` kullanılabilir. Mobilde Expo Go 58 ile Metro terminalinde `i` tuşuna basın. Android emülatöründe mobil ortam dosyasındaki yerel adresi `http://10.0.2.2:54321` yapın. Ayar değişince Metro’yu yeniden başlatın.
 
+### Yapay zekâ: Gemini API
+
+Şimdilik bütün asistanlar Gemini API’yi kullanır. Gemma ince ayarı ileride geri gelebilir. `.env.example` dosyasını depo kökünde `.env` adıyla kopyalayın ve `GEMINI_API_KEY` değerini girin. `.env` Git dışındadır. Varsayılan model `gemini-3.5-flash-lite`, düşünme seviyesi `minimal`. İkisi de `GEMINI_MODEL` ve `GEMINI_REASONING` ile değiştirilebilir. Anahtarı ekledikten sonra servisleri yeniden başlatın.
+
+| Servis | Gemini’nin yaptığı | Anahtar yoksa veya Gemini hata verirse |
+|---|---|---|
+| `backend` genel asistan (`/v1/assistants/general`) | Kontrol edilmiş örnek anlatıma sadık kalarak düzeye göre anlatır. Uygulama etiketi model olur. | Hazır içerik |
+| `backend` SMS modu | Anlatımlar ve serbest sorular, tek satır ve en fazla 300 karakter. Testler ve puanlama kurallı kalır. | Hazır içerik ve yardım metni |
+| `sms-telefon-asistani` | SMS ve telefon geri bildirimleri | Yedek cevaplar |
+| `ai/rag` | Ödev soruları, özetler ve cevaplar | LLM’siz mod |
+
+Gemini’ye öğrencinin yazdığı mesaj gider. Ad, telefon numarası ve hesap kimliği gönderilmez. Testler `.env` dosyasını okumaz ve ağa çıkmaz. Gemma’ya dönmek için `ESITAI_MODEL_URL` veya `ESITAI_LLM_URL` verin.
+
 ## Ortak ders ve kayıt modeli
 
 - [Ortak paket](packages/shared/src/index.ts) dersleri, yanıt kontrolünü, puanlamayı ve tekrar gönderim kurallarını taşır.

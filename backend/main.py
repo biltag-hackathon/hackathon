@@ -12,6 +12,7 @@ from access import router as access_router
 from channels import router as channels_router
 from paper import router as paper_router
 from lab import router as lab_router
+import llm
 
 app = FastAPI(title="EşitAI yerel demo")
 app.include_router(materials_router)
@@ -70,11 +71,36 @@ class TeachingResponse(BaseModel):
     text: str = Field(min_length=1, max_length=1200)
 
 
+TOPIC_NAMES = {
+    "parts": "pay ve payda",
+    "equal": "denk kesirler",
+    "compare": "kesirleri karşılaştırma",
+}
+LEVEL_NAMES = ["temel", "pekiştirme", "ileri"]
+TEACHER = (
+    "Sen EşitAI'nin 5. sınıf matematik öğretmenisin. Türkçe, sade ve sıcak yaz. "
+    "Tıbbi teşhis koyma, kişisel bilgi isteme. Markdown, emoji ve başlık kullanma. "
+    "En fazla 5 kısa cümle yaz."
+)
+
+
 def teach(data: TeachingRequest) -> TeachingResponse:
-    """Replace this provider when the general teaching model is ready."""
-    return TeachingResponse(
-        source="sample", text=EXPLANATIONS[data.topic][data.action][data.level]
+    """Gemini writes the explanation; the reviewed sample is the reference and fallback."""
+    sample = EXPLANATIONS[data.topic][data.action][data.level]
+    text = llm.ask(
+        TEACHER,
+        f"Konu: {TOPIC_NAMES[data.topic]}. Öğrenci düzeyi: {LEVEL_NAMES[data.level]}. "
+        + (
+            "Konuyu anlat."
+            if data.action == "explain"
+            else "Öğrenci ilk anlatımı anlamadı. Başka bir örnek ya da yöntemle anlat."
+        )
+        + f" Doğruluğu kontrol edilmiş örnek anlatım: {sample} "
+        "Bu anlatımdaki bilgilerle çelişme, aynı cümleleri tekrarlama.",
     )
+    if not text:
+        return TeachingResponse(source="sample", text=sample)
+    return TeachingResponse(source="model", text=llm.one_line(text, 1200))
 
 
 @app.post("/v1/assistants/general")
