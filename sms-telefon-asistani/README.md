@@ -12,6 +12,7 @@ Görevler: 10.18 → 10.2 → 10.4 / 10.5 / 10.3 → 10.19 → 15.15. Model: Gem
 | `degerlendirme/puanla.py` | Otomatik puanlama kuralları. |
 | `degerlendirme/baseline.py` | Modeli diyaloglarda çalıştırıp puanlar. Arka uçlar: `referans`, `llamacpp`, `openai` (vLLM/llama-server), `hf` (+LoRA). |
 | `colab/esitai_gpu_deneme.ipynb` | Colab T4'te bütün asistanı (Ollama + Whisper + EMA) çalıştırıp canlı SMS sohbeti ve telefon simülasyonu, GPU süreleri. |
+| `egitim/diyalog_uret.py`, `veri/uretilmis/v1/` | Musa'nın 1.9 şablon sorularından (336 soru) kural tabanlı eğitim diyalogları: 1.200 SMS + 401 ses, çok turlu örnekler, öğrenci yazım çeşitleri (küçük harf, Türkçe karaktersiz, "3 bölü 12", sözle kesir), soruya göre 80/10/10. v0 küçük ilk denemedir. Musa'nın diyalogları gelene kadar ince ayar için; başka yapay zekâ çıktısı yok, her örnek ön kontrol ve süzgeçten geçer. `kontrol_eden: bekliyor`. |
 | `calistir.sh` | Tek komutla model sunucusu + asistan; `deneme` ile uçtan uca SMS/telefon denemesi. |
 | `egitim/esitai_lora_colab.ipynb` | 10.19 Colab defteri: Unsloth ile Gemma 4 E4B QLoRA, önce/sonra değerlendirme, Drive'a kaydetme (LoRA, 16-bit, GGUF). |
 | `egitim/veri_hazirla.py` | Diyalogları eğitim sohbetine çevirir (değerlendirmeyle aynı istem + bağlam paketi). |
@@ -83,7 +84,7 @@ ESITAI_MODEL_URL=http://localhost:8080/v1 uvicorn asistan.servis:app --port 8000
 curl -s localhost:8000/asistan/sms -H 'Content-Type: application/json' -d '{"gonderen":"+905550000000","metin":"merhaba","mesaj_id":"1"}'
 ```
 
-**TK ile bağlantı:** Ortak FastAPI, `/webhooks/sms`'i kendisi alıp `POST /asistan/sms`'i çağırabilir (`X-Esitai-Anahtar` başlığıyla) ya da pilotta geçit webhook'u doğrudan bu servisin `/webhooks/sms` ucuna verilebilir. Bu uç SMS Gateway for Android imzasını (HMAC-SHA256, `X-Signature` + `X-Timestamp`) doğrular, 30 sn sınırı için 200'ü hemen döner ve cevabı arka planda `POST /3rdparty/v1/messages` ile gönderir. Gerekli ortam değişkenleri `asistan/servis.py` başında.
+**TK ile bağlantı:** Taha'nın backend'i asistanı süreç içinde kullanır (`backend/channel_assistant.py`, `ACCESS_ASSISTANT=izzet`). Uygulamasız telefonlardan gelen düz SMS'leri ve Twilio aramalarını bu asistan cevaplar. Uygulamanın imzalı `EAI` kartları backend'de kalır. Pilotta geçit webhook'u doğrudan bu servisin `/webhooks/sms` ucuna da verilebilir: bu uç SMS Gateway for Android imzasını doğrular ve cevabı arka planda gönderir. Ortam değişkenleri `asistan/servis.py` başında.
 
 ## Telefon asistanı (10.3, 10.4, 10.5)
 
