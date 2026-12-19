@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "EşitAI",
+    "slug": "esitai",
+    "scheme": "esitai",
+    "version": "0.1.0",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-sqlite",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Kitapçık yanıtlarını incelemek için seçtiğin fotoğrafı kullanırız.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}

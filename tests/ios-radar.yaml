@@ -1,0 +1,83 @@
+appId: host.exp.Exponent
+---
+- runFlow:
+    when:
+      visible:
+        id: tab-classes
+    commands:
+      - tapOn:
+          id: account
+      - tapOn:
+          id: logout
+      - assertVisible: "Giriş yap"
+- tapOn:
+    id: account
+- tapOn:
+    id: email
+- inputText: "${EMAIL}"
+- tapOn:
+    id: password
+- inputText: "${PASSWORD}"
+- tapOn:
+    id: submit
+- waitForAnimationToEnd
+- tapOn:
+    text: "Sonra"
+    optional: true
+- tapOn:
+    id: tab-panel
+- assertVisible: "Öğretmen paneli"
+- scrollUntilVisible:
+    element:
+      id: radar-tab-1
+    centerElement: true
+- tapOn:
+    id: radar-tab-1
+- assertVisible: "Teknolojik erişim"
+- tapOn:
+    id: radar-tab-2
+- tapOn:
+    id: radar-student-0
+- scrollUntilVisible:
+    element:
+      text: "Pay ve payda · En iyi sonuç 2/3"
+- scrollUntilVisible:
+    element:
+      id: radar-tab-3
+    direction: UP
+- tapOn:
+    id: radar-tab-3
+- scrollUntilVisible:
+    element:
+      id: radar-example
+    centerElement: true
+- tapOn:
+    id: radar-example
+- scrollUntilVisible:
+    element:
+      id: radar-copy
+- tapOn:
+    id: radar-copy
+- scrollUntilVisible:
+    element:
+      id: radar-publish
+- tapOn:
+    id: radar-publish
+- scrollUntilVisible:
+    element:
+      id: radar-confirm
+- swipe:
+    start: "50%,75%"
+    end: "50%,39%"
+    duration: 550
+- waitForAnimationToEnd
+- tapOn:
+    id: radar-confirm
+- scrollUntilVisible:
+    element:
+      text: "Ödev 5A sınıfına atandı."
+- tapOn:
+    id: account
+- tapOn:
+    id: logout
+- assertVisible: "Giriş yap"

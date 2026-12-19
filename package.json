@@ -1,0 +1,63 @@
+{
+  "name": "esitai",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "web": "npm run dev -w @esitai/web",
+    "mobile": "npm start -w @esitai/mobile --",
+    "build:web": "npm run build -w @esitai/web",
+    "preview": "npm run preview -w @esitai/web",
+    "check": "tsc -p apps/web --noEmit && tsc -p apps/mobile --noEmit",
+    "test": "tsx --test packages/shared/*.test.ts",
+    "test:web": "node tests/offline.mjs",
+    "api": "cd backend && uv run uvicorn main:app --host 127.0.0.1 --port 8100",
+    "test:api": "cd backend && uv run pytest -q",
+    "db:start": "node scripts/start-supabase.mjs",
+    "db:env": "node scripts/local-env.mjs",
+    "db:setup": "npm run db:start && supabase migration up && npm run db:env",
+    "test:accounts": "node tests/accounts.mjs",
+    "test:web-accounts": "node tests/web-accounts.mjs",
+    "test:classes": "node tests/classrooms.mjs",
+    "test:web-classes": "node tests/web-classes.mjs",
+    "test:courses": "node tests/courses.mjs",
+    "test:web-courses": "node tests/web-courses.mjs",
+    "test:profiles": "node tests/profiles.mjs",
+    "test:web-profile": "node tests/web-profile.mjs",
+    "test:web-assistant": "node tests/web-assistant.mjs",
+    "test:maps": "node tests/skill-maps.mjs",
+    "test:web-map": "node tests/web-map.mjs",
+    "test:web-evaluation": "node tests/web-evaluation.mjs",
+    "test:materials": "node tests/materials.mjs",
+    "test:web-materials": "node tests/web-materials.mjs",
+    "test:web-access": "node tests/web-access.mjs",
+    "test:booklets": "node tests/booklets.mjs",
+    "test:web-booklets": "node tests/web-booklets.mjs",
+    "test:web-reader": "node tests/web-reader.mjs",
+    "test:radar": "node tests/radar.mjs",
+    "test:web-radar": "node tests/web-radar.mjs",
+    "test:labs": "node tests/labs.mjs",
+    "test:web-graphics": "node tests/web-graphics.mjs",
+    "test:web-studio": "node tests/web-studio.mjs",
+    "test:web-workshop": "node tests/web-workshop.mjs",
+    "test:web-lab": "node tests/web-lab.mjs",
+    "test:web-network": "node tests/web-network.mjs",
+    "test:web-screens": "node tests/web-screens.mjs",
+    "test:web-shared-device": "node tests/web-shared-device.mjs"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "@types/three": "0.180.0",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.58.0",
+    "prettier": "^3.6.0",
+    "supabase": "^3.7.0",
+    "tsx": "^4.20.0",
+    "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  }
+}

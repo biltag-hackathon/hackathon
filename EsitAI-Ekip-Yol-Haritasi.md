@@ -57,10 +57,10 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 1.1 | Proje kapsamını kesinleştirme | TK | Bekliyor | — |
-| 1.2 | Kullanıcı rollerini belirleme | TK | Bekliyor | — |
-| 1.3 | Kullanıcı senaryolarını hazırlama | TK | Bekliyor | — |
-| 1.4 | Hackathon MVP kapsamını belirleme | TK | Bekliyor | — |
+| 1.1 | Proje kapsamını kesinleştirme | TK | Devam ediyor | Mobil ve web için ilk kesirler senaryosu tanımlandı. [Pilot kapsamı](README.md#pilot-kapsamı-ve-roller) |
+| 1.2 | Kullanıcı rollerini belirleme | TK | Tamamlandı | Misafir, öğrenci ve öğretmen rolleri [pilot tablosunda](README.md#pilot-kapsamı-ve-roller). Yetkilendirme 4.7 kapsamında. |
+| 1.3 | Kullanıcı senaryolarını hazırlama | TK | Devam ediyor | Misafir ve öğrenci kabul testi hazır. Öğretmen senaryosu taslak. |
+| 1.4 | Hackathon MVP kapsamını belirleme | TK | Devam ediyor | İlk demo üç ders, dokuz soru ve iki yönlü puan eşitlemeyi kapsıyor. Nihai sunum kapsamı açık. |
 | 1.5 | Kullanılacak teknolojileri araştırma | TK | Tamamlandı | [Onaylanan teknoloji kararları](EsitAI-Proje.md#10-teknoloji-kararları-ve-paralel-geliştirme) |
 | 1.6 | Ücretsiz servisleri ve maliyetleri değerlendirme | TK | Devam ediyor | Cloud Run ve GPU maliyetini ölç. SIM tarifesini, otomatik SMS koşullarını ve Twilio deneme sınırlarını kontrol et. |
 | 1.7 | İki asistan için Türkçe veri kaynaklarını, lisansları ve kullanım izinlerini listeleme | Musa | Bekliyor | — |
@@ -74,18 +74,18 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 2.1 | Frontend ve backend mimarisi | TK | Devam ediyor | TK mobil ve web uygulamalarını aynı anda, ortak FastAPI sözleşmesiyle geliştirecek. |
-| 2.2 | Veritabanı tasarımı | TK | Bekliyor | — |
+| 2.1 | Frontend ve backend mimarisi | TK | Tamamlandı | Mobil ve web ortak TypeScript ders paketini, Supabase Auth ve puan RPC’sini kullanıyor. FastAPI asistan örneklerini sunuyor. |
+| 2.2 | Veritabanı tasarımı | TK | Devam ediyor | Profil, puan, sınıf, üyelik, ders, konu ve atama tabloları yerel Supabase üzerinde çalışıyor. |
 | 2.3 | Yapay zekâ mimarisi | TK | Devam ediyor | İki model sunucuda çalışacak. İzzet ve Temel bellek ihtiyacını ve yanıt süresini ölçecek. |
 | 2.4 | İki asistan arasındaki iletişim | TK | Bekliyor | — |
 | 2.5 | Android SMS geçidini ve Twilio Voice deneme bağlantısını kurma | TK | Bekliyor | Ayrı Android cihaz ve SIM, SMS Gateway for Android, HTTPS webhook ve sunucuda saklanan API bilgileri. |
 | 2.6 | Dosya depolama sistemi | TK | Bekliyor | — |
-| 2.7 | Güvenlik ve kişisel verilerin korunması | TK | Bekliyor | — |
-| 2.8 | Çevrimdışı öncelikli veri katmanı, şifreli profil ayrımı ve misafir modu | TK | Bekliyor | — |
-| 2.9 | Örnek içerikle ilk açılış, ders ve deney paketleri, depolama ve Wi-Fi tercihleri | TK | Bekliyor | — |
-| 2.10 | Cihazda test puanlama, bilgi haritası, öğretim yöntemi seçimi ve tekrar planı | TK | Bekliyor | — |
+| 2.7 | Güvenlik ve kişisel verilerin korunması | TK | Devam ediyor | Hesap bazlı RLS, kullanıcı kimliği doğrulamalı puan eşitleme ve rol değişikliği kontrolleri var. Canlı ortam ve ağ güvenliği açık. |
+| 2.8 | Çevrimdışı öncelikli veri katmanı, şifreli profil ayrımı ve misafir modu | TK | Devam ediyor | Misafir ve kullanıcı kayıtları IndexedDB ve SQLite içinde ayrıldı. Mobil oturum SecureStore’da. Ders verisi şifrelemesi açık. |
+| 2.9 | Örnek içerikle ilk açılış, ders ve deney paketleri, depolama ve Wi-Fi tercihleri | TK | Devam ediyor | Üç ders ve dört deney pakette. Dört ek görev indirilebilir. Depolama ve Wi-Fi tercihleri bekliyor. |
+| 2.10 | Cihazda test puanlama, bilgi haritası, öğretim yöntemi seçimi ve tekrar planı | TK | Devam ediyor | Cihazda puanlama ve açıklamalı geri bildirim var. Bilgi haritası ve tekrar planı açık. |
 | 2.11 | Öğretmen taslakları, son eşitleme zamanı ve çakışma çözümü | TK | Bekliyor | — |
-| 2.12 | İki model için örnek istek, yanıt ve hata biçimini belirleme, deneme servislerini kurma | TK | Bekliyor | — |
+| 2.12 | İki model için örnek istek, yanıt ve hata biçimini belirleme, deneme servislerini kurma | TK | Tamamlandı | [İki örnek servis ve 422 hata yanıtı](README.md#servis-sözleşmeleri) FastAPI testlerinden geçti. |
 
 <a id="asama-3"></a>
 
@@ -93,13 +93,13 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 3.1 | Logo ve kurumsal kimlik | TK | Bekliyor | — |
-| 3.2 | Renk paleti ve tipografi | TK | Bekliyor | — |
-| 3.3 | Öğrenci ekranları | TK | Bekliyor | — |
-| 3.4 | Öğretmen ekranları | TK | Bekliyor | — |
-| 3.5 | Yapay zekâ sohbet ekranı | TK | Bekliyor | — |
-| 3.6 | Erişilebilirlik tasarımları | TK | Bekliyor | — |
-| 3.7 | Mobil ve masaüstü uyumluluğu | TK | Bekliyor | — |
+| 3.1 | Logo ve kurumsal kimlik | TK | Tamamlandı | Kitap simgesi, ünite kapağı ve ders görselleri aynı [yerel çizim setinden](packages/shared/src/art.ts) gelir. |
+| 3.2 | Renk paleti ve tipografi | TK | Tamamlandı | Koyu mavi ve turkuaz yüzeyler, sarı ders düğmeleri, web’de yerel Manrope ve mobilde sistem yazı tipi. |
+| 3.3 | Öğrenci ekranları | TK | Tamamlandı | Kaldığın konu, kişisel öneriler, [27 konulu kütüphane ve üç oyun](README.md#kütüphane-ve-oyun-odası), sınıf dersleri ve ilerleme özeti mobil ve web’de kullanılabilir. |
+| 3.4 | Öğretmen ekranları | TK | Tamamlandı | Sınıf, ders ve paylaşılan ders sayıları hesaptan gelir. Ana sayfadan sınıf yönetimi, öğretmen paneli ve ders oluşturma açılır. |
+| 3.5 | Yapay zekâ sohbet ekranı | TK | Tamamlandı | [Asistan](README.md#kişiselleştirilmiş-eğitim-asistanı) sekmesinde konu seçimi, yazılı soru, alıştırma ve geçmiş mobil ve web’de hazır. |
+| 3.6 | Erişilebilirlik tasarımları | TK | Devam ediyor | Büyük yazı, azaltılmış hareket, klavye odağı ve laboratuvar etiketleri kontrol edildi. Gerçek kullanıcı testi kaldı. |
+| 3.7 | Mobil ve masaüstü uyumluluğu | TK | Devam ediyor | [16 tarayıcı genişliği](tests/web-screens.mjs), iOS simülatörü ve Android emülatörü kontrol edildi. Fiziksel cihaz testi bekliyor. |
 
 <a id="asama-4"></a>
 
@@ -107,13 +107,13 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 4.1 | Proje kurulumu | TK | Bekliyor | — |
-| 4.2 | Kayıt ve giriş sistemi | TK | Bekliyor | — |
-| 4.3 | Öğrenci ve öğretmen hesapları | TK | Bekliyor | — |
-| 4.4 | Sınıf oluşturma | TK | Bekliyor | — |
-| 4.5 | Sınıfa öğrenci ekleme | TK | Bekliyor | — |
-| 4.6 | Ders ve konu yönetimi | TK | Bekliyor | — |
-| 4.7 | Yetkilendirme sistemi | TK | Bekliyor | — |
+| 4.1 | Proje kurulumu | TK | Tamamlandı | [Kurulum](README.md#kurulum) · npm workspaces, Expo, Next.js, FastAPI ve yerel Supabase. |
+| 4.2 | Kayıt ve giriş sistemi | TK | Tamamlandı | Mobil ve web için e-posta, şifre ve oturum yönetimi. [Hesap testleri](README.md#hesap-testleri) |
+| 4.3 | Öğrenci ve öğretmen hesapları | TK | Tamamlandı | Kayıtta öğrenci veya öğretmen seçimi. Girişte kayıtlı profil yüklenir. Öğretmen dersleri önizler. |
+| 4.4 | Sınıf oluşturma | TK | Tamamlandı | Öğretmenler mobilde ve web’de [sınıf oluşturup kod paylaşabilir](README.md#sınıf-oluşturma-ve-katılım). |
+| 4.5 | Sınıfa öğrenci ekleme | TK | Tamamlandı | Öğrenci sınıf koduyla katılır. Eşzamanlı tekrarlar tek üyelik oluşturur. |
+| 4.6 | Ders ve konu yönetimi | TK | Tamamlandı | [Ders ve konu oluşturma](README.md#ders-konu-ve-sınıfa-atama), çoklu sınıfa atama ve öğrencinin dersleri açması mobil ve web’de hazır. |
+| 4.7 | Yetkilendirme sistemi | TK | Devam ediyor | Öğretmen yalnızca kendi derslerini kendi sınıflarına atayabilir. Öğrencinin erişimi üyelikle sınırlıdır. Diğer modüllerin izinleri açık. |
 
 <a id="asama-5"></a>
 
@@ -121,13 +121,13 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 5.1 | Öğrenciyi tanıma anketi | TK | Bekliyor | — |
-| 5.2 | İlgi alanları ve hobiler | TK | Bekliyor | — |
-| 5.3 | Teknolojik imkânlar | TK | Bekliyor | — |
-| 5.4 | Erişilebilirlik ihtiyaçları | TK | Bekliyor | — |
-| 5.5 | Akademik seviye belirleme | TK | Bekliyor | — |
-| 5.6 | Günlük çalışma kapasitesi | TK | Bekliyor | — |
-| 5.7 | Otomatik profil güncelleme | TK | Bekliyor | — |
+| 5.1 | Öğrenciyi tanıma anketi | TK | Tamamlandı | [Üç adımlı anket](README.md#dinamik-öğrenci-profili), özet ve düzenleme mobil ve web’de hazır. |
+| 5.2 | İlgi alanları ve hobiler | TK | Tamamlandı | Sekiz ilgi alanı ve kesirler derslerine uyarlanan yerel örnekler. |
+| 5.3 | Teknolojik imkânlar | TK | Tamamlandı | Cihazlar, ortak cihaz kullanımı ve internet erişimine göre çalışma önerisi. |
+| 5.4 | Erişilebilirlik ihtiyaçları | TK | Tamamlandı | Büyük yazı, geniş satır aralığı ve sade görünüm. Diğer erişilebilirlik çalışmaları Aşama 12 kapsamında. |
+| 5.5 | Akademik seviye belirleme | TK | Tamamlandı | Pilot kesirler derslerinde tamamlanan testlerin en iyi puanlarıyla konu düzeyi ve tekrar önerisi. |
+| 5.6 | Günlük çalışma kapasitesi | TK | Tamamlandı | Günde 5–60 dakika arasındaki tercihe göre çalışma bölümleri. |
+| 5.7 | Otomatik profil güncelleme | TK | Tamamlandı | Test sonrası güncelleme, hesap bazlı çevrimdışı kayıt, sürüm seçimi ve isteğe bağlı öğretmen desteği. |
 
 <a id="asama-6"></a>
 
@@ -135,15 +135,15 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 6.1 | Yapay zekâ entegrasyonu | TK | Bekliyor | — |
-| 6.2 | Öğrenciye özel ders anlatımı | Temel | Bekliyor | — |
-| 6.3 | İlgi alanlarına göre örnek oluşturma | Temel | Bekliyor | — |
-| 6.4 | Seviyeye göre soru oluşturma | Temel | Bekliyor | — |
-| 6.5 | Cevap değerlendirme | Temel | Bekliyor | — |
-| 6.6 | Alternatif anlatım yöntemleri | Temel | Bekliyor | — |
-| 6.7 | Kişisel çalışma ve telafi programları | Temel | Bekliyor | — |
-| 6.8 | Öğrenme geçmişi | TK | Bekliyor | — |
-| 6.9 | Genel asistan modeli için örnek veri biçimi ve başlangıç performansını belirleme | Temel | Bekliyor | — |
+| 6.1 | Yapay zekâ entegrasyonu | TK | Devam ediyor | [FastAPI bağlantısı](README.md#genel-asistan-servisi) hazır içerikle çalışıyor. Temel’in modeli ve model doğrulaması bekleniyor. |
+| 6.2 | Öğrenciye özel ders anlatımı | Temel | Devam ediyor | Kesirler pilotunda konu başına üç düzeyde hazır anlatım. Model çıktıları bekleniyor. |
+| 6.3 | İlgi alanlarına göre örnek oluşturma | Temel | Devam ediyor | Sekiz ilgi alanına göre örnek seçimi cihazda çalışıyor. Yeni örnek üretimi modele bağlı. |
+| 6.4 | Seviyeye göre soru oluşturma | Temel | Devam ediyor | Ders puanı ve son cevaba göre üç düzeyli alıştırmalar cihazda üretiliyor. Modelle değerlendirme açık. |
+| 6.5 | Cevap değerlendirme | Temel | Devam ediyor | Seçenekli soruların doğruluk kontrolü ve çözüm adımları hazır. Açık uçlu yanıtlar modele bağlı. |
+| 6.6 | Alternatif anlatım yöntemleri | Temel | Devam ediyor | Üç konuda seviyeye göre alternatif hazır anlatım ve sayısal kesir örnekleri var. Model bekleniyor. |
+| 6.7 | Kişisel çalışma ve telafi programları | Temel | Devam ediyor | Hedef, süre, testler ve son yanıtlara göre üç günlük çalışma ve telafi planları cihazda hazırlanıyor. Model bekleniyor. |
+| 6.8 | Öğrenme geçmişi | TK | Tamamlandı | Her öğrenci için cihazdaki son 30 konuşma, kaldığı soru, doğru sayısı ve geçmişi silme hazır. Kanallar arası geçmiş 10.8 kapsamında. |
+| 6.9 | Genel asistan modeli için örnek veri biçimi ve başlangıç performansını belirleme | Temel | Bekliyor | [İstemci ve servis sözleşmesi](README.md#genel-asistan-servisi) hazır. Eğitim verisi biçimi ve başlangıç ölçümü Temel’de. |
 | 6.10 | Genel asistan modelini eğitme, doğrulama ve sürümünü TK’ye teslim etme | Temel | Bekliyor | — |
 
 <a id="asama-7"></a>
@@ -152,13 +152,13 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 7.1 | Müfredat ve konu ilişkileri | Musa | Bekliyor | — |
-| 7.2 | Ön koşul bilgilerini belirleme | Musa | Bekliyor | — |
-| 7.3 | Öğrenme eksikliklerini tespit etme | Temel | Bekliyor | — |
-| 7.4 | Kök neden analizi | Temel | Bekliyor | — |
-| 7.5 | Kavram yanılgılarını belirleme | Temel | Bekliyor | — |
-| 7.6 | Görsel bilgi haritası | TK | Bekliyor | — |
-| 7.7 | Kişisel öğrenme rotası | Temel | Bekliyor | — |
+| 7.1 | Müfredat ve konu ilişkileri | Musa | Devam ediyor | Kesirler pilotunda [altı beceri](packages/shared/src/knowledge.ts) ve üç ders ilişkilendirildi. Tam müfredat eşlemesi ve doğrulaması Musa’da. |
+| 7.2 | Ön koşul bilgilerini belirleme | Musa | Devam ediyor | Ortak bölen, bölme, pay ve payda gibi ön koşullar pilotta tanımlandı. Müfredat genelinde doğrulama bekleniyor. |
+| 7.3 | Öğrenme eksikliklerini tespit etme | Temel | Devam ediyor | Ders, asistan ve harita cevaplarıyla cihazda dört durum hesaplanıyor. Tam kapsam ve model değerlendirmesi açık. |
+| 7.4 | Kök neden analizi | Temel | Devam ediyor | Yanlış cevap sonrası olası ön koşullar ayrı sorularla kontrol ediliyor. Kural tabanlı pilot, model bekleniyor. |
+| 7.5 | Kavram yanılgılarını belirleme | Temel | Devam ediyor | Seçeneğe özel geri bildirimler olası yanılgıları gösteriyor. Açık uçlu değerlendirme ve model doğrulaması bekleniyor. |
+| 7.6 | Görsel bilgi haritası | TK | Tamamlandı | [İlerlemem → Bilgi haritam](README.md#kişisel-bilgi-haritası) web ve mobilde hazır. Öğrenci özet paylaşabilir, seçtiği öğretmen inceleyip düzeltebilir. |
+| 7.7 | Kişisel öğrenme rotası | Temel | Devam ediyor | Ön koşulları, son cevapları ve günlük süreyi kullanan çevrimdışı rota pilotta hazır. Temel’in modeliyle değerlendirme açık. |
 
 <a id="asama-8"></a>
 
@@ -166,12 +166,12 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 8.1 | Anlatım yöntemlerini kaydetme | TK | Bekliyor | — |
-| 8.2 | Anlatım öncesi ve sonrası değerlendirme | Temel | Bekliyor | — |
-| 8.3 | Öğretim başarısını ölçme | Temel | Bekliyor | — |
-| 8.4 | Başarısız yöntemleri değiştirme | Temel | Bekliyor | — |
-| 8.5 | Bilgi kalıcılığını ölçme | Temel | Bekliyor | — |
-| 8.6 | Öğretmen desteği önerisi | Temel | Bekliyor | — |
+| 8.1 | Anlatım yöntemlerini kaydetme | TK | Tamamlandı | [Öğrenme kontrolü](README.md#öğrenme-kontrolü) sırasında konu, düzey, yöntem, kaynak ve cevaplar cihazda hesap bazında kaydediliyor. |
+| 8.2 | Anlatım öncesi ve sonrası değerlendirme | Temel | Devam ediyor | Kesirler pilotunda aynı düzeyde ikişer farklı soru ile ön ve son kontrol çalışıyor. Temel’in modeliyle doğrulama açık. |
+| 8.3 | Öğretim başarısını ölçme | Temel | Devam ediyor | Her yöntem için önceki ve sonraki doğru sayıları karşılaştırılıyor. Pilot ölçütleri modelle sınanacak. |
+| 8.4 | Başarısız yöntemleri değiştirme | Temel | Devam ediyor | İki doğruya ulaşılamadığında ikinci yöntem ve yeni sorular sunuluyor. Yöntem seçimi cihazda çalışıyor. Model bekleniyor. |
+| 8.5 | Bilgi kalıcılığını ölçme | Temel | Devam ediyor | İki doğrudan 24 saat sonra yeni bir soru açılıyor. Simüle edilen süreyle test edildi. Uzun dönem doğrulama açık. |
+| 8.6 | Öğretmen desteği önerisi | Temel | Devam ediyor | İki yöntemden sonra da destek gerekirse öğrenciye öğretmenine sorabileceği bir soru gösteriliyor. Model değerlendirmesi bekleniyor. |
 
 <a id="asama-9"></a>
 
@@ -179,14 +179,14 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 9.1 | PDF ve belge yükleme | TK | Bekliyor | — |
-| 9.2 | Sunum ve ders notu analizi | TK | Bekliyor | — |
-| 9.3 | Kaynaklara dayalı ders anlatımı | Temel | Bekliyor | — |
-| 9.4 | Kişiselleştirilmiş materyal üretimi | Temel | Bekliyor | — |
-| 9.5 | Sesli materyal oluşturma | TK | Bekliyor | — |
-| 9.6 | Görsel materyal oluşturma | TK | Bekliyor | — |
-| 9.7 | Etkileşimli sınav oluşturma | TK | Bekliyor | — |
-| 9.8 | Aynı sınıfta farklı seviyelerde içerik üretimi | Temel | Bekliyor | — |
+| 9.1 | PDF ve belge yükleme | TK | Tamamlandı | Web ve mobilde [dosya seçimi](README.md#kaynaktan-kişiselleştirilmiş-ders) hazır. Yerel serviste metin içeren PDF, PPTX ve DOCX dosyaları doğrulandı. OCR kapsam dışında. |
+| 9.2 | Sunum ve ders notu analizi | TK | Tamamlandı | Slayt ve sayfa sırası, bölüm seçimi, metin düzenleme, TXT, Markdown ve yapıştırılan ders notları destekleniyor. |
+| 9.3 | Kaynaklara dayalı ders anlatımı | Temel | Devam ediyor | Kaynak cümlelerinden hedefe göre özet ve bölüm referansı hazırlanıyor. Temel’in modeli ve içerik değerlendirmesi bekleniyor. |
+| 9.4 | Kişiselleştirilmiş materyal üretimi | Temel | Devam ediyor | Profil, çalışma süresi, ilgi alanı ve kesir testi sonucuna göre cihazda uyarlama hazır. Model ile yeni materyal üretimi bekleniyor. |
+| 9.5 | Sesli materyal oluşturma | TK | Tamamlandı | Türkçe sesli okuma ve durdurma eklendi. Çevrimdışı okuma cihazdaki ses desteğine bağlı. Ses dosyası üretilmiyor. |
+| 9.6 | Görsel materyal oluşturma | TK | Tamamlandı | Kaynaktaki uygun kesirlerden parçalı şerit, diğer metinlerden seçilebilir kavram kartları hazırlanıyor. |
+| 9.7 | Etkileşimli sınav oluşturma | TK | Tamamlandı | Kaynak cümleleriyle boşluk doldurma, anlık geri bildirim, bölüm referansı ve tekrar çözme web ve mobilde hazır. |
+| 9.8 | Aynı sınıfta farklı seviyelerde içerik üretimi | Temel | Devam ediyor | Öğretmen üç düzeyi önizleyip yönergeleri düzenleyebilir. Onaylı ortak kaynaktan her öğrenciye cihazında düzey önerilir. Model değerlendirmesi açık. |
 
 <a id="asama-10"></a>
 
@@ -194,25 +194,25 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 10.1 | Android SMS geçidi ile çift yönlü mesajlaşma | TK | Bekliyor | sms:received → /webhooks/sms → erişim asistanı → aynı SIM üzerinden SMS. Kaynak doğrulaması ve tekrar kontrolü uygula. |
-| 10.2 | SMS üzerinden yapay zekâ ile iletişim | İzzet | Bekliyor | — |
-| 10.3 | Telefon görüşmesinde yapay zekânın sesli diyalog akışı ve bağlam takibi | İzzet | Bekliyor | — |
-| 10.4 | Konuşmayı metne dönüştürme | İzzet | Bekliyor | — |
-| 10.5 | Metni sese dönüştürme | İzzet | Bekliyor | — |
-| 10.6 | Twilio Voice ile izinli ve planlı arama prototipi | TK | Bekliyor | Önce doğrulanmış +90 test hattında Türkçe ses alışverişini dene. |
-| 10.7 | Otomatik soru gönderimi | TK | Bekliyor | — |
-| 10.8 | Ortak öğrenme geçmişi | TK | Bekliyor | — |
-| 10.9 | Çevrimdışı eğitim materyalleri | TK | Bekliyor | — |
-| 10.10 | Android SMS izinlerini ve Google Play uygunluğunu gerçek cihaz prototipiyle değerlendirme | TK | Bekliyor | — |
-| 10.11 | İnternet, SMS ve tamamen çevrimdışı modlar arasında geçiş, ücret uyarısı ve kullanıcı onayı | TK | Bekliyor | — |
-| 10.12 | Mesaj kimliği, kaynak doğrulama, Türkçe karakterler ve çok parçalı SMS biçimi | TK | Bekliyor | — |
-| 10.13 | Desteklenen Android cihazlarda EşitAI SMS’lerini otomatik alma ve yanıt gönderme | TK | Bekliyor | — |
-| 10.14 | SMS içeriğini sohbet mesajına veya etkileşimli test kartına dönüştürme | TK | Bekliyor | — |
-| 10.15 | iOS ve SMS izni olmayan Android için onaylı gönderim ve yanıt yapıştırma akışı | TK | Bekliyor | — |
-| 10.16 | Yerel sohbet geçmişi, kayıtlı testler ve bekleyen gönderim kuyruğu | TK | Bekliyor | — |
-| 10.17 | İnternet geri geldiğinde otomatik eşitleme ve yinelenen kayıtları önleme | TK | Bekliyor | — |
-| 10.18 | Telefon ve SMS asistanı modeli için kısa mesaj ve sesli diyalog örneklerini ve başlangıç performansını belirleme | İzzet | Bekliyor | — |
-| 10.19 | Telefon ve SMS asistanı modelini eğitme, doğrulama ve sürümünü TK’ye teslim etme | İzzet | Bekliyor | — |
+| 10.1 | Android SMS geçidi ile çift yönlü mesajlaşma | TK | Devam ediyor | [Geçit kurulumu](README.md#android-sms-geçidi). İmza, tekrar kontrolü, aynı SIM ve teslim bildirimi test edildi. Fiziksel SIM denemesi kaldı. |
+| 10.2 | SMS üzerinden yapay zekâ ile iletişim | İzzet | Devam ediyor | Kesirler için kısa yanıt ve test akışı çalışıyor. İzzet’in modeli bekleniyor. |
+| 10.3 | Telefon görüşmesinde yapay zekânın sesli diyalog akışı ve bağlam takibi | İzzet | Devam ediyor | Görüşme bağlamı, ipucu, tekrar ve erteleme çalışıyor. İzzet’in modeli bekleniyor. |
+| 10.4 | Konuşmayı metne dönüştürme | İzzet | Devam ediyor | Twilio Gather ile Türkçe konuşma ve tuş girdileri bağlı. Gerçek hat testi kaldı. |
+| 10.5 | Metni sese dönüştürme | İzzet | Devam ediyor | Twilio Say ve uygulamada sesli okuma var. Telefon ses kalitesi henüz ölçülmedi. |
+| 10.6 | Twilio Voice ile izinli ve planlı arama prototipi | TK | Devam ediyor | İzinli numara, PIN ve planlı arama adaptörü yerel testten geçti. Doğrulanmış +90 hatla canlı deneme kaldı. |
+| 10.7 | Otomatik soru gönderimi | TK | Devam ediyor | Tek seferlik SMS ve arama planı ile gönderim kuyruğu hazır. Gerçek teslim ve periyodik plan bekliyor. |
+| 10.8 | Ortak öğrenme geçmişi | TK | Tamamlandı | Öğrencinin son 80 etkinliği kanallar arasında eşitleniyor. Yanıtlar beceri haritasına aktarılıyor. |
+| 10.9 | Çevrimdışı eğitim materyalleri | TK | Tamamlandı | İlk kesirler paketi ve kayıtlı kartlar çevrimdışı açılıyor. Web ilk yüklemede bağlantı gerektirir. |
+| 10.10 | Android SMS izinlerini ve Google Play uygunluğunu gerçek cihaz prototipiyle değerlendirme | TK | Devam ediyor | Normal derlemede SMS izinleri kapalı. Özel Android test derlemesi emülatörde sınandı. Fiziksel cihaz ve mağaza uygunluğu açık. |
+| 10.11 | İnternet, SMS ve tamamen çevrimdışı modlar arasında geçiş, ücret uyarısı ve kullanıcı onayı | TK | Tamamlandı | Web ve mobilde üç mod, parça tahmini, ücret uyarısı ve gönderim onayı var. |
+| 10.12 | Mesaj kimliği, kaynak doğrulama, Türkçe karakterler ve çok parçalı SMS biçimi | TK | Tamamlandı | Mesaj kimliği, öğrenciye bağlı Ed25519 imzası, Türkçe ve bölünmüş kart testleri geçti. |
+| 10.13 | Desteklenen Android cihazlarda EşitAI SMS’lerini otomatik alma ve yanıt gönderme | TK | Devam ediyor | Özel Android test derlemesinde ön planda imzalı kart alma emülatörde doğrulandı. Onaylı doğrudan gönderim gerçek cihazda sınanacak. |
+| 10.14 | SMS içeriğini sohbet mesajına veya etkileşimli test kartına dönüştürme | TK | Tamamlandı | Ders, üç seçenekli test ve soruya bağlı geri bildirim kartları hazır. |
+| 10.15 | iOS ve SMS izni olmayan Android için onaylı gönderim ve yanıt yapıştırma akışı | TK | Tamamlandı | Sistem mesaj ekranı ve imzalı yanıt yapıştırma akışı eklendi. Gerçek SMS teslimi 10.1 kapsamında. |
+| 10.16 | Yerel sohbet geçmişi, kayıtlı testler ve bekleyen gönderim kuyruğu | TK | Tamamlandı | Hesaba özel yerel geçmiş, taslak ve 30 bekleyen işlem sınırı var. |
+| 10.17 | İnternet geri geldiğinde otomatik eşitleme ve yinelenen kayıtları önleme | TK | Tamamlandı | İnternet modunda bekleyen işlemler kimlikle eşitleniyor. Yinelenen kart ve bağlantı dönüşü test edildi. |
+| 10.18 | Telefon ve SMS asistanı modeli için kısa mesaj ve sesli diyalog örneklerini ve başlangıç performansını belirleme | İzzet | Bekliyor | İlk deneme için kısa Türkçe SMS ve konuşma örnekleri bekleniyor. |
+| 10.19 | Telefon ve SMS asistanı modelini eğitme, doğrulama ve sürümünü TK’ye teslim etme | İzzet | Bekliyor | Sunucudaki access_reply işlevine bağlanacak model bekleniyor. |
 
 <a id="asama-11"></a>
 
@@ -220,14 +220,14 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 11.1 | Kişiselleştirilmiş çalışma kitapçığı | TK | Bekliyor | — |
-| 11.2 | Yazdırılabilir PDF oluşturma | TK | Bekliyor | — |
-| 11.3 | Öğretmen onay sistemi | TK | Bekliyor | — |
-| 11.4 | Çözülen kitapçığın fotoğrafını yükleme | TK | Bekliyor | — |
-| 11.5 | El yazısı ve cevap analizi | TK | Bekliyor | — |
-| 11.6 | Öğretmen doğrulaması | TK | Bekliyor | — |
-| 11.7 | Sonuçları öğrenci profiline aktarma | TK | Bekliyor | — |
-| 11.8 | Yeni kitapçığı otomatik hazırlama | TK | Bekliyor | — |
+| 11.1 | Kişiselleştirilmiş çalışma kitapçığı | TK | Tamamlandı | [Haftalık kitapçık](README.md#cihazsız-eğitim-ve-çalışma-kitapçıkları) üç konu, kısa anlatımlar, örnekler ve altı soru içerir. Hesapsız öğrenci için takma ad kaydı var. |
+| 11.2 | Yazdırılabilir PDF oluşturma | TK | Tamamlandı | [İki A4 sayfası](output/pdf/EsitAI-ornek-kitapcik.pdf) web ve mobilde cihazda üretilir. Türkçe karakterler ve sayfa yerleşimi kontrol edildi. |
+| 11.3 | Öğretmen onay sistemi | TK | Tamamlandı | Öğretmen günlerin konularını ve cevap anahtarını inceleyip onaylar. Onaydan önce PDF oluşturulmaz. |
+| 11.4 | Çözülen kitapçığın fotoğrafını yükleme | TK | Tamamlandı | Web ve mobilde yanıt fotoğrafı cihazda saklanır, öğretmen isterse sunucuya gönderilir. |
+| 11.5 | El yazısı ve cevap analizi | TK | Devam ediyor | Kutu ve el yazısı 1–3 için öneriler, sayfa kodu ve belirsiz yanıt denetimi var. Gerçek kâğıt ve el yazısıyla doğruluk çalışması kaldı. |
+| 11.6 | Öğretmen doğrulaması | TK | Tamamlandı | Altı yanıt öğretmen doğrulaması gerektirir. Yinelenen doğrulama sunucuda önlenir. |
+| 11.7 | Sonuçları öğrenci profiline aktarma | TK | Tamamlandı | Doğrulanan yanıtlar öğrenci profiline ve bilgi haritasına eklenir. Takma ad kayıtları sınıfta ayrı tutulur. |
+| 11.8 | Yeni kitapçığı otomatik hazırlama | TK | Tamamlandı | Son yanıtlar ve ön koşullara göre yeni hafta taslağı otomatik hazırlanır. Baskı için yeniden onay alınır. |
 
 <a id="asama-12"></a>
 
@@ -235,16 +235,16 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 12.1 | Kişiselleştirilebilir arayüz | TK | Bekliyor | — |
-| 12.2 | Ekran okuyucu uyumluluğu | TK | Bekliyor | — |
-| 12.3 | Sesli yönlendirme | TK | Bekliyor | — |
-| 12.4 | Görsel betimleme | TK | Bekliyor | — |
-| 12.5 | Altyazı sistemi | TK | Bekliyor | — |
-| 12.6 | Renk körlüğü desteği | TK | Bekliyor | — |
-| 12.7 | Disleksiye uygun görünüm | TK | Bekliyor | — |
-| 12.8 | Dikkat odaklı sade görünüm | TK | Bekliyor | — |
-| 12.9 | Motor beceri desteği | TK | Bekliyor | — |
-| 12.10 | Çoklu dil desteği | TK | Bekliyor | — |
+| 12.1 | Kişiselleştirilebilir arayüz | TK | Tamamlandı | [Erişilebilirlik paneli](README.md#erişilebilir-eğitim) mobil ve webde açık. Öğrenci profiliyle üç tercih eşitleniyor, diğerleri cihazda. |
+| 12.2 | Ekran okuyucu uyumluluğu | TK | Devam ediyor | Ders, şekil, yanıt ve gezinme etiketleri ile odak yönetimi eklendi. Fiziksel VoiceOver ve TalkBack doğrulaması kaldı. |
+| 12.3 | Sesli yönlendirme | TK | Tamamlandı | Ders, test, seçenek, geri bildirim ve sonuç okuma ile hız ve cümle denetimleri hazır. |
+| 12.4 | Görsel betimleme | TK | Tamamlandı | Üç kesir şeridinin boyalı ve boş parçaları yazılı ve sesli betimleniyor. |
+| 12.5 | Altyazı sistemi | TK | Tamamlandı | Hazır anlatımda cümleye göre altyazı ve çevrimdışı metin dökümü var. |
+| 12.6 | Renk körlüğü desteği | TK | Tamamlandı | Renkten bağımsız noktalar, doğru ve yanlış simgeleri, kesikli kenarlar ve yüksek kontrast var. |
+| 12.7 | Disleksiye uygun görünüm | TK | Tamamlandı | Kolay okuma seçeneği anlatımı kısaltır, yazı ve satır aralığını artırır. |
+| 12.8 | Dikkat odaklı sade görünüm | TK | Tamamlandı | Dersler anlatım, şekil ve örnek adımlarına ayrıldı. Hafif görünüm dekoratif görselleri gizler. |
+| 12.9 | Motor beceri desteği | TK | Devam ediyor | Büyük hedefler, web klavye kısayolları ve cihazın sesle denetim özelliği için etiketler var. Fiziksel cihazda doğrulama kaldı. |
+| 12.10 | Çoklu dil desteği | TK | Tamamlandı | Üç kesir dersi ve dokuz soru Türkçe ve İngilizce hazır. Menülerin tamamı henüz çevrilmedi. |
 
 <a id="asama-13"></a>
 
@@ -252,15 +252,15 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 13.1 | Sınıf yönetimi | TK | Bekliyor | — |
-| 13.2 | Öğrenci gelişim raporları | TK | Bekliyor | — |
-| 13.3 | Sınıf başarı grafikleri | TK | Bekliyor | — |
-| 13.4 | Ortak öğrenme eksiklikleri | TK | Bekliyor | — |
-| 13.5 | Teknolojik erişim analizi | TK | Bekliyor | — |
-| 13.6 | Erişilebilirlik ihtiyaçları | TK | Bekliyor | — |
-| 13.7 | Öğretim yöntemlerinin başarı analizi | TK | Bekliyor | — |
-| 13.8 | Yapay zekâ destekli öğretmen önerileri | Temel | Bekliyor | — |
-| 13.9 | Eğitim Eşitsizliği Radarı | TK | Bekliyor | — |
+| 13.1 | Sınıf yönetimi | TK | Tamamlandı | [Panel](README.md#öğretmen-paneli-ve-eşitsizlik-radarı) üzerinden sınıf seçimi, sınıf yönetimi, ders ve onaylı ödev atama hazır. |
+| 13.2 | Öğrenci gelişim raporları | TK | Tamamlandı | İzinli son iki puan paylaşımı, harita, yöntem ve doğrulanmış haftalık kitapçıklar öğrenci raporunda. |
+| 13.3 | Sınıf başarı grafikleri | TK | Tamamlandı | Ders bazında doğru / toplam ve ayrı kitapçık grafiği. Paylaşılmayan sonuçlar hesaba katılmaz. |
+| 13.4 | Ortak öğrenme eksiklikleri | TK | Tamamlandı | Paylaşılan harita ve doğrulanmış kitapçıklardan altı beceri için tekrar sayıları ve öğrenci filtreleri. |
+| 13.5 | Teknolojik erişim analizi | TK | Tamamlandı | Öğrenci izniyle cihaz, kota, ortak kullanım ve internet erişimi. Erişim gruplarına göre ders karşılaştırması. |
+| 13.6 | Erişilebilirlik ihtiyaçları | TK | Tamamlandı | İsteğe bağlı büyük yazı, geniş satır aralığı ve sade görünüm tercihleri materyal önerilerine bağlandı. |
+| 13.7 | Öğretim yöntemlerinin başarı analizi | TK | Tamamlandı | Tamamlanan yöntem kontrollerinde önce ve sonra doğru oranları ve kontrol sayısı gösteriliyor. |
+| 13.8 | Yapay zekâ destekli öğretmen önerileri | Temel | Devam ediyor | Kurala dayalı öneriler ve genel asistan üzerinden örnek çalışma taslağı hazır. Temel’in model bağlantısı ve değerlendirmesi bekleniyor. |
+| 13.9 | Eğitim Eşitsizliği Radarı | TK | Tamamlandı | Sınıf bazlı radar, gönüllü paylaşım, geri alma, çevrimdışı özet ve yerel filtreler mobil ve webde test edildi. |
 
 <a id="asama-14"></a>
 
@@ -268,14 +268,15 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 14.1 | Deney altyapısı | TK | Bekliyor | — |
-| 14.2 | Fizik deneyleri | TK | Bekliyor | — |
-| 14.3 | Kimya deneyleri | TK | Bekliyor | — |
-| 14.4 | Biyoloji simülasyonları | TK | Bekliyor | — |
-| 14.5 | Elektrik devreleri | TK | Bekliyor | — |
-| 14.6 | Yapay zekâ rehberliği | Temel | Bekliyor | — |
-| 14.7 | Hata analizi | Temel | Bekliyor | — |
-| 14.8 | Deney öncesi ve sonrası değerlendirme | Temel | Bekliyor | — |
+| 14.1 | Deney altyapısı | TK | Tamamlandı | Mobil ve web aynı [deney motorunu](packages/shared/src/lab.ts) kullanır. [3D sahneler ve sürükleme](tests/web-graphics.mjs), 2D yedek görünüm, çevrimdışı defter ve isteğe bağlı sınıf paylaşımı hazır. |
+| 14.2 | Fizik deneyleri | TK | Tamamlandı | Dünya ve Ay’da yükseklik ile düşme süresini karşılaştırma. |
+| 14.3 | Kimya deneyleri | TK | Tamamlandı | Son hacim ve boya kütlesinin derişime etkisi. |
+| 14.4 | Biyoloji simülasyonları | TK | Tamamlandı | Işık ve yaprak sayısı için temsili fotosentez göstergesi. |
+| 14.5 | Elektrik devreleri | TK | Tamamlandı | Anahtar, direnç ve gerilim ile ideal devrede akım ölçümü. |
+| 14.6 | Yapay zekâ rehberliği | Temel | Devam ediyor | Çevrimdışı ipuçları ve [hazır rehber servisi](backend/lab.py) çalışıyor. Temel’in modeli henüz bağlı değil. |
+| 14.7 | Hata analizi | Temel | Tamamlandı | Değişken kontrolü, açık devre ve ışıksız ortam için anlık açıklama ve sonuçta hata özeti. |
+| 14.8 | Deney öncesi ve sonrası değerlendirme | Temel | Tamamlandı | Tahmin ve son soruyu ayrı değerlendirme, gerekçeli yanıtlar ve son 24 sonucun cihazda saklanması. |
+| 14.9 | Karışım atölyesi | TK | Tamamlandı | [36 malzeme ve altı görev](README.md#karışım-atölyesi), 2D ve 3D sahneler, hassas terazi, ayırma araçları, sınıf düzeyine göre efekt, cevap, tekrar ve çevrimdışı kayıt. [Web testi](tests/web-workshop.mjs). |
 
 <a id="asama-15"></a>
 
@@ -283,22 +284,22 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 15.1 | Fonksiyonel testler | TK | Bekliyor | — |
-| 15.2 | Yapay zekâ doğruluk testleri | TK | Bekliyor | — |
-| 15.3 | Erişilebilirlik testleri | TK | Bekliyor | — |
-| 15.4 | Güvenlik testleri | TK | Bekliyor | — |
-| 15.5 | Düşük internet hızında çalışma testleri | TK | Bekliyor | — |
-| 15.6 | Gelen ve giden Twilio Voice çağrılarını ayrı test etme | TK | Bekliyor | Numara temini, iki yönlü ses, yanıt gecikmesi ve dakika maliyetini kaydet. |
-| 15.7 | Performans ve maliyet optimizasyonu | TK | Bekliyor | — |
-| 15.8 | Uçtan uca öğrenci ve öğretmen senaryoları | TK | Bekliyor | — |
-| 15.9 | Öğrenci telefonunda internet kapalıyken Android SMS geçidini uçtan uca sınama | TK | Bekliyor | Tuşlu telefon ve uygulamada soru, yanıt ve test kartını doğrula. Geçit interneti kesilip geri geldiğinde çift yanıt oluşmadığını kontrol et. |
-| 15.10 | İzin reddi ve iOS senaryolarında elle gönderim ve içe aktarmayı deneme | TK | Bekliyor | — |
-| 15.11 | Eksik, sırasız, yinelenen ve sahte SMS ile Türkçe karakter ve ücret uyarısı testleri | TK | Bekliyor | — |
-| 15.12 | Bağlantısızken uygulamayı yeniden açma ve bağlantı döndüğünde tek kayıt, tek puan doğrulaması | TK | Bekliyor | — |
-| 15.13 | Uçak modunda ilk açılış, indirilen ders, erişilebilirlik, test ve laboratuvar kontrolü | TK | Bekliyor | — |
-| 15.14 | Her özellik için üç bağlantı modunu, ortak cihazda profil ayrımını ve taslakların korunmasını doğrulama | TK | Bekliyor | — |
-| 15.15 | Telefon ve SMS asistanı modelinin kısa yanıt, bağlam takibi ve anlaşılabilirlik sonuçlarını raporlama | İzzet | Bekliyor | — |
-| 15.16 | Genel asistan modelinin seviye uyumu, doğruluk ve geri bildirim sonuçlarını raporlama | Temel | Bekliyor | — |
+| 15.1 | Fonksiyonel testler | TK | Tamamlandı | 50 ortak kod testi, 22 API testi, 9 yerel Supabase ve 19 web senaryosu geçti. [Tekrar çalıştırma](README.md#test-ve-optimizasyon). |
+| 15.2 | Yapay zekâ doğruluk testleri | TK | Devam ediyor | Hazır yanıtların konu, seviye ve yöntem seçimi doğrulandı. Model doğruluğu için iki eğitilmiş sürüm ve cevap anahtarı bekleniyor. |
+| 15.3 | Erişilebilirlik testleri | TK | Devam ediyor | [55 görünüm](tests/web-screens.mjs) için axe, 16 genişlikte yerleşim ve düğme kontrolleri, web klavye ve iOS iki dil testi geçti. Android ve iOS’ta büyük yazı kontrol edildi. Kullanıcı ve fiziksel cihaz testleri kaldı. |
+| 15.4 | Güvenlik testleri | TK | Devam ediyor | Yerel rol, üyelik, paylaşım, geri çekme, imzalı kart ve webhook kontrolleri geçti. Canlı ortam yapılandırması ayrıca sınanacak. |
+| 15.5 | Düşük internet hızında çalışma testleri | TK | Tamamlandı | [Yavaş bağlantı testi](tests/web-network.mjs) 2 Mbit/sn ve 150 ms gecikmeyle açıldı, önbellekten ders ve çevrimdışı 3B deney çalıştı. |
+| 15.6 | Gelen ve giden Twilio Voice çağrılarını ayrı test etme | TK | Devam ediyor | İmzalı Twilio istekleri ve planlı arama testleri yerel benzetimde geçti. Gerçek gelen ve giden arama, gecikme ve ücret ölçülmedi. |
+| 15.7 | Performans ve maliyet optimizasyonu | TK | Devam ediyor | İlk yüklenen JS yaklaşık 927 kB ölçüldü. 3D oyun kodu gerektiğinde açılıyor. Arka plandaki periyodik sorgular duraklıyor. Canlı kullanım maliyeti ölçülecek. |
+| 15.8 | Uçtan uca öğrenci ve öğretmen senaryoları | TK | Tamamlandı | Yerel öğrenci ve öğretmen hesaplarıyla sınıf, atama, ders, profil, harita, kitapçık, radar ve deney paylaşımı geçti. |
+| 15.9 | Öğrenci telefonunda internet kapalıyken Android SMS geçidini uçtan uca sınama | TK | Devam ediyor | İnternetsiz Android emülatöründe imzalı SMS otomatik alındı. Gerçek geçit hattı, tuşlu telefon ve bağlantı kesintisi testi kaldı. |
+| 15.10 | İzin reddi ve iOS senaryolarında elle gönderim ve içe aktarmayı deneme | TK | Devam ediyor | [Android izin reddi](tests/android-pilot.yaml) sonrası elle giriş ve [iOS imzalı kart içe aktarma](tests/ios-access.yaml) geçti. Gerçek SMS gönderimi bekliyor. |
+| 15.11 | Eksik, sırasız, yinelenen ve sahte SMS ile Türkçe karakter ve ücret uyarısı testleri | TK | Tamamlandı | Eksik ve ters sıradaki parça, tekrar, değiştirilmiş imza, Türkçe karakter, operatör ücreti uyarısı ve Android tek kayıt kontrol edildi. |
+| 15.12 | Bağlantısızken uygulamayı yeniden açma ve bağlantı döndüğünde tek kayıt, tek puan doğrulaması | TK | Devam ediyor | Web’de çevrimdışı kayıt, yeniden bağlanma ve cihazlar arası en iyi puan geçti. Android paketi yarım testten devam etti. Süresi dolan öğrenci oturumu için internet gerekir. |
+| 15.13 | Uçak modunda ilk açılış, indirilen ders, erişilebilirlik, test ve laboratuvar kontrolü | TK | Devam ediyor | [Bağımsız Android paketi](tests/android-offline.yaml) uçak modunda ilk açılış, ders, taslak, test, erişilebilirlik ve laboratuvarı geçti. Fiziksel cihazda indirilen içerik kontrolü kaldı. |
+| 15.14 | Her özellik için üç bağlantı modunu, ortak cihazda profil ayrımını ve taslakların korunmasını doğrulama | TK | Devam ediyor | [Ortak cihaz](tests/web-shared-device.mjs) üzerinde iki öğrenci ve misafir ayrımı, SMS ve deney taslağı geçti. Gerçek operatör matrisi bekliyor. |
+| 15.15 | Telefon ve SMS asistanı modelinin kısa yanıt, bağlam takibi ve anlaşılabilirlik sonuçlarını raporlama | İzzet | Bekliyor | Hazır yanıtlarla SMS ve görüşme provası geçti. İzzet’in modeliyle ölçüm bekliyor. |
+| 15.16 | Genel asistan modelinin seviye uyumu, doğruluk ve geri bildirim sonuçlarını raporlama | Temel | Bekliyor | Hazır seviye, yöntem ve değerlendirme akışı geçti. Temel’in modeliyle ölçüm bekliyor. |
 
 <a id="asama-16"></a>
 

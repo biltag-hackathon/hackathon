@@ -1,0 +1,62 @@
+appId: host.exp.Exponent
+---
+- runFlow:
+    when:
+      visible:
+        id: tab-classes
+    commands:
+      - tapOn:
+          id: account
+      - tapOn:
+          id: logout
+      - assertVisible: "Giriş yap"
+- tapOn:
+    id: account
+- tapOn:
+    id: email
+- inputText: "${EMAIL}"
+- tapOn:
+    id: password
+- inputText: "${PASSWORD}"
+- tapOn:
+    id: submit
+- waitForAnimationToEnd
+- tapOn:
+    text: "Sonra"
+    optional: true
+- tapOn:
+    id: tab-assistant
+- tapOn:
+    id: access-open
+- assertVisible: "Eğitim erişim asistanı"
+- assertVisible: "Geçmiş eşitlendi."
+- tapOn:
+    id: access-offline
+- tapOn:
+    id: access-ask-1
+- assertVisible: "Bekliyor · Soru sor"
+- tapOn:
+    id: access-net
+- assertVisible: "Geçmiş eşitlendi."
+- scrollUntilVisible:
+    element:
+      id: access-demo
+    centerElement: true
+- tapOn:
+    id: access-demo
+- waitForAnimationToEnd
+- tapOn:
+    id: access-import
+- assertVisible: "SMS doğrulandı."
+- scrollUntilVisible:
+    element:
+      id: access-call
+    centerElement: true
+- tapOn:
+    id: access-call
+- assertVisible: "Eşit AI.*"
+- tapOn:
+    id: account
+- tapOn:
+    id: logout
+- assertVisible: "Giriş yap"

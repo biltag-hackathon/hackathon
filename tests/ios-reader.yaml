@@ -1,0 +1,77 @@
+appId: host.exp.Exponent
+---
+- runFlow:
+    when:
+      visible:
+        id: tab-classes
+    commands:
+      - tapOn:
+          id: account
+      - tapOn:
+          id: logout
+      - assertVisible: "Giriş yap"
+- tapOn:
+    id: account
+- tapOn:
+    id: email
+- inputText: "${EMAIL}"
+- tapOn:
+    id: password
+- inputText: "${PASSWORD}"
+- tapOn:
+    id: submit
+- waitForAnimationToEnd
+- tapOn:
+    text: "Sonra"
+    optional: true
+- tapOn:
+    id: reader-settings
+- tapOn:
+    id: reader-en
+- tapOn:
+    id: reader-readable
+- tapOn:
+    id: reader-focus
+- tapOn:
+    id: reader-contrast
+- tapOn:
+    id: reader-close
+- scrollUntilVisible:
+    element:
+      id: lesson-parts
+- tapOn:
+    id: lesson-parts
+- assertVisible: "Step 1 / 3"
+- tapOn:
+    id: reader-advance
+- assertVisible: "Step 2 / 3"
+- tapOn:
+    id: reader-transcript
+- assertVisible: ".*strip has 8.*"
+- tapOn:
+    id: reader-transcript
+- tapOn:
+    id: reader-advance
+- assertVisible: "Step 3 / 3"
+- tapOn:
+    id: reader-advance
+- tapOn:
+    id: reader-option-1
+- scrollUntilVisible:
+    element:
+      id: reader-advance
+- assertVisible: "Correct!.*"
+- tapOn:
+    id: reader-advance
+- tapOn:
+    id: reader-settings
+- tapOn:
+    id: reader-tr
+- tapOn:
+    id: reader-close
+- assertVisible: "Bir elmayı.*"
+- tapOn:
+    id: account
+- tapOn:
+    id: logout
+- assertVisible: "Giriş yap"

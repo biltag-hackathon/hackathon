@@ -1,0 +1,758 @@
+import { GameCanvas as Canvas } from "./graphics";
+import { Text } from "./type";
+import { covers } from "./covers";
+import { useState, useEffect } from "react";
+import {
+  View,
+  Image,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  AccessibilityInfo,
+  BackHandler,
+  useWindowDimensions,
+} from "react-native";
+import { SvgXml } from "react-native-svg";
+import { requireOptionalNativeModule } from "expo";
+import {
+  ArrowRight,
+  Bookmark,
+  BookOpen,
+  ArrowLeft,
+  Search,
+} from "lucide-react-native";
+import { type App, lessons, view } from "@esitai/shared";
+import type { Preferences } from "@esitai/shared/src/learning";
+import { type Reader, studyLesson } from "@esitai/shared/src/reader";
+import { useLibrary } from "@esitai/shared/src/use-library";
+import {
+  subjects,
+  catalogue,
+  swatches,
+  learningOverview,
+} from "@esitai/shared/src/library";
+import { gameDrawing, vista } from "@esitai/shared/src/studio-art";
+import { games, palette, puzzle, rounds } from "@esitai/shared/src/games";
+import { useGames } from "@esitai/shared/src/use-games";
+import { LabBoundary } from "@esitai/shared/src/lab-boundary";
+import { BannerFill } from "./surface";
+
+const gl = !!requireOptionalNativeModule("ExpoGL");
+type Shelf = ReturnType<typeof useLibrary>;
+type Props = { s: App; r: Reader };
+const ink = "#132e45",
+  pine = "#006b61";
+function style(r: Reader) {
+  const font = (size: number, bold = false, color = ink) => ({
+    fontSize: size * (r.large ? 1.2 : 1),
+    fontWeight: bold ? ("800" as const) : ("500" as const),
+    color: r.contrast && color === ink ? "black" : color,
+    lineHeight: Math.ceil(
+      size * (r.large ? 1.2 : 1) * (r.spacing ? 1.72 : 1.38),
+    ),
+  });
+  const title = (label: string) => (
+    <Text accessibilityRole="header" style={font(21, true)}>
+      {label}
+    </Text>
+  );
+  const button = (
+    label: string,
+    press: () => void,
+    id: string,
+    active = false,
+    disabled = false,
+    choice?: { index: number; count: number },
+  ) => (
+    <Pressable
+      key={id}
+      testID={id}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled, selected: active }}
+      disabled={disabled}
+      onPress={press}
+      style={({ pressed }) => [
+        c.button,
+        {
+          minHeight: r.targets ? 58 : 46,
+          borderColor: r.contrast ? "black" : active ? pine : "#b2c7d4",
+          backgroundColor: active ? (r.contrast ? "#ffe866" : pine) : "white",
+          opacity: disabled ? 0.55 : pressed ? 0.75 : 1,
+          ...(choice
+            ? {
+                borderTopWidth: 5,
+                borderTopColor: palette[choice.index],
+                width: choice.count === 3 ? ("28%" as const) : ("44%" as const),
+                flexGrow: 1,
+              }
+            : {}),
+        },
+      ]}
+    >
+      <Text
+        style={[
+          font(14, true, active && !r.contrast ? "white" : ink),
+          { textAlign: "center" },
+        ]}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+  return { font, title, button };
+}
+export function Overview({
+  s,
+  r,
+  prefs,
+  shelf,
+  teacher,
+  progress,
+}: {
+  prefs?: Preferences | null;
+  shelf: Shelf;
+  teacher: boolean;
+  progress: boolean;
+} & Props) {
+  const { font, title, button } = style(r);
+  const { width, fontScale } = useWindowDimensions();
+  const { nextIndex, done } = view(s),
+    o = learningOverview(s.practice, s.scores, nextIndex, prefs);
+  const isNew = !o.next && !done && !s.practice.recent;
+  const l = studyLesson(Math.max(0, nextIndex), r, prefs);
+  const illustration = !r.lite && !r.focus && !r.large && fontScale <= 1.15;
+  const stacked = r.large || fontScale > 1.15 || width < 350;
+  if (progress)
+    return (
+      <View style={c.box}>
+        {title(teacher ? "Önizleme özeti" : "Çalışma özeti")}
+        <Text style={font(16, true, pine)}>
+          {o.count} / {catalogue.length} konu · %{o.percentage}
+        </Text>
+        {subjects.map((name, i) => {
+          const list = catalogue.filter((t) => t.subject === i);
+          return (
+            <View key={name} style={c.row}>
+              <Text style={[font(15), { flex: 1 }]}>{name}</Text>
+              <Text style={font(15, true)}>
+                {list.filter((t) => o.finished[t.id] !== undefined).length} /{" "}
+                {list.length}
+              </Text>
+            </View>
+          );
+        })}
+        <Text style={font(14)}>
+          Doğru yanıt ·{" "}
+          {o.questions ? o.earned + " / " + o.questions : "Henüz yok"}
+        </Text>
+        <Text style={font(14)}>
+          Oyun rekorları ·{" "}
+          {Object.values(s.practice.games).reduce((a, b) => a + b, 0)} /{" "}
+          {rounds * games.length} tur
+        </Text>
+        {button("Kütüphaneyi aç", () => s.go("library"), "all-topics", true)}
+      </View>
+    );
+  return (
+    <>
+      <View style={c.hero}>
+        <BannerFill contrast={r.contrast} />
+        <View style={c.row}>
+          <BookOpen size={16} color="#a5f3e0" />
+          <Text
+            style={[
+              font(12, true, "#a5f3e0"),
+              { letterSpacing: 1.1, flexShrink: 1 },
+            ]}
+          >
+            {teacher
+              ? "DERS ÖNİZLEME"
+              : isNew
+                ? "İLK ADIM"
+                : o.pending
+                  ? "KALDIĞIN YER"
+                  : "SIRADAKİ KONU"}
+          </Text>
+        </View>
+        <Text style={[font(24, true, "white"), { letterSpacing: -0.8 }]}>
+          {o.next?.title ?? (isNew ? "Kesirlerle tanış" : l.title)}
+        </Text>
+        <Text
+          style={[
+            font(14, false, "#e3f8fb"),
+            { maxWidth: illustration ? "56%" : "100%" },
+          ]}
+        >
+          {o.next ? subjects[o.next.subject] : "Matematik"} ·{" "}
+          {o.next?.minutes ?? l.minutes} dk ·{" "}
+          {o.next?.questions.length ?? l.questions.length} soru
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          testID="continue-lesson"
+          style={[
+            c.cta,
+            {
+              minHeight: r.targets ? 58 : 47,
+              maxWidth: illustration ? "56%" : "100%",
+            },
+          ]}
+          onPress={() => {
+            if (o.next) {
+              s.go("library");
+              shelf.open(o.next.id);
+            } else s.open(Math.max(0, nextIndex));
+          }}
+        >
+          <Text style={[font(15, true), { flexShrink: 1 }]}>
+            {isNew
+              ? "Derse başla"
+              : nextIndex < 0 && !o.next
+                ? "Tekrarla"
+                : o.pending || s.practice.recent || done
+                  ? "Devam et"
+                  : "Derse başla"}
+          </Text>
+          <ArrowRight size={17} color={ink} />
+        </Pressable>
+        {illustration && (
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              bottom: 6,
+              right: 0,
+              width: "46%",
+              maxWidth: 225,
+              aspectRatio: 1.59,
+            }}
+          >
+            <SvgXml width="100%" height="100%" xml={vista} />
+          </View>
+        )}
+      </View>
+      <View style={[c.row, { justifyContent: "space-between" }]}>
+        <Text style={font(19, true)}>
+          {teacher ? "Öğretim araçları" : "Keşfet"}
+        </Text>
+        <Text style={font(13, true, pine)}>
+          {o.count} / {catalogue.length} konu
+        </Text>
+      </View>
+      <View
+        style={[
+          c.row,
+          { alignItems: "stretch", flexDirection: stacked ? "column" : "row" },
+        ]}
+      >
+        {(
+          [
+            ["library", "Kütüphane", covers.books, "#ffffff"],
+            ["lab", "Sanal laboratuvar", covers.bench, "#ffffff"],
+            ["games", "Oyun odası", covers.orbit, "#ffffff"],
+          ] as const
+        ).map(([id, label, art, bg]) => (
+          <Pressable
+            key={id}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            testID={"explore-" + id}
+            onPress={() => {
+              if (id === "library") shelf.back();
+              s.go(id);
+            }}
+            style={({ pressed }) => [
+              c.tile,
+              {
+                backgroundColor: bg,
+                opacity: pressed ? 0.72 : 1,
+                flexDirection: stacked ? "row" : "column",
+                borderWidth: r.contrast ? 2 : 0,
+              },
+              !stacked && { flex: 1 },
+            ]}
+          >
+            {!r.lite && !r.focus && (
+              <Image
+                source={art}
+                style={{
+                  width: stacked ? 90 : "100%",
+                  height: stacked ? 77 : 71,
+                }}
+              />
+            )}
+            <Text
+              style={[
+                font(13, true),
+                {
+                  textAlign: "center",
+                  flexShrink: 1,
+                  paddingHorizontal: 3,
+                  paddingBottom: stacked ? 0 : 10,
+                  paddingTop: r.lite || r.focus ? 8 : 0,
+                },
+              ]}
+            >
+              {label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </>
+  );
+}
+export function Library({ s, r, m }: Props & { m: Shelf }) {
+  const { t, index: i, question: q } = m,
+    { font, title, button } = style(r);
+  useEffect(() => {
+    if (!t) return;
+    const listener = BackHandler.addEventListener("hardwareBackPress", () => {
+      m.back();
+      return true;
+    });
+    return () => listener.remove();
+  }, [t, m.back]);
+  if (t)
+    return (
+      <>
+        {button("Konulara dön", m.back, "topics-back")}
+        <View style={c.box}>
+          <Text style={font(14, true, pine)}>
+            {subjects[t.subject]} · {t.title}
+          </Text>
+          {!m.testing ? (
+            <>
+              {title(t.title)}
+              <Text style={font(17)}>{t.intro}</Text>
+              <View style={c.tip}>
+                <Text style={font(15, true)}>Bir örnek</Text>
+                <Text style={font(16)}>{t.example}</Text>
+              </View>
+              {button(
+                m.complete
+                  ? "Tekrar çöz"
+                  : m.row.length
+                    ? "Teste devam et"
+                    : "Teste başla",
+                m.begin,
+                "topic-begin",
+                true,
+              )}
+            </>
+          ) : q ? (
+            <>
+              <Text style={font(14)}>
+                Soru {i + 1} / {t.questions.length}
+              </Text>
+              {title(q.prompt)}
+              {q.options.map((o, j) =>
+                button(
+                  "ABC"[j] + "   " + o,
+                  () => m.answer(j),
+                  "topic-choice-" + j,
+                  m.review && q.correct === j,
+                  m.review,
+                ),
+              )}
+              {m.review && (
+                <>
+                  <Text accessibilityLiveRegion="polite" style={font(16)}>
+                    {m.row[i] === q.correct
+                      ? "Doğru! "
+                      : "Doğru yanıt " + q.options[q.correct] + ". "}
+                    {q.why}
+                  </Text>
+                  {button(
+                    m.complete ? "Sonucu gör" : "Sonraki soru",
+                    m.advance,
+                    "topic-next",
+                    true,
+                  )}
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              {title(m.result + " / " + t.questions.length + " doğru")}
+              {button("Kütüphaneye dön", m.back, "topic-done", true)}
+              {button("Konuyu tekrar aç", () => m.open(t.id), "topic-again")}
+            </>
+          )}
+        </View>
+      </>
+    );
+  return (
+    <>
+      {title("Kütüphane")}
+      <View style={[c.row, c.input]}>
+        <Search size={20} color="#496275" />
+        <TextInput
+          style={[font(16), { flex: 1, minHeight: 48 }]}
+          accessibilityLabel="Konu ara"
+          testID="search-topic"
+          value={m.query}
+          onChangeText={m.search}
+          placeholderTextColor="#52697a"
+          placeholder="Konu ara"
+        />
+      </View>
+      <View style={[c.row, { flexWrap: "wrap" }]}>
+        {["Tümü", ...subjects].map((name, i) =>
+          button(
+            name,
+            () => m.setFilter(i - 1),
+            "filter-" + i,
+            m.filter === i - 1,
+          ),
+        )}
+        {button(
+          "Kaydettiklerim",
+          () => m.toggle(!m.saved),
+          "bookmarks",
+          m.saved,
+        )}
+      </View>
+      <Text style={font(14, true, pine)}>
+        {m.matches.length} konu · Ek sonuçlar bu cihazda tutulur
+      </Text>
+      {!m.matches.length &&
+        button("Tüm konuları göster", m.reset, "reset-search")}
+      {m.matches.map((item) => {
+        const pinned = s.practice.bookmarks.includes(item.id),
+          score = m.finished[item.id],
+          name = item.core >= 0 ? studyLesson(item.core, r).title : item.title;
+        return (
+          <View key={item.id} style={[c.row, c.box, { padding: 12 }]}>
+            <Pressable
+              style={{ flex: 1, gap: 4 }}
+              accessibilityRole="button"
+              testID={"topic-" + item.id}
+              onPress={() => m.open(item.id)}
+            >
+              <Text
+                style={[
+                  font(12, true, swatches[item.subject][1]),
+                  {
+                    backgroundColor: swatches[item.subject][0],
+                    alignSelf: "flex-start",
+                    paddingVertical: 4,
+                    paddingHorizontal: 9,
+                    borderRadius: 9,
+                    overflow: "hidden",
+                  },
+                ]}
+              >
+                {subjects[item.subject]}
+              </Text>
+              <Text style={font(17, true)}>{name}</Text>
+              <Text style={font(14)}>
+                {item.minutes} dk ·{" "}
+                {score === undefined
+                  ? (s.practice.drafts[item.id] ?? s.answers[item.id])?.length
+                    ? "Devam et"
+                    : item.length + " soru"
+                  : score + "/" + item.length + " doğru"}
+              </Text>
+            </Pressable>
+            <Pressable
+              style={{
+                width: 46,
+                height: 46,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: pinned }}
+              accessibilityLabel={name + " kaydet"}
+              onPress={() => m.bookmark(item.id)}
+            >
+              <Bookmark color={pine} fill={pinned ? pine : "none"} />
+            </Pressable>
+          </View>
+        );
+      })}
+    </>
+  );
+}
+export function Games({ s, r, top }: Props & { top: () => void }) {
+  const m = useGames(s, top),
+    { font, title, button } = style(r),
+    { info, board: b } = m;
+  const [flat, preferFlat] = useState(false);
+  const [reduced, reduce] = useState(true);
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(reduce);
+    const listener = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      reduce,
+    );
+    return () => listener.remove();
+  }, []);
+  useEffect(() => {
+    if (!b) return;
+    const listener = BackHandler.addEventListener("hardwareBackPress", () => {
+      m.back();
+      return true;
+    });
+    return () => listener.remove();
+  }, [m.game]);
+  if (!info || !b)
+    return (
+      <>
+        {title("Oyun odası")}
+        <Text style={font(15)}>
+          Her oyunda {rounds} tur var. Süre sınırı yok.
+        </Text>
+        {games.map((g) => (
+          <Pressable
+            key={g.id}
+            testID={"play-" + g.id}
+            accessibilityRole="button"
+            accessibilityLabel={g.title}
+            style={[c.box, { padding: 0, overflow: "hidden", gap: 0 }]}
+            onPress={() => m.play(g.id)}
+          >
+            <View style={{ width: "100%", aspectRatio: 1.79 }}>
+              {!r.lite ? (
+                <Image
+                  source={covers[g.id]}
+                  style={{ width: "100%", height: "100%" }}
+                />
+              ) : (
+                <SvgXml
+                  xml={gameDrawing({
+                    game: g.id,
+                    position: 12,
+                    pick: -1,
+                    blocks: [2, 4, 3, 1],
+                    stage: puzzle(0, 2),
+                    won: false,
+                  })}
+                  width="100%"
+                  height="100%"
+                />
+              )}
+            </View>
+            <View style={{ padding: 17, gap: 6 }}>
+              <Text
+                style={[
+                  font(13, true, g.color),
+                  {
+                    alignSelf: "flex-start",
+                    paddingHorizontal: 10,
+                    paddingVertical: 5,
+                    backgroundColor: g.tint,
+                    borderRadius: 10,
+                  },
+                ]}
+              >
+                {g.skill}
+              </Text>
+              {title(g.title)}
+              <Text style={font(15)}>{g.intro}</Text>
+              <Text style={font(14, true, pine)}>
+                {s.practice.games[g.id]
+                  ? "En iyi tur " + s.practice.games[g.id] + " / " + rounds
+                  : "Oyuna başla →"}
+              </Text>
+            </View>
+          </Pressable>
+        ))}
+        <Text style={font(14)}>
+          En iyi turların bu cihazda saklanır. Hafif görünümde oyunlar 2D
+          açılır.
+        </Text>
+      </>
+    );
+  const fallback = <SvgXml xml={gameDrawing(b)} width="100%" height="100%" />;
+  return (
+    <>
+      <View style={c.row}>
+        <Pressable
+          testID="game-back"
+          accessibilityRole="button"
+          accessibilityLabel="Oyunlara dön"
+          style={[c.button, { flexGrow: 0 }]}
+          onPress={m.back}
+        >
+          <ArrowLeft size={20} color={pine} />
+        </Pressable>
+        <Text style={[font(18, true), { flex: 1 }]}>{info.title}</Text>
+        <Text style={font(14, true)}>
+          {m.level + 1} / {rounds}
+        </Text>
+      </View>
+      <View style={c.game} accessible={false}>
+        {r.lite || !gl || flat ? (
+          fallback
+        ) : (
+          <LabBoundary onFailure={() => preferFlat(true)} fallback={fallback}>
+            <Canvas
+              preview={fallback}
+              board={b}
+              reduced={reduced}
+              choose={m.choose}
+              route={m.route}
+              visit={m.visit}
+            />
+          </LabBoundary>
+        )}
+      </View>
+      {!r.lite && gl && (
+        <View style={c.row}>
+          {button(
+            flat ? "3D görünüm" : "2D görünüm",
+            () => preferFlat(!flat),
+            "game-view",
+          )}
+          {!flat && (
+            <Text style={[font(13), { flex: 1 }]}>
+              {
+                {
+                  robot: "Komut eklemek için komşu kareye dokun.",
+                  orbit: "Yanıtını seçmek için geçide dokun.",
+                  cubes: "Küp eklemek için kuleye dokun.",
+                }[b.game]
+              }
+            </Text>
+          )}
+        </View>
+      )}
+      <View style={c.box}>
+        {title(m.prompt)}
+        <Text style={font(15)}>{m.detail}</Text>
+        {b.game === "robot" && (
+          <Text style={font(14)}>
+            Robot {Math.floor(b.position / 4) + 1}. satır,{" "}
+            {(b.position % 4) + 1}. sütunda. Hedef üst sırada {b.stage.goal + 1}
+            . sütun.{" "}
+            {r.descriptions &&
+              "Kayalar (satır, sütun) " +
+                b.stage.rocks
+                  .map((n) => [Math.floor(n / 4) + 1, (n % 4) + 1].join(","))
+                  .join(" · ")}
+          </Text>
+        )}
+        <View style={[c.row, { flexWrap: "wrap" }]}>
+          {m.choices.map((text, i) =>
+            button(
+              text,
+              () => m.choose(i),
+              "choice-" + i,
+              b.pick === i,
+              m.won || m.moving || (b.game === "robot" && m.steps.length >= 12),
+              { index: i, count: m.choices.length },
+            ),
+          )}
+        </View>
+        {!!m.note && (
+          <Text
+            accessibilityLiveRegion="polite"
+            style={[font(15, true, pine), c.tip]}
+          >
+            {m.note}
+          </Text>
+        )}
+        {m.won ? (
+          button(
+            m.final ? "Yeniden oyna" : "Sonraki tur",
+            m.next,
+            "game-next",
+            true,
+          )
+        ) : (
+          <>
+            {b.game !== "orbit" &&
+              button(
+                b.game === "robot" ? "Çalıştır" : "Kontrol et",
+                m.run,
+                "game-run",
+                true,
+                m.moving || (b.game === "robot" && !m.steps.length),
+              )}
+            <View style={[c.row, { flexWrap: "wrap" }]}>
+              {b.game === "robot" &&
+                button(
+                  "Geri al",
+                  m.undo,
+                  "game-undo",
+                  false,
+                  m.moving || !m.steps.length,
+                )}
+              {button("Sıfırla", m.reset, "game-reset")}
+              {button(m.hint ? "Gizle" : "Çözümü gör", m.toggle, "game-hint")}
+            </View>
+            {m.hint && (
+              <Text style={[font(16, true), c.tip]}>{m.solution}</Text>
+            )}
+          </>
+        )}
+      </View>
+    </>
+  );
+}
+const c = StyleSheet.create({
+  box: {
+    padding: 16,
+    borderRadius: 20,
+    backgroundColor: "white",
+    borderWidth: 1,
+    borderColor: "#dce6ec",
+    boxShadow: "0 6px 16px rgba(30,50,90,0.06)",
+    gap: 12,
+  },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  input: {
+    paddingHorizontal: 13,
+    backgroundColor: "white",
+    borderWidth: 1,
+    borderColor: "#98b1c2",
+    borderRadius: 14,
+  },
+  button: {
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderRadius: 13,
+    minWidth: 46,
+    minHeight: 46,
+    maxWidth: "100%",
+  },
+  tip: { padding: 14, gap: 6, backgroundColor: "#e1f6ed", borderRadius: 13 },
+  hero: {
+    borderRadius: 23,
+    overflow: "hidden",
+    padding: 20,
+    gap: 12,
+    backgroundColor: "#12394c",
+  },
+  cta: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    backgroundColor: "#ffd16a",
+    borderRadius: 14,
+  },
+  tile: {
+    overflow: "hidden",
+    boxShadow: "0 4px 13px rgba(42,53,97,0.09)",
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "flex-start",
+    gap: 9,
+    minHeight: 48,
+  },
+  game: {
+    width: "100%",
+    aspectRatio: 1.75,
+    borderRadius: 19,
+    overflow: "hidden",
+    backgroundColor: "#172b48",
+  },
+});

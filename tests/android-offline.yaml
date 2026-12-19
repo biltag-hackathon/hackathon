@@ -1,0 +1,66 @@
+# Dedicated simulator with a fresh standalone installation, airplane mode on.
+appId: org.esitai.stage15
+---
+- launchApp
+- assertVisible: "Kesirlerin dünyası"
+- tapOn:
+    id: lesson-parts
+- scrollUntilVisible:
+    element:
+      id: reader-advance
+    centerElement: true
+- tapOn:
+    id: reader-advance
+- tapOn:
+    id: reader-option-1
+- scrollUntilVisible:
+    element:
+      id: reader-advance
+- tapOn:
+    id: reader-advance
+- stopApp
+- launchApp
+- tapOn: "Devam et"
+- scrollUntilVisible:
+    element:
+      id: reader-advance
+- tapOn:
+    id: reader-advance
+- tapOn:
+    id: reader-option-0
+- scrollUntilVisible:
+    element:
+      id: reader-advance
+- tapOn:
+    id: reader-advance
+- tapOn:
+    id: reader-option-2
+- scrollUntilVisible:
+    element:
+      id: reader-advance
+- tapOn:
+    id: reader-advance
+- assertVisible: "3 / 3 doğru"
+- tapOn:
+    id: tab-home
+- assertVisible: "1 / 3 tamamlandı"
+- tapOn:
+    id: reader-settings
+- assertVisible: ".*Büyük yazı.*"
+- tapOn:
+    id: reader-close
+- tapOn:
+    id: tab-lab
+- tapOn:
+    id: lab-fall
+- scrollUntilVisible:
+    element:
+      id: lab-before-1
+- tapOn:
+    id: lab-before-1
+- scrollUntilVisible:
+    element:
+      id: lab-measure
+- tapOn:
+    id: lab-measure
+- assertVisible: ".*Düşme süresi.*1,01 s.*"

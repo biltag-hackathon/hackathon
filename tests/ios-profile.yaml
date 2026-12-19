@@ -1,0 +1,65 @@
+appId: host.exp.Exponent
+---
+- runFlow:
+    when:
+      visible:
+        id: tab-classes
+    commands:
+      - tapOn:
+          id: account
+      - tapOn:
+          id: logout
+      - assertVisible: "Giriş yap"
+- tapOn:
+    id: account
+- tapOn:
+    id: email
+- inputText: "${EMAIL}"
+- tapOn:
+    id: password
+- inputText: "${PASSWORD}"
+- tapOn:
+    id: submit
+- waitForAnimationToEnd
+- tapOn:
+    text: "Sonra"
+    optional: true
+- tapOn:
+    id: tab-profile
+- assertVisible: "20 dk"
+- assertVisible: "Spor"
+- tapOn:
+    id: profileEdit
+- scrollUntilVisible:
+    element:
+      id: pref-minutes-10
+    centerElement: true
+- tapOn:
+    id: pref-minutes-10
+- scrollUntilVisible:
+    element:
+      id: profileNext
+    centerElement: true
+- tapOn:
+    id: profileNext
+- assertVisible: "ADIM 2 / 3"
+- scrollUntilVisible:
+    element:
+      id: profileNext
+    centerElement: true
+- tapOn:
+    id: profileNext
+- assertVisible: "ADIM 3 / 3"
+- scrollUntilVisible:
+    element:
+      id: profileNext
+    centerElement: true
+- tapOn:
+    id: profileNext
+- assertVisible: "10 dk"
+- assertVisible: "Profil eşitlendi"
+- tapOn:
+    id: account
+- tapOn:
+    id: logout
+- assertVisible: "Giriş yap"

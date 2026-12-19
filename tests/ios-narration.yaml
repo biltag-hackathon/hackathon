@@ -1,0 +1,20 @@
+appId: host.exp.Exponent
+---
+- tapOn:
+    id: lesson-parts
+- tapOn:
+    id: reader-listen
+- assertVisible:
+    id: reader-caption
+- assertVisible:
+    id: reader-next
+- tapOn:
+    id: reader-next
+- assertVisible:
+    id: reader-caption
+- tapOn:
+    id: reader-listen
+- assertNotVisible:
+    id: reader-caption
+- tapOn:
+    id: tab-home

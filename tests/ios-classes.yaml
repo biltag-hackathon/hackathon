@@ -1,0 +1,40 @@
+appId: host.exp.Exponent
+---
+- tapOn:
+    id: account
+- tapOn:
+    id: email
+- inputText: "${EMAIL}"
+- tapOn:
+    id: password
+- inputText: "${PASSWORD}"
+- tapOn:
+    id: submit
+- waitForAnimationToEnd
+- tapOn:
+    text: "Sonra"
+    optional: true
+- tapOn:
+    id: tab-classes
+- tapOn:
+    id: classInput
+- inputText: "${VALUE}"
+- tapOn:
+    id: classSubmit
+- assertVisible: "${CLASS_NAME}"
+- runFlow:
+    when:
+      true: ${ROLE == 'teacher'}
+    commands:
+      - assertVisible:
+          id: classCode
+- runFlow:
+    when:
+      true: ${ROLE == 'student'}
+    commands:
+      - assertVisible: "Öğretmen · Deniz"
+- tapOn:
+    id: account
+- tapOn:
+    id: logout
+- assertVisible: "Giriş yap"
