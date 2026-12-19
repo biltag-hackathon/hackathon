@@ -1,12 +1,18 @@
+import { Text, Typography } from "./type";
+import { subjects, swatches } from "@esitai/shared/src/library";
+import { Games, Overview, Library } from "./studio";
+import { useLibrary } from "@esitai/shared/src/use-library";
+import { setForeground } from "@esitai/shared/src/polling";
+import { BannerFill, Completion } from "./surface";
 import { useMemo, useEffect, useRef } from "react";
 import {
   AppState,
+  useWindowDimensions,
   BackHandler,
   Pressable,
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -17,28 +23,31 @@ import {
   Users,
   UserRound,
   MessagesSquare,
-  BookOpen,
+  House,
+  LibraryBig,
+  Gamepad2,
+  FlaskConical,
   ChartNoAxesColumn,
+  LayoutDashboard,
   Check,
-  ChevronRight,
   Clock3,
   Type,
 } from "lucide-react-native";
 import { openDatabaseAsync } from "expo-sqlite";
-import {
-  art,
-  cover,
-  mark,
-  lessons,
-  createLearningApp,
-  view,
-} from "@esitai/shared";
+import { art, mark, lessons, createLearningApp, view } from "@esitai/shared";
 
+import BookStorage from "expo-sqlite/kv-store";
+import { useBookHistory } from "@esitai/shared/src/use-books";
+import { Laboratory } from "./lab";
+import { TeacherPanel } from "./radar";
 import { KnowledgeMap } from "./knowledge-map";
+import { Access, useStudentAccess } from "./access";
 import { Assistant } from "./assistant";
 import { LearnerProfile } from "./learner";
 import { useLearning } from "@esitai/shared/src/use-learning";
-import { exampleFor, select, steps } from "@esitai/shared/src/learning";
+import { useStudy } from "@esitai/shared/src/use-study";
+import { studyLesson } from "@esitai/shared/src/reader";
+import { ReaderSettings, LessonPanel, speaker } from "./reader";
 import { Courses } from "./courses";
 import { Classrooms } from "./classrooms";
 import { Account, client, storage } from "./account";
@@ -54,15 +63,17 @@ const db = openDatabaseAsync("esitai.sqlite").then(async (conn) => {
   );
   return conn;
 });
-const ink = "#162f2c",
-  pine = "#07644e",
-  wash = ["#ffedc5", "#eae4ff", "#d7f1e5"];
+const ink = "#142e3b",
+  pine = "#006d60",
+  wash = ["#ffebc7", "#e8e3ff", "#cff2ea"];
 export default function App() {
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#f9faf6" }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#f2f5fc" }}>
         <StatusBar barStyle="dark-content" />
-        <Session />
+        <Typography>
+          <Session />
+        </Typography>
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -71,6 +82,7 @@ function Session() {
   const { profile, ready, error, logout, retry } = useIdentity(client, storage);
   useEffect(() => {
     const change = (status: string) => {
+      setForeground(status === "active");
       if (status === "active") client?.auth.startAutoRefresh();
       else client?.auth.stopAutoRefresh();
     };
@@ -112,14 +124,37 @@ function Student({
     v = view(s),
     ref = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const { screen, go, open, index } = s,
-    { lesson, questionIndex, choice, correct, nextIndex, done } = v;
+    { questionIndex, choice, nextIndex, done } = v;
   const home = screen === "home",
     progress = screen === "progress";
+  const reach = useStudentAccess(
+    profile && !teacher ? profile.id : null,
+    screen === "access",
+  );
+  const books = useBookHistory(
+    client,
+    BookStorage,
+    profile && !teacher ? profile.id : null,
+    screen,
+  );
   const model = useLearning(client, profile, storage);
   const prefs = model.record.settings;
-  const large = prefs ? prefs.reading.includes("large") : s.large;
-  const spaced = prefs?.reading.includes("spacing");
-  const focus = prefs?.reading.includes("focus");
+  const m = useStudy(s, model, speaker);
+  const { r } = m;
+  const { width, fontScale } = useWindowDimensions();
+  const devMenu = __DEV__;
+  const headerInset = width < 360 ? 12 : 16;
+  const textScale = fontScale * (r.large ? 1.2 : 1);
+  const shelf = useLibrary(s, prefs, () =>
+    ref.current?.scrollTo({ y: 0, animated: false }),
+  );
+  const tabs = profile ? (teacher ? 7 : 8) : 5;
+  const wrapTabs = width < tabs * 70 * textScale;
+  const columns = wrapTabs ? Math.ceil(tabs / 2) : tabs;
+  const inlineTabs = width / columns > 112 * textScale;
+  const large = r.large,
+    spaced = r.spacing || r.readable,
+    focus = r.focus || r.lite;
   const f = (size: number) => ({
     fontSize: size * (large ? 1.2 : 1),
     color: ink,
@@ -167,28 +202,7 @@ function Student({
   }, [owner, profile, connect, sync, useApp, model.sync]);
   useEffect(
     () => ref.current?.scrollTo({ y: 0, animated: false }),
-    [screen, questionIndex],
-  );
-  const action = (text: string, fn: () => void) => (
-    <Pressable accessibilityRole="button" style={c.primary} onPress={fn}>
-      <Text style={[f(15), c.bold]}>{text}</Text>
-      <ArrowRight size={19} color={ink} />
-    </Pressable>
-  );
-  const title = (text: string) => (
-    <Text accessibilityRole="header" style={[f(26), c.bold]}>
-      {text}
-    </Text>
-  );
-  const p = (text: string) => (
-    <Text
-      style={[
-        f(17),
-        { lineHeight: spaced ? (large ? 40 : 34) : large ? 31 : 26 },
-      ]}
-    >
-      {text}
-    </Text>
+    [screen, questionIndex, m.step],
   );
   return (
     <>
@@ -196,35 +210,39 @@ function Student({
         style={[
           c.row,
           {
-            paddingLeft: 16,
-            paddingRight: __DEV__ ? 62 : 16,
+            backgroundColor: "white",
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderBottomColor: "#d8e4eb",
+            paddingLeft: headerInset,
+            paddingRight: devMenu ? 62 : headerInset,
             paddingVertical: 8,
           },
         ]}
       >
         <Pressable
-          style={c.inline}
+          style={[c.inline, { minHeight: 44, gap: 4, flexShrink: 1 }]}
+          accessibilityLabel="EşitAI"
           onPress={() => go("home")}
           accessibilityRole="button"
         >
-          <SvgXml xml={mark} width={36} height={36} />
-          <Text style={[f(26), c.bold]}>
+          {width >= (devMenu ? 380 : 320) && !large && fontScale <= 1.1 && (
+            <SvgXml xml={mark} width={29} height={30} />
+          )}
+          <Text
+            adjustsFontSizeToFit
+            numberOfLines={1}
+            style={[f(width < 390 ? 19 : 21), c.bold, { flexShrink: 1 }]}
+          >
             Eşit<Text style={{ color: pine }}>AI</Text>
           </Text>
         </Pressable>
-        <View style={c.inline}>
+        <View style={[c.inline, { gap: 0 }]}>
+          <ReaderSettings m={m} />
           <Pressable
             accessibilityRole="switch"
             accessibilityState={{ checked: large }}
             accessibilityLabel="Büyük yazı"
-            onPress={() =>
-              prefs
-                ? model.save({
-                    ...model.record,
-                    settings: select(prefs, steps[2].fields[0], "large"),
-                  })
-                : s.toggleSize()
-            }
+            onPress={() => m.toggle("large")}
             style={[c.circle, large && { backgroundColor: "#bce7d3" }]}
           >
             <Type color={pine} size={21} />
@@ -237,7 +255,7 @@ function Student({
         keyboardShouldPersistTaps="handled"
         ref={ref}
         contentContainerStyle={{
-          padding: 18,
+          padding: width < 360 ? 13 : 18,
           gap: 14,
           maxWidth: 650,
           width: "100%",
@@ -245,9 +263,35 @@ function Student({
         }}
       >
         {!s.ready ? (
-          p("Dersler hazırlanıyor…")
+          <Text style={f(16)}>Dersler hazırlanıyor…</Text>
+        ) : screen === "games" ? (
+          <Games
+            s={s}
+            r={r}
+            top={() => ref.current?.scrollTo({ y: 0, animated: false })}
+          />
+        ) : screen === "library" ? (
+          <Library s={s} r={r} m={shelf} />
+        ) : screen === "lab" ? (
+          <Laboratory
+            owner={profile?.id ?? "guest"}
+            grade={prefs?.grade}
+            scroll={(y) => ref.current?.scrollTo({ y, animated: false })}
+            role={profile?.role ?? "guest"}
+            rooms={model.record.rooms}
+            reader={r}
+            top={() => ref.current?.scrollTo({ y: 0, animated: false })}
+          />
+        ) : screen === "access" && profile && !teacher ? (
+          <Access
+            m={reach}
+            large={large}
+            spaced={spaced}
+            back={() => go("assistant")}
+          />
         ) : screen === "assistant" && profile && !teacher ? (
           <Assistant
+            access={() => go("access")}
             owner={profile.id}
             prefs={prefs}
             scores={s.scores}
@@ -257,11 +301,20 @@ function Student({
           />
         ) : screen === "profile" && profile && !teacher ? (
           <LearnerProfile
+            reading={m.reading}
+            books={books}
             model={model}
             scores={s.scores}
             large={large}
             study={open}
             top={() => ref.current?.scrollTo({ y: 0, animated: false })}
+          />
+        ) : screen === "panel" && profile && teacher ? (
+          <TeacherPanel
+            owner={profile.id}
+            classes={() => go("classes")}
+            courses={() => go("home")}
+            large={large}
           />
         ) : screen === "classes" && profile ? (
           <Classrooms profile={profile} large={large} />
@@ -270,89 +323,127 @@ function Student({
             prefs={prefs}
             scores={s.scores}
             spaced={spaced}
+            visitClasses={() => go("classes")}
+            visitPanel={() => go("panel")}
             profile={home ? profile : null}
             large={large}
             scrollTop={() => ref.current?.scrollTo({ y: 0, animated: false })}
           >
-            <View style={c.row}>
+            <View style={[c.row, { flexWrap: "wrap", gap: 8 }]}>
               {home || progress ? (
-                <View style={c.inline}>
-                  <Text style={c.meta}>
-                    {teacher ? "Ders önizleme" : "Matematik"}
-                  </Text>
-                  <ChevronRight size={14} color={pine} />
-                  <Text style={c.meta}>5. sınıf</Text>
-                </View>
+                <Text style={[f(17), c.bold, { flexShrink: 1 }]}>
+                  {home
+                    ? profile
+                      ? "Merhaba, " + profile.display_name.split(/\s+/)[0]
+                      : "Öğrenme alanım"
+                    : teacher
+                      ? "Sonuçlar"
+                      : "İlerlemem"}
+                </Text>
               ) : (
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => go("home")}
-                  style={c.inline}
+                  style={[c.inline, { minHeight: 44 }]}
                 >
                   <ArrowLeft color={pine} size={18} />
                   <Text style={c.meta}>Derslerim</Text>
                 </Pressable>
               )}
-              <Text style={[c.meta, { color: pine }]}>{v.status}</Text>
+              <Text
+                style={[
+                  c.meta,
+                  {
+                    color: s.savingError ? "#90251e" : pine,
+                    backgroundColor: s.savingError ? "#ffebe7" : "#e1f3ed",
+                    borderRadius: 14,
+                    overflow: "hidden",
+                    paddingHorizontal: 10,
+                    paddingVertical: 6,
+                    flexShrink: 1,
+                    fontSize: 12,
+                  },
+                ]}
+              >
+                {v.status}
+              </Text>
             </View>
-            {home && (
-              <View style={c.hero}>
-                <Text style={[c.eyebrow, { color: "#b0ebce" }]}>ÜNİTE 01</Text>
-                <Text style={[f(27), c.bold, { color: "white" }]}>
-                  Kesirlerin dünyası
-                </Text>
-                <Text
-                  style={[
-                    f(15),
-                    { color: "#e0f1e8", lineHeight: 22, maxWidth: "86%" },
-                  ]}
-                >
-                  Bütünü parçalara ayır, denk kesirleri keşfet ve karşılaştır.
-                </Text>
-                <View style={{ marginTop: 32 }}>
-                  {action(
-                    nextIndex < 0
-                      ? "Tekrarla"
-                      : done || Object.keys(s.answers).length
-                        ? "Devam et"
-                        : "Derse başla",
-                    () => open(Math.max(0, nextIndex)),
-                  )}
-                </View>
-                {!large && !focus && (
-                  <View
-                    pointerEvents="none"
-                    style={{
-                      position: "absolute",
-                      bottom: 0,
-                      right: -6,
-                      width: "51%",
-                      aspectRatio: 1.59,
-                    }}
-                  >
-                    <SvgXml xml={cover} width="100%" height="100%" />
-                  </View>
-                )}
-              </View>
+            {(home || progress) && (
+              <Overview
+                s={s}
+                shelf={shelf}
+                prefs={prefs}
+                r={r}
+                teacher={teacher}
+                progress={progress}
+              />
             )}
             {home || progress ? (
               <>
                 {progress && (
-                  <View style={[c.panel, { backgroundColor: wash[2] }]}>
-                    {title("İlerlemem")}
-                    {p(
-                      done +
-                        " ders tamamlandı · " +
-                        Object.values(s.scores).reduce((a, b) => a + b, 0) +
-                        " doğru / 9 soru",
-                    )}
+                  <View
+                    style={[
+                      c.hero,
+                      c.inline,
+                      {
+                        gap: 16,
+                        flexDirection:
+                          width < 300 * textScale ? "column" : "row",
+                      },
+                    ]}
+                  >
+                    <BannerFill contrast={r.contrast} />
+                    <View
+                      style={{ alignItems: "center", justifyContent: "center" }}
+                    >
+                      <Completion count={done} total={lessons.length} />
+                      <Text
+                        maxFontSizeMultiplier={1.2}
+                        style={{
+                          position: "absolute",
+                          color: "white",
+                          fontWeight: "800",
+                          fontSize: 17,
+                        }}
+                      >
+                        %{Math.round((100 * done) / lessons.length)}
+                      </Text>
+                    </View>
+                    <View style={{ flexShrink: 1, gap: 6 }}>
+                      <Text
+                        accessibilityRole="header"
+                        style={[f(22), c.bold, { color: "white" }]}
+                      >
+                        {"Kesirlerin dünyası"}
+                      </Text>
+                      <Text style={[f(15), { color: "#e1f3f5" }]}>
+                        {done} ders tamamlandı ·{" "}
+                        {Object.values(s.scores).reduce((a, b) => a + b, 0)}{" "}
+                        doğru /{" "}
+                        {lessons.reduce((a, b) => a + b.questions.length, 0)}{" "}
+                        soru
+                      </Text>
+                    </View>
                   </View>
                 )}
                 {progress && profile && !teacher && (
                   <KnowledgeMap
+                    books={books}
+                    access={reach.saved.events}
                     progress={s}
                     owner={owner}
                     room={model.record.sharedClass}
+                    radar={
+                      !model.record.pending && model.record.sharedClass
+                        ? {
+                            revision: model.record.revision,
+                            name:
+                              model.record.rooms.find(
+                                (c) => c.id === model.record.sharedClass,
+                              )?.name ?? "Seçili sınıf",
+                          }
+                        : undefined
+                    }
                     minutes={prefs?.minutes ?? 15}
                     study={open}
                     large={large}
@@ -363,17 +454,40 @@ function Student({
                   />
                 )}
                 <View style={[c.row, { flexWrap: "wrap", gap: 8 }]}>
-                  <Text style={[f(20), c.bold]}>
+                  <Text style={[f(width < 380 ? 18 : 20), c.bold]}>
                     {home
                       ? teacher
                         ? "Ders materyalleri"
-                        : "Ders yolculuğum"
-                      : "Ders sonuçları"}
+                        : "Kesirlerin dünyası"
+                      : "Kesir sonuçları"}
                   </Text>
-                  <Text style={c.meta}>{done} / 3 tamamlandı</Text>
+                  <View style={{ gap: 5, alignItems: "flex-end" }}>
+                    <Text style={[c.meta, { fontSize: 12 }]}>
+                      {done} / {lessons.length} tamamlandı
+                    </Text>
+                    <View
+                      style={{
+                        width: 94,
+                        height: 6,
+                        borderRadius: 3,
+                        backgroundColor: "#dbe6e9",
+                      }}
+                    >
+                      <View
+                        style={{
+                          width: ((done / lessons.length) * 100 +
+                            "%") as `${number}%`,
+                          height: 6,
+                          borderRadius: 3,
+                          backgroundColor: "#0b967f",
+                        }}
+                      />
+                    </View>
+                  </View>
                 </View>
                 {lessons.map((l, i) => {
-                  const best = s.scores[l.id],
+                  const label = studyLesson(i, r, prefs).title,
+                    best = s.scores[l.id],
                     answered = s.answers[l.id]?.length ?? 0;
                   return (
                     <Pressable
@@ -381,10 +495,13 @@ function Student({
                       key={l.id}
                       testID={"lesson-" + l.id}
                       accessibilityLabel={
-                        l.title +
+                        label +
                         (best === undefined ? "" : ", " + best + " doğru")
                       }
-                      style={c.card}
+                      style={[
+                        c.card,
+                        r.contrast && { borderColor: "black", borderWidth: 2 },
+                      ]}
                       onPress={() => open(i)}
                     >
                       <View
@@ -396,140 +513,156 @@ function Student({
                         }}
                       >
                         {!focus && (
-                          <SvgXml width={72} height={72} xml={art[i]} />
+                          <SvgXml width="85%" height={72} xml={art[i]} />
                         )}
                       </View>
-                      <View style={{ flex: 1, gap: 9, padding: 14 }}>
-                        <Text style={[f(17), c.bold]}>{l.title}</Text>
+                      <View style={{ flex: 1, gap: 7, padding: 12 }}>
+                        <Text
+                          style={[f(width < 355 ? 15 : 16), c.bold]}
+                          accessibilityLanguage={m.en ? "en-US" : "tr-TR"}
+                        >
+                          {label}
+                        </Text>
                         <View style={c.inline}>
                           <Clock3 size={15} color={pine} />
                           <Text style={c.meta}>
                             {l.minutes} dk ·{" "}
                             {best !== undefined
-                              ? best + "/3 doğru"
+                              ? best + "/" + l.questions.length + " doğru"
                               : answered
-                                ? answered + "/3 yanıtlandı"
-                                : "3 soru"}
+                                ? answered +
+                                  "/" +
+                                  l.questions.length +
+                                  " yanıtlandı"
+                                : l.questions.length + " soru"}
                           </Text>
                         </View>
                       </View>
                       <View
-                        style={{ paddingRight: 12, justifyContent: "center" }}
+                        style={{ paddingRight: 10, justifyContent: "center" }}
                       >
                         {best !== undefined ? (
-                          <Check color={pine} />
+                          <View style={c.completed}>
+                            <Check size={17} color="white" />
+                          </View>
                         ) : (
-                          <ChevronRight size={20} color={pine} />
+                          <View
+                            style={[
+                              c.completed,
+                              { backgroundColor: "#e8f5f1" },
+                            ]}
+                          >
+                            <ArrowRight size={17} color={pine} />
+                          </View>
                         )}
                       </View>
                     </Pressable>
                   );
                 })}
-              </>
-            ) : (
-              <View style={c.panel}>
-                <Text style={c.eyebrow}>
-                  {screen === "quiz"
-                    ? "SORU 0" + (questionIndex + 1) + " / 03"
-                    : "DERS 0" + (index + 1)}
-                </Text>
-                {screen === "lesson" ? (
+                {home && !teacher && shelf.picks.length > 0 && (
                   <>
-                    {title(lesson.title)}
-                    {p(lesson.intro)}
-                    <View style={[c.panel, { backgroundColor: wash[index] }]}>
-                      <View style={[c.inline, { gap: 4 }]}>
-                        {Array.from({ length: lesson.parts }, (_, i) => (
-                          <View
-                            key={i}
-                            style={{
-                              height: 52,
-                              flex: 1,
-                              borderRadius: 5,
-                              borderWidth: 2,
-                              borderColor: ink,
-                              backgroundColor:
-                                i < lesson.filled ? pine : "white",
-                            }}
-                          />
-                        ))}
-                      </View>
-                      <Text style={[f(23), c.bold, { textAlign: "center" }]}>
-                        {lesson.caption}
-                      </Text>
-                    </View>
-                    {p(exampleFor(index, prefs))}
-                    {action(v.startText, v.start)}
-                  </>
-                ) : screen === "quiz" ? (
-                  <>
-                    {title(v.prompt)}
-                    {v.options.map((o, i) => (
+                    <View style={[c.row, { flexWrap: "wrap" }]}>
+                      <Text style={[f(19), c.bold]}>Senin için</Text>
                       <Pressable
-                        key={o}
                         accessibilityRole="button"
-                        disabled={choice !== undefined}
-                        style={[
-                          c.option,
-                          {
-                            backgroundColor:
-                              choice === undefined
-                                ? "white"
-                                : i === correct
-                                  ? wash[2]
-                                  : choice === i
-                                    ? "#ffddcf"
-                                    : "white",
-                          },
-                        ]}
-                        onPress={() => s.answer(i)}
+                        style={[c.inline, { minHeight: 44 }]}
+                        onPress={() => {
+                          shelf.reset();
+                          shelf.back();
+                          go("library");
+                        }}
                       >
-                        <Text style={[f(18), c.bold]}>
-                          {"ABC"[i]} {o}
+                        <Text
+                          style={[f(14), { color: pine, fontWeight: "700" }]}
+                        >
+                          Tüm konular
                         </Text>
-                        {choice !== undefined && i === correct && (
-                          <Check color={pine} />
-                        )}
+                        <ArrowRight size={17} color={pine} />
+                      </Pressable>
+                    </View>
+                    {shelf.picks.map((t) => (
+                      <Pressable
+                        accessibilityRole="button"
+                        key={t.id}
+                        style={[
+                          c.card,
+                          { padding: 14, gap: 10, alignItems: "center" },
+                        ]}
+                        onPress={() => {
+                          go("library");
+                          shelf.open(t.id);
+                        }}
+                      >
+                        <View style={{ flex: 1, gap: 6 }}>
+                          <Text
+                            style={[
+                              f(13),
+                              {
+                                alignSelf: "flex-start",
+                                backgroundColor: swatches[t.subject][0],
+                                color: swatches[t.subject][1],
+                                fontWeight: "700",
+                                padding: 6,
+                                borderRadius: 9,
+                                overflow: "hidden",
+                              },
+                            ]}
+                          >
+                            {subjects[t.subject]}
+                          </Text>
+                          <Text style={[f(16), c.bold]}>{t.title}</Text>
+                          <Text style={c.meta}>
+                            {s.practice.bookmarks.includes(t.id)
+                              ? "Kaydedildi · "
+                              : ""}
+                            {t.minutes} dk · {t.questions.length} soru
+                          </Text>
+                        </View>
+                        <ArrowRight size={18} color={pine} />
                       </Pressable>
                     ))}
-                    {choice !== undefined && (
-                      <>
-                        {p(
-                          (choice === correct
-                            ? "Doğru! "
-                            : "Doğru yanıt " + v.options[correct] + ". ") +
-                            v.why,
-                        )}
-                        {action(
-                          questionIndex === 2 ? "Sonucu gör" : "Sonraki soru",
-                          s.next,
-                        )}
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    {title(v.result + " / 3 doğru")}
-                    {p(
-                      v.result === 3
-                        ? "Tüm soruları doğru yanıtladın."
-                        : "Dersi tekrar edebilir veya bir sonraki konuya geçebilirsin.",
-                    )}
-                    {action("İlerlemem", () => go("progress"))}
-                    {action("Tekrar çöz", s.retry)}
                   </>
                 )}
-              </View>
+              </>
+            ) : (
+              <LessonPanel
+                m={m}
+                lesson={screen === "lesson"}
+                quiz={screen === "quiz"}
+                choice={choice}
+                questionIndex={questionIndex}
+                index={index}
+                answer={s.answer}
+                retry={s.retry}
+              />
             )}
           </Courses>
         )}
       </ScrollView>
-      <View style={[c.row, { backgroundColor: "white", padding: 12 }]}>
+      <View
+        key={wrapTabs ? "two-rows" : "single-row"}
+        style={[
+          c.row,
+          {
+            backgroundColor: "white",
+            flexWrap: wrapTabs ? "wrap" : "nowrap",
+            justifyContent: "center",
+            paddingVertical: 8,
+            paddingHorizontal: profile ? 4 : 12,
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderTopColor: "#dbe5eb",
+          },
+        ]}
+      >
         {(
           [
-            ["home", "Derslerim", BookOpen],
+            ["home", "Derslerim", House],
+            ["library", "Kütüphane", LibraryBig],
+            ["games", "Oyunlar", Gamepad2],
+            ["lab", "Lab", FlaskConical],
+            ...(teacher ? [["panel", "Panel", LayoutDashboard] as const] : []),
             ...(profile ? [["classes", "Sınıflarım", Users] as const] : []),
-            ["progress", "İlerlemem", ChartNoAxesColumn],
+            ["progress", teacher ? "Sonuçlar" : "İlerlemem", ChartNoAxesColumn],
             ...(profile && !teacher
               ? [
                   ["assistant", "Asistan", MessagesSquare] as const,
@@ -540,36 +673,63 @@ function Student({
         ).map(([id, name, Icon]) => {
           const active =
             id ===
-            (screen === "profile" ||
-            screen === "classes" ||
-            screen === "assistant" ||
-            progress
-              ? screen
-              : "home");
+            (screen === "access"
+              ? "assistant"
+              : screen === "games" ||
+                  screen === "library" ||
+                  screen === "lab" ||
+                  screen === "panel" ||
+                  screen === "profile" ||
+                  screen === "classes" ||
+                  screen === "assistant" ||
+                  progress
+                ? screen
+                : "home");
           return (
             <Pressable
               testID={"tab-" + id}
               accessibilityRole="tab"
+              accessibilityLabel={name}
               accessibilityState={{ selected: active }}
               style={[
                 c.inline,
                 {
-                  flex: 1,
-                  flexDirection: profile ? "column" : "row",
+                  flexBasis: wrapTabs ? (columns === 4 ? "25%" : "33.33%") : 0,
+                  flexGrow: wrapTabs ? 0 : 1,
+                  flexDirection: inlineTabs ? "row" : "column",
                   justifyContent: "center",
-                  paddingVertical: 10,
-                  backgroundColor: active ? "#dff1e9" : "white",
+                  paddingVertical: wrapTabs ? 5 : 8,
+                  gap: 5,
+                  minHeight: r.targets ? 62 : 48,
+                  backgroundColor: active ? "#d5f7ef" : "white",
                   borderRadius: 14,
                 },
               ]}
               key={id}
-              onPress={() => go(id)}
+              onPress={() => {
+                if (id === "library") shelf.back();
+                go(id);
+              }}
             >
-              <Icon size={19} color={pine} />
+              <Icon
+                size={wrapTabs ? 18 : 21}
+                strokeWidth={active ? 2.5 : 2}
+                color={active ? pine : "#536778"}
+              />
               <Text
+                maxFontSizeMultiplier={1.5}
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                style={[f(profile ? 11 : 14), c.bold]}
+                style={[
+                  f(wrapTabs && columns === 4 ? 12 : 13),
+                  c.bold,
+                  {
+                    flexShrink: 1,
+                    color: active ? "#00594f" : "#516475",
+                    letterSpacing: -0.25,
+                    fontWeight: active ? "800" : "600",
+                  },
+                ]}
               >
                 {name}
               </Text>
@@ -600,19 +760,34 @@ const c = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: "#ffcb5a",
+    backgroundColor: "#ffd16a",
     padding: 14,
     borderRadius: 14,
   },
-  meta: { fontSize: 13, color: "#53655f", fontWeight: "600" },
-  hero: { backgroundColor: "#075645", borderRadius: 24, padding: 21, gap: 9 },
+  meta: { fontSize: 13, color: "#536778", fontWeight: "600", flexShrink: 1 },
+  completed: {
+    height: 28,
+    width: 28,
+    borderRadius: 14,
+    backgroundColor: pine,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  hero: {
+    backgroundColor: "#12384b",
+    borderRadius: 23,
+    padding: 20,
+    gap: 10,
+    overflow: "hidden",
+  },
   eyebrow: { color: pine, fontWeight: "800", letterSpacing: 1.5, fontSize: 12 },
   panel: { padding: 20, borderRadius: 22, backgroundColor: "white", gap: 17 },
   card: {
     flexDirection: "row",
     backgroundColor: "white",
     borderWidth: 1,
-    borderColor: "#e1e5de",
+    borderColor: "#dce6e8",
+    boxShadow: "0 5px 14px rgba(22,41,89,0.067)",
     borderRadius: 19,
     overflow: "hidden",
     minHeight: 86,

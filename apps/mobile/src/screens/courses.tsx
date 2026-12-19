@@ -1,3 +1,4 @@
+import { Text } from "./type";
 import { useEffect } from "react";
 import {
   AppState,
@@ -5,7 +6,6 @@ import {
   Keyboard,
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
@@ -41,6 +41,8 @@ type Props = Personalization & {
   large: boolean;
   spaced?: boolean;
   scrollTop: () => void;
+  visitClasses: () => void;
+  visitPanel: () => void;
 };
 export function Courses(props: Props & { profile: Profile | null }) {
   if (!props.profile) return <>{props.children}</>;
@@ -52,6 +54,8 @@ export function Courses(props: Props & { profile: Profile | null }) {
       large={props.large}
       spaced={props.spaced}
       scrollTop={props.scrollTop}
+      visitClasses={props.visitClasses}
+      visitPanel={props.visitPanel}
     >
       {props.children}
     </Library>
@@ -65,6 +69,8 @@ function Library({
   large,
   spaced,
   scrollTop,
+  visitClasses,
+  visitPanel,
 }: Props & { profile: Profile }) {
   const m = useCourses(client, profile, cache);
   const { mode, active } = m;
@@ -88,15 +94,28 @@ function Library({
     m.navigate(next, id);
     scrollTop();
   }
-  const action = (id: string, title: string, onPress: () => void) => (
+  const action = (
+    id: string,
+    title: string,
+    onPress: () => void,
+    secondary = false,
+  ) => (
     <Pressable
       disabled={m.busy}
       testID={id}
       accessibilityRole="button"
-      style={s.action}
+      style={[s.action, secondary && { backgroundColor: "#e5f3eb" }]}
       onPress={onPress}
     >
-      <Text style={[s.bold, size(15), { color: "white" }]}>{title}</Text>
+      <Text
+        style={[
+          s.bold,
+          size(15),
+          { color: secondary ? pine : "white", textAlign: "center" },
+        ]}
+      >
+        {title}
+      </Text>
     </Pressable>
   );
   const heading = (text: string) => (
@@ -108,8 +127,54 @@ function Library({
     </Text>
   );
   const hint = (text: string) => <Text style={[s.hint, size(14)]}>{text}</Text>;
+  const emptyStudent =
+    mode === "list" &&
+    !m.teacher &&
+    !m.courses.length &&
+    m.status !== "loading" &&
+    !m.notice &&
+    m.status !== "offline";
   return (
     <>
+      {emptyStudent && children}
+      {m.teacher && mode === "list" && (
+        <View
+          style={{
+            backgroundColor: "#12384b",
+            borderRadius: 21,
+            padding: 18,
+            gap: 12,
+          }}
+        >
+          <Text
+            accessibilityRole="header"
+            style={[s.bold, size(21), { color: "white" }]}
+          >
+            Sınıf çalışma alanı
+          </Text>
+          <Text style={[size(15), { color: "#ceefef" }]}>
+            {m.status === "loading"
+              ? "Derslerin hazırlanıyor…"
+              : m.roomCount
+                ? m.roomCount +
+                  " sınıf · " +
+                  m.courses.length +
+                  " ders · " +
+                  m.assignedCount +
+                  " ders paylaşıldı"
+                : "Sınıfını oluşturup katılım kodunu öğrencilerinle paylaş."}
+          </Text>
+          <View style={[s.row, { flexWrap: "wrap" }]}>
+            {action(
+              "manage-classes",
+              m.roomCount ? "Sınıfları yönet" : "İlk sınıfını oluştur",
+              visitClasses,
+              true,
+            )}
+            {action("manage-panel", "Panele git", visitPanel, true)}
+          </View>
+        </View>
+      )}
       <View style={s.shelf}>
         <View style={[s.row, { justifyContent: "space-between" }]}>
           {mode === "list" ? (
@@ -118,11 +183,13 @@ function Library({
             <Pressable
               accessibilityRole="button"
               disabled={m.busy}
-              style={s.row}
+              style={[s.row, { minHeight: 44, flexShrink: 1 }]}
               onPress={() => move("list")}
             >
               <ArrowLeft size={18} color={pine} />
-              <Text style={[s.link, size(15)]}>Derslere dön</Text>
+              <Text style={[s.link, size(15), { flexShrink: 1 }]}>
+                Derslere dön
+              </Text>
             </Pressable>
           )}
           <Pressable
@@ -146,11 +213,18 @@ function Library({
         {mode === "list" ? (
           <>
             {m.teacher &&
-              action("courseCreate", "Ders oluştur", () => move("create"))}
+              action(
+                "sourceCreate",
+                "Kaynaktan hazırla",
+                () => move("source"),
+                true,
+              )}
             {m.teacher &&
-              action("sourceCreate", "Kaynaktan hazırla", () => move("source"))}
+              action("courseCreate", "Ders oluştur", () => move("create"))}
             {!m.courses.length &&
               hint(m.status === "loading" ? "Dersler yükleniyor…" : m.empty)}
+            {emptyStudent &&
+              action("join-class", "Kodla sınıfa katıl", visitClasses, true)}
             {m.courses.map((c) => (
               <Pressable
                 accessibilityRole="button"
@@ -315,7 +389,7 @@ function Library({
                   <Pressable
                     disabled={m.busy}
                     accessibilityRole="button"
-                    style={[s.row, { minHeight: 42 }]}
+                    style={[s.row, { minHeight: 44 }]}
                     onPress={() => {
                       Keyboard.dismiss();
                       m.add();
@@ -384,7 +458,7 @@ function Library({
           </>
         )}
       </View>
-      {mode === "list" && children}
+      {mode === "list" && !emptyStudent && children}
     </>
   );
 }
@@ -401,7 +475,7 @@ const s = StyleSheet.create({
   bold: { color: ink, fontWeight: "800" },
   link: { fontSize: 14, fontWeight: "700", color: pine },
   hint: { color: "#50615a" },
-  refresh: { padding: 10, borderRadius: 22, backgroundColor: "#edf6f1" },
+  refresh: { padding: 13, borderRadius: 13, backgroundColor: "#e8f5f1" },
   action: {
     backgroundColor: pine,
     padding: 14,

@@ -31,7 +31,10 @@ try {
   await tap(t, "Kaydet ve ata");
   await see(t, "Ders seçilen sınıflara atandı.");
   await tap(s, "Dersleri yenile");
-  await s.getByText("Fen bilimleri", { exact: true }).click();
+  await s
+    .locator(".courseRow")
+    .getByText("Fen bilimleri", { exact: true })
+    .click();
   await see(s, "Su buharı ısı verir.");
   assert.equal(await s.locator(".courseDetail h3").count(), 2);
   if (process.env.CAPTURE) await s.screenshot({ path: "/tmp/esit-reader.png" });
@@ -59,10 +62,13 @@ try {
   await tap(t, "Sınıfa ata");
   await see(t, "Ders seçilen sınıflara atandı.");
   await s.reload();
-  await see(s, "Türkçe");
+  await see(s.locator(".courseRow"), "Türkçe");
   await s.context().setOffline(true);
   await s.reload();
-  await s.getByText("Fen bilimleri", { exact: true }).click();
+  await s
+    .locator(".courseRow")
+    .getByText("Fen bilimleri", { exact: true })
+    .click();
   await see(s, "Su ısı alır.");
   assert.ok(
     await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

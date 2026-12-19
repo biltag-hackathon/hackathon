@@ -1,16 +1,26 @@
+import { blankPractice, restorePractice, type Practice } from "./library";
+import { poll } from "./polling";
+import { defaults, restoreReader, type Reader } from "./reader";
 import { create } from "zustand";
 import { validChecks, type Progress, type Check } from "./knowledge";
 import { lessons } from "./lessons";
 export * from "./lessons";
 export type Scores = Record<string, number>;
 type State = Progress & {
+  practice: Practice;
   large: boolean;
+  reader: Reader;
 };
 type Storage = {
   read: () => Promise<unknown>;
   write: (data: State) => Promise<void>;
 };
-type Screen =
+export type Screen =
+  | "library"
+  | "games"
+  | "lab"
+  | "panel"
+  | "access"
   | "assistant"
   | "profile"
   | "classes"
@@ -19,7 +29,8 @@ type Screen =
   | "lesson"
   | "quiz"
   | "result";
-type App = State & {
+export type App = State & {
+  updatePractice: (change: (p: Practice) => Practice) => void;
   feedback: boolean;
   ready: boolean;
   savingError: boolean;
@@ -33,6 +44,7 @@ type App = State & {
   recordCheck: (check: Check) => void;
   retry: () => void;
   toggleSize: () => void;
+  setReader: (reader: Reader) => void;
 };
 
 export function mergeScores(...records: Scores[]) {
@@ -50,9 +62,14 @@ export function score(index: number, answers: number[]) {
 }
 export function createLearningApp() {
   const useApp = create<App>((set, get) => ({
+    practice: blankPractice(),
+    updatePractice(change) {
+      set({ practice: change(get().practice) });
+    },
     feedback: false,
     ready: false,
     large: false,
+    reader: defaults,
     savingError: false,
     sync: "local",
     screen: "home",
@@ -72,7 +89,13 @@ export function createLearningApp() {
       set({ checks: [...checks.slice(-59), check] });
     },
     open(index) {
-      set({ index, screen: "lesson", feedback: false });
+      if (!lessons[index]) return;
+      set({
+        index,
+        screen: "lesson",
+        feedback: false,
+        practice: { ...get().practice, recent: lessons[index].id },
+      });
     },
     go(screen) {
       set({ screen, feedback: false });
@@ -127,12 +150,16 @@ export function createLearningApp() {
       });
     },
     toggleSize() {
-      set({ large: !get().large });
+      get().setReader({ ...get().reader, large: !get().large });
+    },
+    setReader(reader) {
+      set({ reader, large: reader.large });
     },
   }));
 
   type Exchange = (scores: Scores, signal: AbortSignal) => Promise<Scores>;
   let running = false;
+  let followUp = false;
   let exchange: Exchange | undefined;
   async function sync() {
     if (!exchange || running || !useApp.getState().ready) return;
@@ -155,6 +182,10 @@ export function createLearningApp() {
     } finally {
       clearTimeout(timer);
       running = false;
+      if (followUp) {
+        followUp = false;
+        void sync();
+      }
     }
   }
   function connect(storage: Storage, endpoint?: Exchange) {
@@ -178,7 +209,9 @@ export function createLearningApp() {
           )
             answers[l.id] = row;
         }
+        const reader = restoreReader(data?.reader, data?.large === true);
         useApp.setState({
+          practice: restorePractice(data?.practice),
           scores: mergeScores(data?.scores ?? {}),
           answers,
           checks: validChecks(data?.checks),
@@ -191,7 +224,8 @@ export function createLearningApp() {
               }),
             ]),
           ),
-          large: data?.large === true,
+          large: reader.large,
+          reader,
         });
       } catch {
         if (active) useApp.setState({ savingError: true });
@@ -204,20 +238,23 @@ export function createLearningApp() {
     const stop = useApp.subscribe((s, prev) => {
       if (
         !s.ready ||
-        (prev.scores === s.scores &&
+        (prev.practice === s.practice &&
+          prev.scores === s.scores &&
           prev.answers === s.answers &&
           prev.checks === s.checks &&
-          prev.large === s.large)
+          prev.reader === s.reader)
       )
         return;
       writes = writes
         .then(() =>
           storage.write({
+            practice: s.practice,
             answers: s.answers,
             answerTimes: s.answerTimes,
             checks: s.checks,
             scores: s.scores,
             large: s.large,
+            reader: s.reader,
           }),
         )
         .then(() => {
@@ -226,15 +263,26 @@ export function createLearningApp() {
         .catch(() => {
           if (active) useApp.setState({ savingError: true });
         });
-      if (s.scores !== prev.scores && exchange && !running) {
+      if (s.scores !== prev.scores && exchange) {
+        // A completed quiz must not be lost behind a slower, earlier request.
+        // Remote merges arrive in the same update as a sync status, without new answers.
+        if (running) {
+          if (s.answers !== prev.answers) {
+            followUp = true;
+            useApp.setState({ sync: "waiting" });
+          }
+          return;
+        }
         useApp.setState({ sync: "waiting" });
         void sync();
       }
     });
     void start();
-    const timer = exchange ? setInterval(sync, 15000) : undefined;
+    const timer = exchange ? poll(sync, 15000) : undefined;
     return () => {
       active = false;
+      followUp = false;
+      exchange = undefined;
       stop();
       clearInterval(timer);
     };
@@ -251,8 +299,18 @@ export function view(s: App) {
       s.answers[l.id]?.length > 0 &&
       s.answers[l.id].length < l.questions.length,
   );
+  const recent = lessons.findIndex(
+    (l) =>
+      l.id === s.practice.recent &&
+      (s.answers[l.id]?.length ?? 0) < l.questions.length &&
+      s.scores[l.id] === undefined,
+  );
   const nextIndex =
-    draft >= 0 ? draft : lessons.findIndex((l) => s.scores[l.id] === undefined);
+    recent >= 0
+      ? recent
+      : draft >= 0
+        ? draft
+        : lessons.findIndex((l) => s.scores[l.id] === undefined);
   const questionIndex = Math.max(
     0,
     Math.min(row.length - (s.feedback ? 1 : 0), lesson.questions.length - 1),

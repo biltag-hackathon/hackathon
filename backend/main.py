@@ -1,4 +1,5 @@
 """Sample assistants. Account data and progress are handled by Supabase."""
+
 import json
 from pathlib import Path
 from typing import Literal
@@ -7,14 +8,26 @@ from pydantic import BaseModel, ConfigDict, Field
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from materials import router as materials_router
+from access import router as access_router
+from channels import router as channels_router
+from paper import router as paper_router
+from lab import router as lab_router
 
 app = FastAPI(title="EşitAI yerel demo")
 app.include_router(materials_router)
+app.include_router(access_router)
+app.include_router(channels_router)
+app.include_router(paper_router)
+app.include_router(lab_router)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[f"http://{host}:{port}" for host in ("localhost", "127.0.0.1") for port in (3000, 3100)],
-    allow_methods=["POST"],
-    allow_headers=["Content-Type"],
+    allow_origins=[
+        f"http://{host}:{port}"
+        for host in ("localhost", "127.0.0.1")
+        for port in (3000, 3100)
+    ],
+    allow_methods=["POST", "GET"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 
@@ -30,12 +43,18 @@ def example(assistant: Literal["general", "access"], data: ExampleRequest):
         "equal": "1/2 ve 2/4 aynı miktarı gösterir.",
         "compare": "Paydalar eşitse payı büyük olan kesir daha büyüktür.",
     }
-    return {"assistant": assistant, "channel": data.channel, "sample": True, "text": text[data.topic]}
+    return {
+        "assistant": assistant,
+        "channel": data.channel,
+        "sample": True,
+        "text": text[data.topic],
+    }
 
 
 EXPLANATIONS = json.loads(
-    (Path(__file__).resolve().parents[1] / "packages/shared/src/explanations.json")
-    .read_text(encoding="utf-8")
+    (
+        Path(__file__).resolve().parents[1] / "packages/shared/src/explanations.json"
+    ).read_text(encoding="utf-8")
 )
 
 

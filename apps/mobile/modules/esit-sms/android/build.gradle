@@ -1,0 +1,16 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'expo.modules.esitsms'
+version = '0.1.0'
+android {
+  namespace "expo.modules.esitsms"
+  buildFeatures { buildConfig true }
+  def pilot = providers.environmentVariable("ESITAI_SMS_PILOT").orNull == "1"
+  defaultConfig { buildConfigField "boolean", "PILOT", "false" }
+  if (pilot) {
+    sourceSets.debug.manifest.srcFile("src/pilot/AndroidManifest.xml")
+    buildTypes.debug.buildConfigField "boolean", "PILOT", "true"
+  }
+}

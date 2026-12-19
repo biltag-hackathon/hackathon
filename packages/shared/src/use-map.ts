@@ -1,3 +1,5 @@
+import { type Book, results } from "./booklets";
+import type { AccessEvent } from "./access";
 import { useCallback, useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -12,21 +14,30 @@ import {
 import { useAssistant } from "./use-assistant";
 
 export type MapProps = {
+  access?: AccessEvent[];
+  books?: Book[];
   progress: Progress & { recordCheck: (check: Check) => void };
   owner: string;
   room: string | null;
+  radar?: { name: string; revision: number };
   minutes: number;
   study: (lesson: number) => void;
 };
 export function useMap(
-  { owner, progress, minutes, study }: MapProps,
+  { owner, progress, minutes, study, access, books }: MapProps,
   store: Parameters<typeof useAssistant>[1],
 ) {
   const journal = useAssistant(
     { owner, scores: progress.scores, study, prefs: null },
     store,
   );
-  const map = analyze(progress, journal.turns, journal.coach.trials);
+  const map = analyze(
+    progress,
+    journal.turns,
+    journal.coach.trials,
+    access,
+    books?.flatMap(results),
+  );
   const [selected, select] = useState<Skill | null>(null);
   const [active, setActive] = useState<{
     skill: Skill;
@@ -57,6 +68,7 @@ export function useMap(
   }
   return {
     ...map,
+    trials: journal.coach.trials,
     ready: journal.ready,
     error: journal.error,
     skill,

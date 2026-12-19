@@ -1,0 +1,1444 @@
+/* Workspace, catalogue and play area */
+.studio {
+  --ink: #162141;
+  --pine: #03685f;
+  --rule: #dfe5f1;
+  --rail: 224px;
+  --lift: 0 6px 18px -8px #182d6120, 0 2px 4px #27356705;
+  min-height: 100dvh;
+  background: linear-gradient(165deg, #ebeffb, #f6f8fc 48%, #f1f7fa);
+  color: var(--ink);
+}
+.studio main.shell {
+  padding-bottom: 32px;
+  min-width: 0;
+}
+.studioBarTitle {
+  display: none;
+  min-width: 0;
+  gap: 1px;
+}
+.studioBarTitle strong {
+  letter-spacing: -0.035em;
+  font-size: 1.38em;
+  overflow-wrap: anywhere;
+}
+.studioBarTitle small,
+.desktopContext {
+  color: #526981;
+  font-size: 0.87em;
+  font-weight: 690;
+}
+.studio .bar .brand {
+  letter-spacing: -0.055em;
+}
+.studio .accountButton {
+  background: #066e62;
+  border-radius: 14px;
+}
+.studio .readerActions {
+  gap: 9px;
+}
+.studio .readerActions .size {
+  border-radius: 14px;
+}
+.studio .line {
+  margin: 19px 0 15px;
+  font-size: 0.93em;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.studio .line button {
+  min-height: 44px;
+}
+.studio .status {
+  font-size: 0.86em;
+  line-height: 1.45;
+}
+.studio .line:has(button) {
+  margin: 12px 0;
+}
+.studio .handheldTitle {
+  display: none;
+}
+@media (min-width: 1000px) {
+  .studio {
+    padding-left: var(--rail);
+  }
+  .studio header {
+    background: #fff;
+  }
+  .studio .shell {
+    width: min(1216px, 93%);
+  }
+  .studio .bar,
+  .studio.large .bar {
+    min-height: 87px;
+    padding: 12px 0;
+    display: flex;
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+  .studio .bar .brand,
+  .studio .bar nav.flex {
+    position: fixed;
+    left: 0;
+    background: #171e43;
+    color: white;
+    width: var(--rail);
+    margin: 0;
+    z-index: 5;
+  }
+  .studio .bar .brand {
+    top: 0;
+    height: 88px;
+    justify-content: flex-start;
+    padding-left: 27px;
+    border-bottom: 1px solid #ffffff19;
+  }
+  .studio .brand span {
+    color: #6be5c5;
+  }
+  .studio .bar nav.flex {
+    top: 88px;
+    height: calc(100dvh - 88px);
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 7px;
+    padding: 25px 15px 20px;
+    overflow-y: auto;
+    background: linear-gradient(166deg, #171e43 20%, #22285b 61%, #1a3c65);
+  }
+  .studio .bar nav.flex:before {
+    content: "MENÜ";
+    font-size: 0.68em;
+    font-weight: 800;
+    color: #a6c8db;
+    letter-spacing: 0.16em;
+    margin: 0 0 6px 15px;
+  }
+  .studio .bar nav.flex button {
+    background: transparent;
+    color: #cde0eb;
+    justify-content: flex-start;
+    gap: 13px;
+    min-height: 50px;
+    flex: 0 0 auto;
+    padding: 11px 15px;
+    font-size: 0.96em;
+    letter-spacing: -0.01em;
+    transition: background 0.17s;
+  }
+  .studio .bar nav.flex button svg {
+    flex: none;
+    width: 21px;
+    height: 21px;
+  }
+  .studio .bar nav.flex button[aria-current] {
+    background: #c8f5ea;
+    color: #094f47;
+  }
+  .studio .bar nav.flex button[aria-current]:after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: #06765f;
+    border-radius: 50%;
+    margin-left: auto;
+  }
+  .studio .bar nav.flex button:not([aria-current]):hover {
+    background: #ffffff14;
+    color: white;
+  }
+  .studio .bar nav.flex button:focus-visible,
+  .studio .bar .brand:focus-visible {
+    outline: 3px solid #ffdc7b;
+    outline-offset: -3px;
+  }
+  .studioBarTitle {
+    display: grid;
+  }
+  .studio.large {
+    --rail: 242px;
+  }
+  .studio .readerActions {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 999px) {
+  .studio .shell {
+    width: min(94%, 910px);
+  }
+  .studio .bar,
+  .studio.large .bar {
+    flex-wrap: wrap;
+    min-height: 0;
+    gap: 8px;
+    padding: 10px 0 8px;
+  }
+  .studio .bar nav.flex {
+    order: 3;
+    display: grid;
+    flex: auto;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .studio .bar nav.flex:has(button:nth-child(6)) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .studio .bar nav.flex:has(button:nth-child(7):last-child) {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .studio .bar nav.flex button {
+    flex-direction: column;
+    font-size: 0.8em;
+    gap: 3px;
+    padding: 6px 0;
+    line-height: 1.35;
+    border-radius: 12px;
+    min-width: 0;
+    flex: none;
+  }
+  .studio .bar nav.flex button svg {
+    height: 19px;
+    width: 19px;
+  }
+  .studio .handheldTitle {
+    display: inline;
+    font-size: 1.18em;
+    font-weight: 800;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .desktopContext {
+    display: none;
+  }
+  .studio .line {
+    font-size: 0.85em;
+  }
+}
+@media (max-width: 749px) {
+  .studio .bar nav.flex:has(button:nth-child(6)) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .studio .bar nav.flex:has(button:nth-child(6)) button {
+    flex: 0 0 calc(25% - 3px);
+    flex-direction: row;
+    gap: 5px;
+  }
+}
+@media (max-width: 480px) {
+  .studio .bar nav.flex:has(button:nth-child(6)) button {
+    flex-direction: column;
+  }
+  .studio .bar nav.flex:not(:has(button:nth-child(6))) button {
+    font-size: clamp(11px, 3.02vw, 14px);
+  }
+  .studio .bar nav.flex button {
+    font-size: 0.77em;
+  }
+  .studio .readerActions {
+    gap: 5px;
+  }
+  .studio .bar .brand img {
+    width: 26px;
+  }
+  .studio .bar .brand {
+    font-size: 19px;
+  }
+}
+@media (max-width: 365px) {
+  .studio .bar nav.flex:not(:has(button:nth-child(6))) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .studio .bar nav.flex:not(:has(button:nth-child(6))) button {
+    flex: 0 0 calc(33.33% - 3px);
+    font-size: 0.79em;
+  }
+  .studio.large .bar nav.flex:has(button:nth-child(6)) button {
+    font-size: 0.71em;
+    letter-spacing: -0.03em;
+  }
+}
+.studio .overviewGrid,
+.studio .discoverGrid,
+.libraryGrid,
+.gameGrid,
+.gameLayout {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.studio .overviewGrid {
+  grid-template-columns: minmax(0, 1fr) minmax(253px, 29%);
+}
+.studio .detailsGrid {
+  grid-template-columns: 1fr 1fr;
+  margin: 20px 0;
+}
+.studio .studioHero {
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  padding: 32px 5%;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 85% 50%, #3d8ab2, transparent 56%),
+    linear-gradient(113deg, #1a214e 4%, #32388d 68%, #225c90);
+}
+.studio .studioHero:before {
+  background-image: radial-gradient(#fff6 1px, transparent 1px);
+  background-size: 29px 29px;
+  mask-image: linear-gradient(90deg, transparent 14%, black);
+}
+.studio .studioHero > div {
+  width: 50%;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 15px;
+}
+.studio .studioHero .eyebrow {
+  font-size: 0.74em;
+  line-height: 1.45;
+  letter-spacing: 0.11em;
+  padding: 0;
+}
+.studio .studioHero h1 {
+  font-size: clamp(1.88em, 3vw, 2.95em);
+  line-height: 1.13;
+  letter-spacing: -0.047em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.studio .studioHero h1 + p {
+  font-size: 0.97em;
+  max-width: 100%;
+  min-height: 0;
+  line-height: 1.6;
+  margin: 0;
+  color: #e5f6f8;
+}
+.studio .studioHero img {
+  width: 50%;
+  height: 96%;
+  right: 0;
+  top: 2%;
+  object-fit: contain;
+  object-position: center;
+  max-height: none;
+}
+.studio .studioHero .primary {
+  margin: 6px 0 0;
+  padding: 14px 21px;
+  border-radius: 15px;
+  gap: 16px;
+}
+.studio .studioHero .primary svg {
+  flex: none;
+}
+.studio .studioHero:not(:has(img)) > div {
+  width: 100%;
+}
+.overviewStats,
+.libraryGrid article,
+.gameGrid > button,
+.topicReader .study {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 21px;
+  box-shadow: var(--lift);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.overviewStats {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.studio .overviewStats h2 {
+  font-size: 1.1em;
+  margin: 0;
+  line-height: 1.4;
+}
+.meterRow,
+.statsLine,
+.meterCircle,
+.meterCircle b,
+.discoverGrid button,
+.gameHeader,
+.pageIntro,
+.filters,
+.pageIntro label,
+.topicCard span,
+.topicCard small,
+.gameTools,
+.gameChoices,
+.gameGrid b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.meterRow {
+  gap: 14px;
+}
+.meterCircle {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  justify-content: center;
+  border-radius: 50%;
+}
+.meterCircle b {
+  width: 58px;
+  height: 58px;
+  background: white;
+  border-radius: 50%;
+  justify-content: center;
+  font-weight: 800;
+}
+.overviewStats p,
+.storageNote,
+.pageIntro p {
+  color: #50667b;
+  font-size: 0.9em;
+  margin: 0;
+  line-height: 1.55;
+}
+.statsLine {
+  font-size: 0.87em;
+  color: #415d72;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.statsLine svg {
+  color: var(--pine);
+}
+.statsLine strong {
+  margin-left: auto;
+  color: var(--ink);
+}
+.overviewStats > button {
+  border-top: 1px solid var(--rule);
+  padding-top: 9px;
+  min-height: 44px;
+  justify-content: space-between;
+  color: var(--pine);
+  font-size: 0.88em;
+  margin-top: auto;
+}
+.discoverTitle h2,
+.studio .heading h2 {
+  font-size: 1.32em;
+  margin: 0;
+  letter-spacing: -0.035em;
+}
+.discoverTitle,
+.studio .heading {
+  margin: 27px 0 14px;
+}
+.studio .discoverGrid,
+.libraryGrid,
+.gameGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.discoverGrid button {
+  min-height: 100px;
+  text-align: left;
+  gap: 12px;
+  border-radius: 19px;
+  justify-content: flex-start;
+  padding: 13px;
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  box-shadow: var(--lift);
+  overflow: hidden;
+}
+.discoverGrid button:has(img) {
+  padding: 0 15px 0 0;
+  gap: 16px;
+  align-items: center;
+}
+.discoverGrid img {
+  width: 32%;
+  align-self: stretch;
+  min-height: 100px;
+  max-height: 125px;
+  object-fit: cover;
+}
+.discoverGrid small {
+  color: #50637d;
+}
+.discoverGrid svg {
+  color: var(--pine);
+}
+.discoverGrid span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.discoverGrid strong {
+  font-size: 1.07em;
+  letter-spacing: -0.035em;
+  line-height: 1.3;
+}
+.discoverGrid small {
+  font-size: 0.81em;
+  line-height: 1.5;
+  font-weight: 650;
+}
+.discoverGrid svg {
+  margin-left: auto;
+  flex: none;
+}
+.studio .cards {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.studio button.card {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  justify-content: start;
+  gap: 0;
+  border-radius: 17px;
+}
+.studio .card .thumb {
+  width: 25%;
+  height: auto;
+  min-width: 62px;
+  align-self: stretch;
+}
+.studio .thumb:before,
+.studio .thumb:after,
+.studio .thumb .tag {
+  display: none;
+}
+.studio .thumb img {
+  width: 91%;
+  height: auto;
+  margin: auto;
+  align-self: center;
+}
+.studio .cardbody {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  justify-content: center;
+}
+.studio .cardbody h3 {
+  font-size: 1em;
+  line-height: 1.4;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.studio .card .meta {
+  font-size: 0.8em;
+  gap: 6px;
+  line-height: 1.4;
+  flex-wrap: wrap;
+  justify-content: start;
+}
+.studio .card .arrow {
+  display: none;
+}
+.studio .card .check {
+  top: 4px;
+  right: 4px;
+  width: 21px;
+  height: 21px;
+  padding: 4px;
+}
+.studio.focus .card .thumb {
+  min-width: 7px;
+  width: 7px;
+}
+.studio.focus .card .check {
+  display: none;
+}
+.studio .courseShelf {
+  margin: 22px 0;
+  border-radius: 21px;
+}
+.studio :is(.classIntro, .labHead, .rHero, .summary) {
+  border-radius: 22px;
+  background: linear-gradient(116deg, #1a214e, #353f92 66%, #236c9e);
+}
+.studio :is(.classPage, .tutor, .laboratory, .learner, .radar, .reach) {
+  margin-top: 0;
+  padding-top: 24px;
+}
+.studio
+  :is(
+    .labCard,
+    .labBox,
+    .rBox,
+    .room,
+    .survey,
+    .classEmpty,
+    .reachGrid > *,
+    .tutorChat,
+    .tutorGrid aside
+  ) {
+  border-color: var(--rule);
+  box-shadow: var(--lift);
+  border-radius: 20px;
+}
+.studio :is(.rTabs, .reachTabs, .surveySteps, .tutorTopics) {
+  border-radius: 15px;
+}
+.studio .tutorReply {
+  border-radius: 4px 17px 17px;
+}
+.studio :is(.accountDialog, .readerSettings) {
+  border-radius: 24px;
+  box-shadow: 0 26px 80px #09243e33;
+}
+.studio :is(.accountDialog, .readerSettings)::backdrop {
+  background: #0b294275;
+  backdrop-filter: blur(5px);
+}
+.studio .study {
+  border-radius: 24px;
+  box-shadow: var(--lift);
+  margin-top: 12px;
+}
+.studio .study .option {
+  min-height: 56px;
+}
+.studio .study h1 {
+  font-size: clamp(1.4em, 2.6vw, 2.15em);
+  overflow-wrap: anywhere;
+}
+.libraryPage,
+.gameHub,
+.playing,
+.topicReader {
+  padding: 24px 0 40px;
+  overflow-wrap: anywhere;
+}
+.pageIntro,
+.gameHeader {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.pageIntro h1,
+.gameHeader h1 {
+  font-size: 1.65em;
+  margin: 0 0 6px;
+}
+.pageIntro label {
+  padding: 12px 15px;
+  border: 1px solid #91a8b6;
+  background: white;
+  border-radius: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+.pageIntro input {
+  min-width: 0;
+  flex: 1;
+}
+.filters,
+.gameTools,
+.gameChoices {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.filters button,
+.gameTools button,
+.gameChoices button,
+.returnLink {
+  min-height: 46px;
+  min-width: 44px;
+  background: white;
+  padding: 10px 14px;
+  color: #175467;
+  border: 1px solid #adc4d2;
+  border-radius: 14px;
+  font-size: 0.91em;
+}
+.filters button[aria-pressed="true"],
+.gameChoices button[aria-pressed="true"],
+.gameTools button[aria-pressed="true"] {
+  background: #096d63;
+  color: white;
+  border-color: #096d63;
+}
+.libraryGrid article {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: 18px;
+}
+.libraryGrid button.topicCard {
+  display: flex;
+  align-items: stretch;
+  text-align: left;
+  justify-content: space-between;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+.topicCard small {
+  color: var(--tone);
+  background: var(--soft);
+  padding: 7px 11px;
+  align-self: start;
+  border-radius: 11px;
+  font-size: 0.78em;
+  max-width: calc(100% - 39px);
+}
+.topicCard strong {
+  font-size: 1.18em;
+  line-height: 1.32;
+  letter-spacing: -0.035em;
+}
+.topicCard span {
+  font-size: 0.86em;
+  color: #4d6779;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.topicCard span svg:last-child,
+.gameGrid b svg:last-child {
+  margin-left: auto;
+}
+.libraryGrid button.bookmark {
+  width: 44px;
+  height: 44px;
+  position: absolute;
+  top: 11px;
+  right: 7px;
+  color: #526878;
+  border-radius: 13px;
+}
+.libraryGrid button.bookmark[aria-pressed="true"] {
+  color: #007466;
+  background: #e3f5ef;
+}
+.libraryGrid button:focus-visible {
+  outline-offset: -3px;
+}
+.storageNote {
+  margin: 22px 0;
+}
+.topicReader .study {
+  margin: 18px auto;
+  padding: clamp(20px, 4vw, 45px);
+}
+.topicReader small,
+.gameControls small {
+  color: var(--pine);
+  font-weight: 800;
+}
+.tip,
+.gameHint {
+  background: #e7f6f1;
+  border-radius: 14px;
+  padding: 16px;
+  color: #064b48;
+  margin-top: 12px;
+}
+.studio .tip p {
+  margin: 4px 0 0;
+  font-size: 1em;
+}
+.gameGrid > button {
+  display: flex;
+  align-items: stretch;
+  text-align: left;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+  gap: 0;
+}
+.gameGrid img {
+  width: 100%;
+  aspect-ratio: 420/234;
+}
+.gameGrid span {
+  display: grid;
+  padding: 20px;
+  gap: 9px;
+  font-weight: 580;
+  font-size: 0.97em;
+  color: #415870;
+  flex: 1;
+}
+.gameGrid strong {
+  font-size: 1.36em;
+  color: var(--ink);
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+.gameGrid small,
+.gameGrid b {
+  font-weight: 800;
+}
+.gameGrid b {
+  color: var(--pine);
+  margin-top: 5px;
+  align-self: end;
+}
+.gameLayout {
+  grid-template-columns: minmax(0, 1.85fr) minmax(295px, 1fr);
+  align-items: start;
+}
+.gameStage {
+  aspect-ratio: 1.75;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #182949;
+}
+.gameStage img,
+.gameStage > div {
+  width: 100%;
+  height: 100%;
+  position: absolute !important;
+  inset: 0;
+}
+.gameStage canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+.gameControls h2,
+.studio .gameControls h2 {
+  font-size: 1.7em;
+}
+.gameChoices,
+.gameTools {
+  margin: 0;
+}
+.gameChoices button,
+.gameTools button {
+  flex: 1 1 auto;
+  padding: 10px 12px;
+}
+.gameChoices button {
+  font-size: 1em;
+}
+.gameChoices button i {
+  width: 13px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid #0002;
+}
+.gameChoices:not(.orbit) button {
+  flex-basis: 42%;
+}
+.gameChoices.orbit button {
+  font-size: 1.35em;
+}
+.gameControls .studioMain {
+  background: #066d60;
+  color: white;
+  justify-content: center;
+  margin: 0;
+  padding: 13px;
+  font-size: 1em;
+  border-radius: 14px;
+}
+.gameControls .tip,
+.gameHint {
+  margin: 0;
+}
+.gameControls button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.roundDots {
+  display: flex;
+  gap: 7px;
+  margin: 14px 0;
+}
+.roundDots i {
+  flex: 1;
+  background: #d7e3eb;
+  height: 7px;
+  border-radius: 9px;
+}
+.roundDots .cleared {
+  background: #079974;
+}
+.roundDots .here {
+  background: #e3a124;
+}
+@media (hover: hover) {
+  .studio
+    :is(
+      .gameGrid > button,
+      .discoverGrid button,
+      .libraryGrid article,
+      .card
+    ):hover {
+    box-shadow: 0 8px 20px #10324912;
+    transform: translateY(-2px);
+  }
+  .studio :is(.filters, .gameChoices, .gameTools) button:enabled:hover {
+    border-color: var(--pine);
+  }
+}
+@media (max-width: 1200px) {
+  .discoverGrid svg {
+    display: none;
+  }
+  .studio .discoverGrid,
+  .libraryGrid,
+  .gameGrid {
+    gap: 12px;
+  }
+  .studio .studioHero {
+    padding: 25px;
+  }
+  .studio button.card {
+    align-items: stretch;
+  }
+  .studio .cardbody {
+    padding: 12px;
+  }
+  .studio .card .meta svg {
+    display: none;
+  }
+}
+@media (max-width: 810px), (min-width: 1000px) and (max-width: 1110px) {
+  .gameLayout,
+  .studio .overviewGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio .overviewGrid:not(.detailsGrid) .overviewStats {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 14px 18px;
+  }
+  .overviewGrid:not(.detailsGrid) .overviewStats h2 {
+    display: none;
+  }
+  .overviewGrid:not(.detailsGrid) .meterRow {
+    grid-row: span 2;
+  }
+  .overviewGrid:not(.detailsGrid) .overviewStats > button {
+    grid-column: 1/-1;
+    padding: 0;
+    min-height: 44px;
+  }
+  .libraryGrid,
+  .gameGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .roundDots {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 700px) {
+  .studio .overviewGrid:not(.detailsGrid) .overviewStats {
+    display: none;
+  }
+  .studio .studioHero {
+    padding: 21px 18px;
+    min-height: 202px;
+  }
+  .studio .studioHero h1 {
+    font-size: 1.67em;
+  }
+  .studio .studioHero > div {
+    width: 58%;
+    gap: 10px;
+  }
+  .studio .studioHero img {
+    width: 44%;
+    height: 100%;
+    top: 0;
+    max-height: none;
+  }
+  .studio .studioHero h1 + p {
+    font-size: 0.83em;
+  }
+  .studio .studioHero .primary {
+    padding: 12px;
+    gap: 6px;
+    font-size: 0.9em;
+    margin-top: 3px;
+    min-height: 46px;
+  }
+  .studio .discoverGrid {
+    gap: 8px;
+  }
+  .discoverGrid button {
+    flex-direction: column;
+    padding: 10px 5px;
+    text-align: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .discoverGrid button:has(img) {
+    padding: 0 0 11px;
+    gap: 9px;
+    justify-content: flex-start;
+  }
+  .discoverGrid span {
+    padding: 0 5px;
+  }
+  .discoverGrid img {
+    width: 100%;
+    height: clamp(68px, 18vw, 109px);
+    min-height: 0;
+    object-fit: cover;
+  }
+  .discoverGrid strong {
+    font-size: 0.88em;
+    overflow-wrap: anywhere;
+  }
+  .discoverGrid small {
+    font-size: 0.73em;
+  }
+  .studio .cards {
+    grid-template-columns: 1fr;
+  }
+  .studio .card .thumb {
+    max-width: 88px;
+  }
+  .studio .card .arrow,
+  .studio .card .meta svg {
+    display: flex;
+  }
+  .studio .card .thumb img {
+    max-height: 75px;
+  }
+  .studio .card .meta {
+    font-size: 0.82em;
+  }
+  .studio .cardbody h3 {
+    font-size: 1.04em;
+  }
+  .studio .heading h2,
+  .discoverTitle h2 {
+    font-size: 1.14em;
+  }
+  .libraryGrid,
+  .gameGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pageIntro label {
+    width: 100%;
+  }
+  .gameHeader h1 {
+    font-size: 1.21em;
+  }
+  .gameHeader {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .studio .gameControls {
+    padding: 15px;
+    gap: 10px;
+  }
+  .filters button {
+    flex: auto;
+  }
+  .studio .line {
+    margin: 14px 0 12px;
+  }
+  .studio .line .status {
+    font-size: 0.84em;
+  }
+  .studio.large .studioHero img {
+    display: none;
+  }
+  .studio.large .studioHero > div {
+    width: 100%;
+  }
+  .studio.large .discoverGrid button {
+    padding-inline: 0;
+  }
+  .studio.large .discoverGrid strong {
+    font-size: 0.78em;
+  }
+  .studio.large .card .arrow {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  .studio .studioHero img {
+    width: 43%;
+    height: 70%;
+    top: 25%;
+  }
+  .studio .studioHero .primary {
+    font-size: 0.82em;
+  }
+  .studio .studioHero .primary svg {
+    display: none;
+  }
+  .studio .studioHero h1 {
+    font-size: 1.49em;
+  }
+  .studio .hero .eyebrow {
+    font-size: 0.63em;
+  }
+  .studio .card .arrow {
+    display: none;
+  }
+  .discoverGrid small {
+    display: none;
+  }
+  .studio .discoverGrid button {
+    min-height: 96px;
+  }
+  .studio .discoverGrid strong {
+    font-size: 0.81em;
+  }
+  .studio.large .discoverGrid strong {
+    font-size: 0.75em;
+  }
+  .studio .heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .studio .heading .count {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+.studio.contrast {
+  --ink: #000;
+  --pine: #003f39;
+  --rule: #222;
+  background: white;
+}
+.studio.contrast :is(.studioHero, .labHead, .classIntro, .rHero, .summary) {
+  background: black;
+}
+.studio.contrast
+  :is(.discoverGrid button, .overviewStats, .topicCard, .gameGrid button) {
+  border: 2px solid black;
+}
+.studio.contrast .bar nav button[aria-current] {
+  background: #ffe869;
+  color: black;
+}
+.studio.targets
+  :is(
+    .filters,
+    .gameChoices,
+    .gameTools,
+    .overviewStats,
+    .libraryGrid,
+    .returnLink
+  )
+  button {
+  min-height: 58px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio
+    :is(
+      .gameGrid > button,
+      .discoverGrid button,
+      .libraryGrid article,
+      .card
+    ):hover {
+    transform: none;
+  }
+}
+
+.studio .rHero button:hover:enabled {
+  background: #e2f9ed;
+  color: #074d43;
+  transition: none;
+}
+.studio .rHero button {
+  transition: none;
+}
+.studio .brand,
+.studio .readerSettings button,
+.studio .accountDialog button,
+.studio nav button {
+  transition: none;
+}
+.teacherStart {
+  background: linear-gradient(109deg, #112f48, #006862);
+  color: white;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 23px;
+  gap: 12px;
+  border-radius: 17px;
+  margin: 0 0 22px;
+}
+.teacherStart > div {
+  flex: 1 1 245px;
+}
+.teacherStart span {
+  font-size: 0.73em;
+  letter-spacing: 0.15em;
+  font-weight: 780;
+  color: #98ebd1;
+}
+.teacherStart h1 {
+  font-size: 1.45em;
+  margin: 6px 0;
+}
+.teacherStart p {
+  font-size: 0.93em;
+  margin: 0;
+  color: #e3faf4;
+}
+.teacherStart button {
+  min-height: 46px;
+  flex: 0 1 auto;
+  border-radius: 13px;
+  color: #123243;
+  padding: 10px 16px;
+  background: white;
+}
+.teacherStart button:first-of-type {
+  background: #ffd16a;
+}
+.studio .joinPrompt {
+  margin-top: 14px;
+}
+@media (max-width: 700px) {
+  .teacherStart {
+    padding: 16px;
+  }
+  .teacherStart button {
+    flex: 1 1 auto;
+  }
+}
+.pickHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.pickHeading h2 {
+  font-size: 1.25em;
+  letter-spacing: -0.025em;
+}
+.pickHeading button {
+  color: var(--pine);
+  font-size: 0.9em;
+  min-height: 44px;
+}
+.pickGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.pickGrid button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  align-content: start;
+  padding: 18px;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 17px;
+  box-shadow: var(--lift);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.pickGrid span {
+  padding: 5px 10px;
+  border-radius: 9px;
+  font-size: 0.8em;
+}
+.pickGrid small {
+  color: #52687a;
+  font-weight: 620;
+}
+.pickGrid button:hover {
+  border-color: var(--pine);
+}
+@media (max-width: 700px) {
+  .pickGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.studio:not(.readable)
+  :is(
+    h1,
+    h2,
+    h3,
+    .brand,
+    .studioBarTitle strong,
+    .gameGrid strong,
+    .discoverGrid strong,
+    .topicCard strong,
+    .mixEntry strong
+  ) {
+  font-family: "Plus Jakarta Sans Variable", "Manrope Variable", sans-serif;
+  font-weight: 800;
+}
+.studio:not(.contrast) .studioHero {
+  box-shadow: 0 10px 24px -12px #26328977;
+}
+.studio:not(.contrast) .studioHero .primary {
+  background: #ffda74;
+  color: #1c2444;
+  box-shadow: 0 4px 18px #0a12392e;
+}
+.studio .overviewStats,
+.studio .mixPanel {
+  box-shadow: var(--lift);
+}
+.studio .discoverGrid button {
+  border-radius: 19px;
+}
+.studio .gameGrid > button {
+  border-radius: 24px;
+  box-shadow: 0 12px 30px -15px #1b266a42;
+}
+.studio .gameGrid small {
+  border-radius: 9px;
+  padding: 5px 10px;
+  justify-self: start;
+  font-size: 0.8em;
+}
+.studio .gameGrid b {
+  border-top: 1px solid var(--rule);
+  padding-top: 15px;
+}
+.studio .gameGrid span {
+  gap: 12px;
+  padding: clamp(16px, 1.7vw, 26px);
+}
+.gameGrid img {
+  object-fit: cover;
+}
+.studio .gameGrid strong {
+  font-size: 1.4em;
+}
+.studio .labCard > div:first-child:has(.labPreview) {
+  padding: 0;
+  position: relative;
+  min-height: 145px;
+}
+.studio .labCard .labPreview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.studio .laboratory .mixEntry {
+  background: linear-gradient(100deg, #103c57, #1c2450);
+  min-height: 124px;
+  box-shadow: var(--lift);
+}
+.studio .laboratory .mixEntry img {
+  width: clamp(140px, 24%, 235px);
+  height: auto;
+  align-self: stretch;
+  object-fit: cover;
+}
+.studio .mixEntry strong {
+  font-size: 1.45em;
+  letter-spacing: -0.035em;
+}
+.studio .gameStage {
+  box-shadow: 0 9px 22px -12px #141a5c78;
+  cursor: pointer;
+}
+.viewSwitch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 14px 0 4px;
+  font-size: 0.86em;
+  color: #465674;
+}
+.viewSwitch span {
+  flex: 1 1 146px;
+}
+.viewSwitch button {
+  background: white;
+  border: 1px solid #bac9da;
+  color: #204357;
+  min-height: 44px;
+  border-radius: 13px;
+  padding: 8px 13px;
+}
+.studio .gameChoices button {
+  box-shadow: 0 3px 0 #203c6317;
+}
+.studio .gameControls {
+  gap: 17px;
+}
+.studio .gameControls h2 {
+  font-size: clamp(1.5em, 2.4vw, 2.12em);
+  line-height: 1.24;
+}
+.studio .libraryGrid article {
+  border-radius: 20px;
+}
+.studio:not(.contrast) .libraryGrid article {
+  background:
+    radial-gradient(circle at 96% 98%, var(--soft) 0 32px, transparent 33px),
+    white;
+}
+@media (max-width: 560px) {
+  .studio .laboratory .mixEntry img {
+    width: 32%;
+  }
+  .studio .laboratory .mixEntry {
+    gap: 10px;
+    min-height: 105px;
+    padding-right: 10px;
+  }
+  .studio .mixEntry strong {
+    font-size: 1.1em;
+  }
+  .studio .discoverGrid button {
+    border-radius: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .studio
+    :is(
+      .gameGrid > button,
+      .labCard,
+      .discoverGrid button,
+      .libraryGrid article,
+      .mixEntry
+    ) {
+    transition:
+      box-shadow 0.2s,
+      transform 0.2s;
+  }
+  .studio
+    :is(
+      .gameGrid > button,
+      .labCard,
+      .discoverGrid button,
+      .libraryGrid article,
+      .mixEntry
+    ):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 23px -9px #2228643d;
+  }
+}

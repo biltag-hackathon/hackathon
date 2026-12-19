@@ -1,5 +1,5 @@
 "use client";
-import { get, set } from "idb-keyval";
+
 import {
   ArrowRight,
   Check,
@@ -7,6 +7,7 @@ import {
   RefreshCw,
   PencilLine,
 } from "lucide-react";
+import { type Book, outcome, summary } from "@esitai/shared/src/booklets";
 import { MapReview } from "./knowledge-map";
 import { client } from "./account";
 import type { Profile } from "@esitai/shared/src/account";
@@ -31,10 +32,6 @@ import {
 } from "@esitai/shared/src/use-learning";
 import type { Scores } from "@esitai/shared";
 
-export const learnerStore = {
-  getItem: async (key: string) => (await get<string>(key)) ?? null,
-  setItem: (key: string, value: string) => set(key, value),
-};
 function Choices({
   field,
   data,
@@ -79,17 +76,19 @@ function Choices({
   );
 }
 export function LearnerProfile({
+  books,
   model,
+  reading,
   scores,
-  large,
   study,
 }: {
+  books: Book[];
   model: Learner;
+  reading: string[];
   scores: Scores;
-  large: boolean;
   study: (index: number) => void;
 }) {
-  const v = useSurvey(model, scores, large);
+  const v = useSurvey(model, scores, reading);
   const { data, step, level } = v;
   const move = (n: number) => {
     if (v.move(n)) window.scrollTo(0, 0);
@@ -104,6 +103,20 @@ export function LearnerProfile({
           <RefreshCw />
         </button>
       </div>
+      {books.length > 0 && (
+        <section className="paperHistory">
+          <h2>Basılı çalışmalarım</h2>
+          {books
+            .slice(-3)
+            .reverse()
+            .map((b) => (
+              <div key={b.id}>
+                <strong>{outcome(b)}</strong>
+                <p>{summary(b)}</p>
+              </div>
+            ))}
+        </section>
+      )}
       {model.conflict && (
         <div className="conflict" role="alert">
           <strong>Profilin başka bir cihazda da değişti.</strong>

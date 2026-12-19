@@ -31,14 +31,33 @@
     "test:web-map": "node tests/web-map.mjs",
     "test:web-evaluation": "node tests/web-evaluation.mjs",
     "test:materials": "node tests/materials.mjs",
-    "test:web-materials": "node tests/web-materials.mjs"
+    "test:web-materials": "node tests/web-materials.mjs",
+    "test:web-access": "node tests/web-access.mjs",
+    "test:booklets": "node tests/booklets.mjs",
+    "test:web-booklets": "node tests/web-booklets.mjs",
+    "test:web-reader": "node tests/web-reader.mjs",
+    "test:radar": "node tests/radar.mjs",
+    "test:web-radar": "node tests/web-radar.mjs",
+    "test:labs": "node tests/labs.mjs",
+    "test:web-graphics": "node tests/web-graphics.mjs",
+    "test:web-studio": "node tests/web-studio.mjs",
+    "test:web-workshop": "node tests/web-workshop.mjs",
+    "test:web-lab": "node tests/web-lab.mjs",
+    "test:web-network": "node tests/web-network.mjs",
+    "test:web-screens": "node tests/web-screens.mjs",
+    "test:web-shared-device": "node tests/web-shared-device.mjs"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "@types/three": "0.180.0",
+    "axe-core": "^4.14.1",
     "playwright": "^1.58.0",
     "prettier": "^3.6.0",
     "supabase": "^3.7.0",
     "tsx": "^4.20.0",
     "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "three": "0.180.0"
   }
 }

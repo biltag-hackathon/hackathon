@@ -17,6 +17,11 @@ try {
     t = teacher.page;
   await Promise.all([a.login(), teacher.login()]);
   assert.equal(await t.getByText("Profilim").count(), 0);
+  await tap(s, "Erişilebilirlik");
+  for (const name of ["Geniş satır aralığı", "Yüksek kontrast"]) {
+    await s.getByRole("switch", { name, exact: true }).click();
+  }
+  await tap(s, "Tamam");
   await tap(s, "Profilim");
   await see(s, "Henüz ölçülmedi");
   await tap(s, "20 dk");
@@ -31,12 +36,14 @@ try {
     "Akıllı telefon",
     "Kotalı",
     "Devam",
-    "Geniş satır aralığı",
     "Deniz · 5A",
     "Profili kaydet",
   ])
     await tap(s, option);
   await see(s, "Profil eşitlendi");
+  assert.deepEqual((await a.rpc("learning_profile")).settings.reading, [
+    "spacing",
+  ]);
   await see(s, "20 dk");
   if (mobile) {
     ios("student", "tests/ios-profile.yaml");

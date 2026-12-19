@@ -1,9 +1,7 @@
 const ink = "#152f2d",
   gold = "#ffca51",
-  lilac = "#b5a1ff",
-  paper = "#fffcf0",
-  green = "#68d6ab",
-  orange = "#ff855c";
+  paper = "#fffcf0";
+
 function svg(box: string, body: string) {
   return (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' +
@@ -22,34 +20,97 @@ export const mark = svg(
 function spark(x: number, y: number, s: number, color: string) {
   return `<path transform="translate(${x} ${y}) scale(${s})" fill="${color}" stroke="none" d="M0 -16Q2 -2 14 0 2 2 0 16 -2 2 -14 0 -2 -2 0 -16"/>`;
 }
-const pie = `<g transform="rotate(11)">
-<circle cy="6" r="47" fill="${ink}"/><circle r="47" fill="${gold}"/>
-<path d="M0 0H-47A47 47 0 0 1 0 -47Z" fill="${green}"/>
-<path d="M0 0V47M0 0H47"/>
-<path d="M7 -8v-47a47 47 0 0 1 47 47Z" fill="${orange}"/></g>`;
+const gradient = (name: string, a: string, b: string) =>
+  `<linearGradient id="${name}" x1="10%" y1="0%" x2="85%" y2="100%"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const defs = `<defs>${gradient("sea", "#71f6dc", "#079f9b")}${gradient("honey", "#ffe98b", "#ffad2c")}${gradient("grape", "#cebfff", "#8061ec")}${gradient("sunset", "#ffad8d", "#ff6451")}${gradient("ice", "#ffffff", "#c9e5f3")}</defs>`;
 export const cover = svg(
-  "0 0 480 290",
-  `
-<path stroke="#73c2a0" stroke-width="2" stroke-dasharray="6 9" d="M3 192C-7 85 267 5 378 96S401 247 341 213 468 140 468 65"/>
-<ellipse cx="233" cy="245" rx="161" ry="17" stroke="none" fill="#083e35"/>
-<g transform="translate(33,14) rotate(-8 200 160)">
-<path fill="${green}" d="M37 74l18-2q89-8 144 35 73-42 144-13l21 145q-81-25-149 1-19 10-33-1-62-34-167-22Z"/>
-<path fill="#cbdcd1" d="M48 64q105-8 150 35 62-44 139-19l13 143q-79-22-150 10-69-37-173-27Z"/>
-<path fill="${paper}" d="M57 49q92 0 141 50 64-47 130-36l13 146q-77-17-141 24-59-45-164-39Z"/>
-<path d="M198 99l2 134" stroke="#718883"/>
-<path d="M223 122q34-21 80-21M223 140q30-21 72-21M223 158q25-16 44-17" stroke="#a1b9b4" stroke-width="5"/>
-<g transform="translate(119 130) scale(.89)">${pie}</g>
-<g transform="translate(258 173) rotate(-50)">
-<path d="M0 0l32-14h148a14 14 0 0 1 0 28H32Z" fill="${gold}"/>
-<path d="M0 0l32-14v28Z" fill="#ffdfb2"/><path d="M0 0l11-5v10Z" fill="${ink}"/>
-<path d="M32 4h119v10H32" fill="#f69b2e"/>
-<path d="M162-14h18a14 14 0 0 1 0 28h-18Z" fill="${orange}"/><path d="M148-14h14v28h-14Z" fill="#d8e4e1"/></g></g>
-<g transform="translate(231 52) rotate(14)"><rect x="-42" y="-32" width="84" height="64" rx="16" fill="${lilac}"/><path d="M-23-13l9-6v21m-10 0h19M-10 18L10-19M9 3c0-12 21-11 17 1-2 5-15 8-16 15h19" stroke-width="4.5"/></g>
-${spark(55, 48, 1.25, gold)}${spark(111, 31, 0.6, paper)}${spark(443, 212, 1.3, green)}${spark(421, 248, 0.55, paper)}
-<circle cx="349" cy="41" r="7" fill="${orange}"/><circle cx="26" cy="228" r="6" fill="${lilac}"/>`,
+  "0 0 520 320",
+  `${defs}
+<g stroke="none">
+<circle cx="274" cy="168" r="149" fill="#60edd9" opacity=".06"/>
+<circle cx="274" cy="168" r="124" fill="#60edd9" opacity=".08"/>
+<g transform="translate(273 174) rotate(-19)">
+<ellipse rx="223" ry="61" stroke="#81e9d3" stroke-width="1.6" opacity=".52"/>
+<circle r="102" fill="url(#sea)"/>
+<path d="M-94-39Q-8 6 98-29A102 102 0 0 1 93 42Q-20 65-100 18A102 102 0 0 1-94-39" fill="#0dbcb3"/>
+<path d="M-78 66Q-18 103 76 67A102 102 0 0 1-78 66" fill="#057e87"/>
+<path d="M-77-49Q-59-83-12-91" stroke="#d2fff2" stroke-width="7"/>
+<path d="M-188 1C-190 65 186 65 188 1C224 86-235 86-188 1" fill="url(#honey)"/>
+<path d="M-183-9Q-161-25-100-35M181-11Q155-27 98-35" stroke="#ffe5a3" stroke-width="6"/>
+<path d="M-204 24C-153 83 155 86 209 20" stroke="#b3fff4" opacity=".65" stroke-width="2"/>
+<circle cx="-189" cy="33" r="8" fill="#fff1aa"/>
+<circle cx="207" cy="23" r="5" fill="#defcf4"/>
+</g>
+<g transform="translate(205 150) rotate(9) scale(.74)">
+<rect x="-50" y="-42" width="100" height="81" rx="21" fill="#087e83" opacity=".4"/>
+<rect x="-50" y="-51" width="100" height="81" rx="21" fill="url(#ice)"/>
+<path d="M-31-21l10-7v25m-7 0h14M-11 12L12-32M15-9c0-15 23-13 19 0-2 6-17 10-18 18h20" stroke="#155465" stroke-width="6"/></g>
+<path d="M102 230Q312 325 397 114" stroke="#c9f9ee" stroke-width="2" stroke-dasharray="5 9" opacity=".8"/>
+<g transform="translate(397 100) rotate(39)">
+<path d="M-13 48Q-22 69 0 106Q22 67 13 48Z" fill="url(#sunset)"/>
+<path d="M-8 48L0 85L9 48Z" fill="#ffe880"/>
+<path d="M-22 4Q-58 15-53 67L-10 36M22 4Q58 15 53 67L10 36" fill="url(#sunset)"/>
+<path d="M-20 27L-18 53H18L21 27Z" fill="#4685a0"/>
+<path d="M-22 40Q-48-25 0-84Q48-25 22 40Z" fill="url(#ice)"/>
+<path d="M0-84Q48-25 22 40H5Q23-34 0-84" fill="#97c8da" opacity=".52"/>
+<path d="M-21-48Q-14-68 0-84Q14-68 21-48Q0-39-21-48" fill="url(#sunset)"/>
+<circle cy="-10" r="19" fill="#6d9db3"/><circle cy="-11" r="17" fill="white"/>
+<circle cy="-11" r="13" fill="#13475f"/><path d="M-7-13Q-6-19 0-19" stroke="#91fff5" stroke-width="3"/>
+<path d="M-4 37Q0-10 5 37L3 60H-3Z" fill="#ff8357"/>
+</g>
+<g transform="translate(96 74) rotate(15)">
+<circle r="28" fill="url(#grape)"/><path d="M-25-4Q0-15 26-5M-25 9Q-1 1 26 9" stroke="#dfccff" stroke-width="5" opacity=".63"/>
+</g>
+<circle cx="419" cy="252" r="17" fill="url(#honey)"/><circle cx="56" cy="192" r="8" fill="url(#sunset)"/>
+${spark(173, 43, 0.83, gold)}${spark(120, 235, 0.76, paper)}${spark(472, 151, 0.86, gold)}${spark(320, 282, 0.64, paper)}${spark(33, 124, 0.53, paper)}${spark(334, 45, 0.46, paper)}
+${[
+  [62, 36],
+  [221, 26],
+  [494, 91],
+  [82, 142],
+  [154, 277],
+  [450, 199],
+  [285, 64],
+  [255, 277],
+  [472, 269],
+  [145, 113],
+]
+  .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#b9f3ed"/>`)
+  .join("")}
+</g>`,
 );
+const sectors = [
+  ["M-3-3H-54A51 51 0 0 1-3-54Z", "sea", "#11847a"],
+  ["M-3 3V54A51 51 0 0 1-54 3Z", "honey", "#e88e26"],
+  ["M3 3H54A51 51 0 0 1 3 54Z", "honey", "#e88e26"],
+  ["M10-11V-62A51 51 0 0 1 61-11Z", "sunset", "#da4d40"],
+];
+const pie = `<g transform="rotate(12) scale(1 .84)">${sectors.map(([d, fill, side]) => `<path d="${d}" fill="${side}" transform="translate(0 10)"/><path d="${d}" fill="url(#${fill})"/>`).join("")}</g>`;
+function bar(n: number, y: number, fill: string, side: string) {
+  const w = 120 / n;
+  return Array.from({ length: n }, (_, i) => {
+    const x = i * w - 60;
+    return `<rect x="${x}" y="${y + 6}" rx="5" width="${w - 3}" height="29" fill="${i < n / 2 ? side : "#b4aad7"}"/><rect x="${x}" y="${y}" rx="5" width="${w - 3}" height="29" fill="url(#${i < n / 2 ? fill : "ice"})"/>`;
+  }).join("");
+}
+const levels = [
+  ["sea", "#078878"],
+  ["honey", "#e18c22"],
+  ["sunset", "#ce5344"],
+]
+  .map(([fill, side], i) => {
+    const h = 35 + 25 * i;
+    return `<g transform="translate(${i * 37 - 56} ${44 - h})"><rect width="24" height="${h}" fill="url(#${fill})" rx="3"/><path d="M24 2l10-7v${h - 2}l-10 7Z" fill="${side}"/><path d="M0 1l10-7h24l-10 7Z" fill="url(#${fill})"/></g>`;
+  })
+  .join("");
 export const art = [
   pie,
-  `<g transform="rotate(-12)"><rect x="-51" y="-38" width="102" height="31" rx="6" fill="${paper}"/><path d="M0-38v31h-45q-6 0-6-6v-19q0-6 6-6Z" fill="${lilac}"/><rect y="7" x="-51" rx="6" width="102" height="31" fill="${paper}"/><path d="M0 7v31h-45q-6 0-6-6V13q0-6 6-6Z" fill="${green}"/><path d="M-25 7v31M25 7v31"/></g>`,
-  `<path d="M-51 40h107"/><rect x="-45" y="6" width="24" height="34" rx="4" fill="${green}"/><rect x="-12" y="-17" width="24" height="57" rx="4" fill="${gold}"/><rect x="21" y="-44" width="24" height="84" rx="4" fill="${orange}"/>`,
-].map((body) => svg("-76 -68 152 136", body));
+  `<g transform="rotate(-12)">${bar(2, -40, "grape", "#624bb5")}${bar(4, 2, "sea", "#158f86")}</g>`,
+  levels,
+].map((body) =>
+  svg(
+    "-78 -70 156 140",
+    defs +
+      `<g stroke="none"><ellipse cy="54" rx="53" ry="7" fill="#30304f" opacity=".08"/>${body}</g>`,
+  ),
+);

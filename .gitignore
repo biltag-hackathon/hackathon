@@ -21,3 +21,6 @@ __pycache__/
 /graphify-out/*.sig
 /graphify-out/.*.sig
 apps/web/next-env.d.ts
+
+/backend/pilots*.json
+.ruff_cache/

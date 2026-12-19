@@ -1,4 +1,5 @@
 "use client";
+import { mark } from "@esitai/shared/src/art";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -93,6 +94,12 @@ function AccountDialog({
         <X />
       </button>
       <p className="eyebrow">
+        <img
+          src={"data:image/svg+xml," + encodeURIComponent(mark)}
+          width="28"
+          height="28"
+          alt=""
+        />{" "}
         EŞİTAI ·{" "}
         {profile ? roles[profile.role].toLocaleUpperCase("tr") : "HESAP"}
       </p>
@@ -121,7 +128,7 @@ function AccountDialog({
           <p>
             {form.register
               ? "EşitAI’ı nasıl kullanacaksın?"
-              : "Öğrenci ve öğretmenler aynı ekranı kullanır."}
+              : "Derslerine ve kayıtlı çalışmalarına erişmek için hesabını aç."}
           </p>
           {form.register && (
             <>

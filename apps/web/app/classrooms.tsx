@@ -17,6 +17,7 @@ import {
   type ClassCache,
 } from "@esitai/shared/src/classrooms";
 import type { Profile } from "@esitai/shared/src/account";
+import { Booklets } from "./booklets";
 import { SharedPlans } from "./learner";
 import { client } from "./account";
 
@@ -165,6 +166,7 @@ export function Classrooms({ profile }: { profile: Profile }) {
                     ))}
                 </>
               )}
+              {m.teacher && <Booklets owner={profile.id} room={room.id} />}
               {m.teacher && open && (
                 <SharedPlans profile={profile} room={room.id} />
               )}

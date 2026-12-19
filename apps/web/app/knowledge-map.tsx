@@ -24,6 +24,7 @@ import {
   type MapProps,
   type Sharing,
 } from "@esitai/shared/src/use-map";
+import { RadarConsent } from "./radar";
 import { client } from "./account";
 
 const store = {
@@ -197,6 +198,22 @@ export function KnowledgeMap(props: MapProps) {
           owner={props.owner}
           learner={props.owner}
           status={m.status}
+        />
+      )}
+      {!props.room && (
+        <p className="mapNote">
+          Radar paylaşımı isteğe bağlıdır. Kullanmak için Profilim bölümünden
+          çalışma planını bir sınıfla paylaş. Hangi bilgileri göndereceğini
+          burada ayrıca seçebilirsin.
+        </p>
+      )}
+      {props.room && props.radar && (
+        <RadarConsent
+          key={"radar" + props.room}
+          owner={props.owner}
+          room={props.room}
+          trials={m.trials}
+          {...props.radar}
         />
       )}
     </section>

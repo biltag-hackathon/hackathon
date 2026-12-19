@@ -1,3 +1,4 @@
+import { poll } from "./polling";
 import { useEffect, useState, useRef, useCallback } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "./account";
@@ -84,7 +85,7 @@ export function useClassrooms(
         }
       })
       .catch(() => {});
-    const timer = setInterval(() => {
+    const timer = poll(() => {
       if (!submitting.current) void refresh();
     }, 15000);
     return () => {

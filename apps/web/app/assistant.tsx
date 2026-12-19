@@ -21,10 +21,10 @@ import {
   type AssistantProps,
 } from "@esitai/shared/src/use-assistant";
 import { Evaluation } from "./evaluation";
-import { learnerStore } from "./learner";
+import { learnerStore } from "./device-store";
 
 const icons = [BookOpen, RefreshCw, Target, CalendarDays, ListRestart];
-export function Assistant(props: AssistantProps) {
+export function Assistant(props: AssistantProps & { access: () => void }) {
   const api =
     process.env.NEXT_PUBLIC_API_URL ??
     (["localhost", "127.0.0.1"].includes(location.hostname)
@@ -43,6 +43,9 @@ export function Assistant(props: AssistantProps) {
     <section className="tutor">
       <div className="tutorHeading">
         <h1>Eğitim asistanım</h1>
+        <button className="evalEntry" onClick={props.access}>
+          SMS ve telefon
+        </button>
         <button onClick={() => a.setHistory(!a.history)}>
           <History />
           {a.history ? "Çalışmaya dön" : "Geçmiş"}

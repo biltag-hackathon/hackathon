@@ -1,5 +1,6 @@
+import { Text } from "./type";
 import { useState, useEffect } from "react";
-import { View, Pressable, Text, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
 import { ArrowLeft, Check } from "lucide-react-native";
 import { resultLine } from "@esitai/shared/src/evaluation";
 import { type Coach, sourceName } from "@esitai/shared/src/use-assistant";

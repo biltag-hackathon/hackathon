@@ -1,5 +1,6 @@
+import { Text } from "./type";
 import { useRef } from "react";
-import { Text, View, StyleSheet, Pressable } from "react-native";
+import { View, StyleSheet, Pressable } from "react-native";
 import {
   MapPinned,
   Check,
@@ -20,6 +21,7 @@ import {
   type MapProps,
   type Sharing,
 } from "@esitai/shared/src/use-map";
+import { RadarConsent } from "./radar";
 import { client } from "./account";
 
 const pine = "#07644e",
@@ -268,6 +270,20 @@ export function KnowledgeMap(
           owner={props.owner}
           learner={props.owner}
           status={m.status}
+          large={large}
+        />
+      )}
+      {!props.room &&
+        p(
+          "Radar paylaşımı isteğe bağlıdır. Kullanmak için Profilim bölümünden çalışma planını bir sınıfla paylaş. Hangi bilgileri göndereceğini burada ayrıca seçebilirsin.",
+        )}
+      {props.room && props.radar && (
+        <RadarConsent
+          key={"radar" + props.room}
+          owner={props.owner}
+          room={props.room}
+          trials={m.trials}
+          {...props.radar}
           large={large}
         />
       )}

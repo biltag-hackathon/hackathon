@@ -1,3 +1,6 @@
+import { Text } from "./type";
+import { mark } from "@esitai/shared/src/art";
+import { SvgXml } from "react-native-svg";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -6,7 +9,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
@@ -65,7 +67,7 @@ export function Account(props: Props) {
         onPress={() => setOpen(true)}
         style={c.pill}
       >
-        <Text style={c.white}>
+        <Text maxFontSizeMultiplier={1.5} style={c.white}>
           {props.profile ? roles[props.profile.role] : "Giriş yap"}
         </Text>
       </Pressable>
@@ -85,7 +87,7 @@ function Form({ profile, logout, close }: Props & { close: () => void }) {
         if (!form.busy) close();
       }}
     >
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#f9faf6" }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#f4f7fa" }}>
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={{ flex: 1 }}
@@ -95,16 +97,26 @@ function Form({ profile, logout, close }: Props & { close: () => void }) {
             contentContainerStyle={c.page}
           >
             <View style={c.top}>
-              <Text style={c.brand}>
-                EşitAI · {profile ? roles[profile.role] : "Hesap"}
-              </Text>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 8,
+                  flex: 1,
+                }}
+              >
+                <SvgXml xml={mark} width={30} height={30} />
+                <Text style={[c.brand, { flexShrink: 1 }]}>
+                  EşitAI · {profile ? roles[profile.role] : "Hesap"}
+                </Text>
+              </View>
               <Pressable
                 accessibilityLabel="Kapat"
                 disabled={form.busy}
                 onPress={close}
                 style={c.icon}
               >
-                <X color="#162f2c" />
+                <X color="#142e3b" />
               </Pressable>
             </View>
             {profile ? (
@@ -131,11 +143,11 @@ function Form({ profile, logout, close }: Props & { close: () => void }) {
                 <Text style={c.info}>
                   {form.register
                     ? "EşitAI’ı nasıl kullanacaksın?"
-                    : "Öğrenci ve öğretmenler aynı ekranı kullanır."}
+                    : "Derslerine ve kayıtlı çalışmalarına erişmek için hesabını aç."}
                 </Text>
                 {form.register && (
                   <>
-                    <View style={c.top}>
+                    <View style={[c.top, { flexWrap: "wrap" }]}>
                       {(["student", "teacher"] as const).map((role) => {
                         const selected = form.role === role;
                         const Icon =
@@ -149,8 +161,10 @@ function Form({ profile, logout, close }: Props & { close: () => void }) {
                             disabled={form.busy}
                             onPress={() => form.setRole(role)}
                           >
-                            <Icon size={21} color="#07644e" />
-                            <Text style={c.brand}>{roles[role]}</Text>
+                            <Icon size={21} color="#006d60" />
+                            <Text style={[c.brand, { flexShrink: 1 }]}>
+                              {roles[role]}
+                            </Text>
                           </Pressable>
                         );
                       })}
@@ -205,9 +219,9 @@ function Form({ profile, logout, close }: Props & { close: () => void }) {
                     onPress={() => show(!visible)}
                   >
                     {visible ? (
-                      <EyeOff color="#07644e" />
+                      <EyeOff color="#006d60" />
                     ) : (
-                      <Eye color="#07644e" />
+                      <Eye color="#006d60" />
                     )}
                   </Pressable>
                 </View>
@@ -262,7 +276,7 @@ const c = StyleSheet.create({
     fontSize: 29,
     fontWeight: "800",
     letterSpacing: -1,
-    color: "#162f2c",
+    color: "#142e3b",
   },
   top: {
     flexDirection: "row",
@@ -271,31 +285,38 @@ const c = StyleSheet.create({
     justifyContent: "space-between",
     marginVertical: 8,
   },
-  brand: { fontSize: 16, fontWeight: "700", color: "#07644e" },
-  label: { fontSize: 15, fontWeight: "700", color: "#162f2c", marginTop: 6 },
-  info: { fontSize: 16, color: "#51625c", lineHeight: 23 },
+  brand: { fontSize: 16, fontWeight: "700", color: "#006d60" },
+  label: { fontSize: 15, fontWeight: "700", color: "#142e3b", marginTop: 6 },
+  info: { fontSize: 16, color: "#475d6d", lineHeight: 23 },
   pill: {
-    backgroundColor: "#07644e",
+    minHeight: 44,
+    justifyContent: "center",
+    backgroundColor: "#006d60",
     borderRadius: 13,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
   white: { fontWeight: "700", fontSize: 15, color: "white" },
   submit: {
-    backgroundColor: "#07644e",
+    backgroundColor: "#006d60",
     padding: 17,
     borderRadius: 15,
     alignItems: "center",
     marginTop: 10,
   },
   icon: {
+    backgroundColor: "#e6eef2",
+    borderRadius: 22,
     width: 44,
     height: 44,
     justifyContent: "center",
     alignItems: "center",
   },
   role: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: "auto",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     gap: 6,
     alignItems: "center",
     justifyContent: "center",
@@ -308,14 +329,14 @@ const c = StyleSheet.create({
   },
   selected: {
     backgroundColor: "#def2e6",
-    borderColor: "#07644e",
+    borderColor: "#006d60",
     borderWidth: 2,
   },
   input: {
     borderRadius: 13,
     borderWidth: 1,
     borderColor: "#bbc9c3",
-    color: "#162f2c",
+    color: "#142e3b",
     paddingHorizontal: 14,
     minHeight: 52,
     fontSize: 16,

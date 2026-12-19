@@ -60,3 +60,37 @@ test("continue resumes the started lesson even when an earlier one is untouched"
   assert.equal(view(useApp.getState()).nextIndex, 1);
   stop();
 });
+
+test("a score completed during a slow sync is sent once without waiting for polling", async () => {
+  const { useApp, connect } = createLearningApp();
+  const sent: Record<string, number>[] = [];
+  let resume!: () => void;
+  const pending = new Promise<void>((r) => {
+    resume = r;
+  });
+  const stop = connect(
+    { read: async () => null, write: async () => {} },
+    async (scores) => {
+      sent.push(scores);
+      await pending;
+      return { ...scores, equal: 1 };
+    },
+  );
+  try {
+    await setImmediate();
+    const get = useApp.getState;
+    get().open(0);
+    view(get()).start();
+    for (const q of lessons[0].questions) {
+      get().answer(q[2]);
+      get().next();
+    }
+    assert.equal(get().sync, "waiting");
+    resume();
+    await setImmediate();
+    assert.deepEqual(sent, [{}, { parts: 3, equal: 1 }]);
+    assert.equal(get().sync, "done");
+  } finally {
+    stop();
+  }
+});

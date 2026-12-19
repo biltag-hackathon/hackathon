@@ -1,3 +1,5 @@
+import { Text } from "./type";
+import { BannerFill } from "./surface";
 import { useEffect, useState } from "react";
 import {
   AppState,
@@ -5,7 +7,6 @@ import {
   Pressable,
   Share,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
@@ -26,6 +27,7 @@ import {
   type ClassCache,
 } from "@esitai/shared/src/classrooms";
 import type { Profile } from "@esitai/shared/src/account";
+import { Booklets } from "./booklets";
 import { SharedPlans } from "./learner";
 import { client } from "./account";
 
@@ -62,7 +64,8 @@ export function Classrooms({
   }, [m.refresh]);
   return (
     <>
-      <View style={s.hero}>
+      <View style={[s.hero, { overflow: "hidden" }]}>
+        <BannerFill />
         <Text style={[s.tag, size(12)]}>
           {m.teacher ? "ÖĞRETMEN" : "ÖĞRENCİ"}
         </Text>
@@ -122,7 +125,9 @@ export function Classrooms({
           {m.error}
         </Text>
       )}
-      <View style={[s.row, { justifyContent: "space-between" }]}>
+      <View
+        style={[s.row, { justifyContent: "space-between", flexWrap: "wrap" }]}
+      >
         <Text accessibilityRole="header" style={[s.bold, size(21)]}>
           Sınıflarım
         </Text>
@@ -130,7 +135,7 @@ export function Classrooms({
           accessibilityRole="button"
           disabled={m.busy}
           onPress={m.refresh}
-          style={[s.row, { paddingVertical: 12 }]}
+          style={[s.row, { paddingVertical: 12, minHeight: 44 }]}
         >
           <RefreshCw size={17} color={pine} />
           <Text style={[s.link, size(14)]}>Yenile</Text>
@@ -185,7 +190,7 @@ export function Classrooms({
                   </Text>
                 </View>
                 <Pressable
-                  style={[s.row, { paddingVertical: 12 }]}
+                  style={[s.row, { paddingVertical: 12, minHeight: 44 }]}
                   accessibilityRole="button"
                   onPress={async () => {
                     setShareError(false);
@@ -209,7 +214,7 @@ export function Classrooms({
             {room.members && (
               <>
                 <Pressable
-                  style={[s.row, { minHeight: 42 }]}
+                  style={[s.row, { minHeight: 44 }]}
                   accessibilityRole="button"
                   accessibilityState={{ expanded }}
                   testID="classMembers"
@@ -236,6 +241,9 @@ export function Classrooms({
                     <Text>Henüz katılan öğrenci yok.</Text>
                   ))}
               </>
+            )}
+            {m.teacher && (
+              <Booklets owner={profile.id} room={room.id} large={large} />
             )}
             {m.teacher && expanded && (
               <SharedPlans profile={profile} room={room.id} large={large} />

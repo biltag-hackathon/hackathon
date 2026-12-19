@@ -1,4 +1,6 @@
-import { Pressable, Text, View, StyleSheet } from "react-native";
+import { Text } from "./type";
+import { BannerFill } from "./surface";
+import { Pressable, View, StyleSheet } from "react-native";
 import { Check, RefreshCw } from "lucide-react-native";
 import type { Profile } from "@esitai/shared/src/account";
 import {
@@ -21,6 +23,7 @@ import {
   type Learner,
 } from "@esitai/shared/src/use-learning";
 import type { Scores } from "@esitai/shared";
+import { type Book, outcome, summary } from "@esitai/shared/src/booklets";
 import { MapReview } from "./knowledge-map";
 import { client } from "./account";
 
@@ -110,19 +113,23 @@ function Button({
   );
 }
 export function LearnerProfile({
+  books,
   model,
+  reading,
   scores,
   large,
   study,
   top,
 }: {
+  books: Book[];
   model: Learner;
+  reading: string[];
   scores: Scores;
   large: boolean;
   study: (id: number) => void;
   top: () => void;
 }) {
-  const v = useSurvey(model, scores, large);
+  const v = useSurvey(model, scores, reading);
   const { data, step, level } = v;
   const move = (n: number) => {
     if (v.move(n)) top();
@@ -130,8 +137,11 @@ export function LearnerProfile({
   if (!model.loaded) return <Text>Profil yükleniyor…</Text>;
   return (
     <>
-      <View style={[s.row, { justifyContent: "space-between" }]}>
-        <Text accessibilityRole="header" style={[s.bold, size(22, large)]}>
+      <View style={[s.row, { flexWrap: "nowrap" }]}>
+        <Text
+          accessibilityRole="header"
+          style={[s.bold, size(22, large), { flex: 1 }]}
+        >
           Öğrenme profilim
         </Text>
         <Pressable
@@ -148,6 +158,20 @@ export function LearnerProfile({
         <Text accessibilityLiveRegion="polite" style={s.option}>
           {model.status}
         </Text>
+      )}
+      {books.length > 0 && (
+        <View style={s.panel}>
+          <Text style={s.bold}>Basılı çalışmalarım</Text>
+          {books
+            .slice(-3)
+            .reverse()
+            .map((b) => (
+              <View key={b.id}>
+                <Text style={s.bold}>{outcome(b)}</Text>
+                <Text style={s.note}>{summary(b)}</Text>
+              </View>
+            ))}
+        </View>
       )}
       {model.conflict && (
         <View style={s.panel}>
@@ -297,7 +321,8 @@ export function LearnerProfile({
           </>
         )}
       </View>
-      <View style={[s.panel, { backgroundColor: "#075645" }]}>
+      <View style={[s.panel, { overflow: "hidden" }]}>
+        <BannerFill />
         <Text style={[s.tag, { color: "#b0ebce" }]}>KESİRLER · 5. SINIF</Text>
         <Text style={[s.bold, size(22, large), { color: "white" }]}>
           {level.title}
@@ -398,7 +423,7 @@ const s = StyleSheet.create({
   chip: {
     backgroundColor: "#f7f9f6",
     minHeight: 44,
-    minWidth: 42,
+    minWidth: 44,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

@@ -1,3 +1,4 @@
+import type { AccessEvent } from "./access";
 import { lessons, type Question } from "./lessons";
 import type { Scores } from "./index";
 import { item, type Trial } from "./evaluation";
@@ -206,6 +207,8 @@ export function collect(
   progress: Progress,
   turns: Turn[],
   trials: Trial[] = [],
+  access: AccessEvent[] = [],
+  paper: (Evidence & { skill: Skill })[] = [],
 ) {
   const evidence = Object.fromEntries(
     skills.map((id) => [id, []]),
@@ -247,6 +250,21 @@ export function collect(
       });
     });
   }
+  for (const row of paper) evidence[row.skill].push(row);
+  for (const event of access) {
+    if (event.kind !== "ok" && event.kind !== "retry") continue;
+    evidence[event.topic].push({
+      time: event.time,
+      right: event.kind === "ok",
+      source:
+        event.channel === "voice"
+          ? "Telefon"
+          : event.channel === "sms"
+            ? "SMS"
+            : "Erişim asistanı",
+      hint: event.text,
+    });
+  }
   for (const c of progress.checks) {
     const q = probe(c.skill, c.sequence);
     const wrong = q[1].filter((_, i) => i !== q[2]).indexOf(q[1][c.choice]);
@@ -284,8 +302,10 @@ export function analyze(
   progress: Progress,
   turns: Turn[] = [],
   trials: Trial[] = [],
+  access: AccessEvent[] = [],
+  paper: (Evidence & { skill: Skill })[] = [],
 ) {
-  const evidence = collect(progress, turns, trials);
+  const evidence = collect(progress, turns, trials, access, paper);
   const status = {} as Assessment;
   for (const id of skills) {
     const recent = evidence[id].slice(-2);

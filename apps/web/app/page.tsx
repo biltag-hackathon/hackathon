@@ -1,38 +1,43 @@
 "use client";
-import { useMemo, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useMemo, useEffect, useRef, useState } from "react";
 import { get, set } from "idb-keyval";
 import {
   ArrowRight,
+  Gamepad2,
+  LibraryBig,
+  House,
   ArrowLeft,
   Users,
   UserRound,
   MessagesSquare,
   BookOpen,
+  FlaskConical,
   ChartNoAxesColumn,
+  LayoutDashboard,
   Check,
-  ChevronRight,
   Clock3,
   CloudCheck,
+  CircleCheck,
   Download,
   Type,
   RotateCcw,
   WifiOff,
 } from "lucide-react";
-import {
-  createLearningApp,
-  lessons,
-  view,
-  art,
-  mark,
-  cover,
-} from "@esitai/shared";
+import { createLearningApp, lessons, view, art, mark } from "@esitai/shared";
 
-import { KnowledgeMap } from "./knowledge-map";
-import { Assistant } from "./assistant";
-import { LearnerProfile, learnerStore } from "./learner";
+import { subjects, swatches } from "@esitai/shared/src/library";
+import { useLibrary } from "@esitai/shared/src/use-library";
+import { Overview, Library, Games } from "./studio";
+import { useBookHistory } from "@esitai/shared/src/use-books";
+
+import { Access, useStudentAccess } from "./access";
+
+import { learnerStore } from "./device-store";
 import { useLearning } from "@esitai/shared/src/use-learning";
-import { exampleFor, select, steps } from "@esitai/shared/src/learning";
-import { Classrooms } from "./classrooms";
+import { useStudy } from "@esitai/shared/src/use-study";
+import { studyLesson } from "@esitai/shared/src/reader";
+import { ReaderSettings, Guide, speaker } from "./reader";
+
 import { Courses } from "./courses";
 import { Account, client } from "./account";
 import {
@@ -41,6 +46,24 @@ import {
   type Profile,
 } from "@esitai/shared/src/account";
 
+const LearnerProfile = lazy(() =>
+  import("./learner").then((m) => ({ default: m.LearnerProfile })),
+);
+const Laboratory = lazy(() =>
+  import("./lab").then((m) => ({ default: m.Laboratory })),
+);
+const TeacherPanel = lazy(() =>
+  import("./radar").then((m) => ({ default: m.TeacherPanel })),
+);
+const KnowledgeMap = lazy(() =>
+  import("./knowledge-map").then((m) => ({ default: m.KnowledgeMap })),
+);
+const Assistant = lazy(() =>
+  import("./assistant").then((m) => ({ default: m.Assistant })),
+);
+const Classrooms = lazy(() =>
+  import("./classrooms").then((m) => ({ default: m.Classrooms })),
+);
 const img = (svg: string) => "data:image/svg+xml," + encodeURIComponent(svg);
 
 export default function Home() {
@@ -81,13 +104,27 @@ function Student({
   const s = useApp(),
     v = view(s),
     { screen, go, open } = s;
-  const { lesson, nextIndex, done, questionIndex, choice, correct } = v;
+  const { nextIndex, done, questionIndex, choice, correct } = v;
   const home = screen === "home",
     progress = screen === "progress",
     q = screen === "quiz";
+  const reach = useStudentAccess(
+    profile && !teacher ? profile.id : null,
+    screen === "access",
+  );
+  const books = useBookHistory(
+    client,
+    learnerStore,
+    profile && !teacher ? profile.id : null,
+    screen,
+  );
   const model = useLearning(client, profile, learnerStore);
   const prefs = model.record.settings;
-  const large = prefs ? prefs.reading.includes("large") : s.large;
+  const m = useStudy(s, model, speaker);
+  const { r, t, l: lesson } = m;
+  const large = r.large;
+  const current = useRef<HTMLHeadingElement>(null);
+  const feedback = useRef<HTMLDivElement>(null);
   const [offline, setOffline] = useState(false);
   const main = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -102,45 +139,83 @@ function Student({
         .then(() => setOffline(true))
         .catch(() => setOffline(false));
     }
+    const onVisible = () => {
+      if (!document.hidden && navigator.onLine) {
+        void sync();
+        void model.sync();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("online", model.sync);
     window.addEventListener("online", sync);
     return () => {
       stop();
+      document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("online", model.sync);
       window.removeEventListener("online", sync);
     };
   }, [key, connect, sync, profile, model.sync]);
   useEffect(() => {
-    main.current?.focus();
+    if (m.active) current.current?.focus();
+    else main.current?.focus();
     window.scrollTo(0, 0);
-  }, [screen, questionIndex]);
-  const label =
-    nextIndex < 0
-      ? "Dersleri tekrarla"
-      : done || Object.keys(s.answers).length
-        ? "Devam et"
-        : "Derse başla";
+  }, [screen, questionIndex, m.step]);
+  useEffect(() => {
+    if (q && choice !== undefined) feedback.current?.focus();
+  }, [q, choice]);
+  const shelf = useLibrary(s, prefs, () => window.scrollTo(0, 0));
+  const active = screen === "access" ? "assistant" : m.active ? "home" : screen;
+  const name = profile?.display_name.split(/\s+/)[0];
+  const heading = home
+    ? name
+      ? "Merhaba, " + name
+      : "Öğrenme alanım"
+    : {
+        library: "Kütüphane",
+        games: "Oyun odası",
+        lab: "Laboratuvar",
+        classes: "Sınıflarım",
+        profile: "Profilim",
+        assistant: "Asistan",
+        access: "SMS ve telefon",
+        panel: "Öğretmen paneli",
+        progress: teacher ? "Sonuçlar" : "İlerlemem",
+        lesson: "Ders",
+        quiz: "Test",
+        result: "Sonuç",
+      }[screen];
+  const toHome = () => {
+    shelf.back();
+    go("home");
+  };
   return (
     <div
       className={[
+        "studio",
         large ? "large" : "",
-        prefs?.reading.includes("spacing") ? "spaced" : "",
-        prefs?.reading.includes("focus") ? "focus" : "",
+        r.spacing || r.readable ? "spaced" : "",
+        r.focus || r.lite ? "focus" : "",
+        r.contrast ? "contrast" : "",
+        r.readable ? "easy" : "",
+        r.targets ? "targets" : "",
       ].join(" ")}
     >
       <header>
         <div className="shell bar flex items-center justify-between">
-          <button
-            className="brand flex items-center"
-            onClick={() => go("home")}
-          >
+          <button className="brand flex items-center" onClick={toHome}>
             <img width="41" src={img(mark)} alt="" />
             Eşit<span>AI</span>
           </button>
-          <nav className="flex">
+          <nav className="flex" aria-label="Ana menü">
             {(
               [
-                ["home", "Derslerim", BookOpen],
+                ["home", "Derslerim", House],
+                ["library", "Kütüphane", LibraryBig],
+                ["games", "Oyunlar", Gamepad2],
+                ["lab", "Lab", FlaskConical],
+                ...(teacher
+                  ? [["panel", "Panel", LayoutDashboard] as const]
+                  : []),
                 ...(profile ? [["classes", "Sınıflarım", Users] as const] : []),
                 [
                   "progress",
@@ -157,38 +232,38 @@ function Student({
             ).map(([id, title, Icon]) => (
               <button
                 key={id}
-                aria-current={
-                  id ===
-                  (screen === "profile" ||
-                  screen === "classes" ||
-                  screen === "assistant" ||
-                  progress
-                    ? screen
-                    : "home")
-                    ? "page"
-                    : undefined
-                }
-                onClick={() => go(id)}
+                aria-current={active === id ? "page" : undefined}
+                onClick={() => {
+                  if (id === "library") shelf.back();
+                  go(id);
+                }}
               >
                 <Icon />
                 {title}
               </button>
             ))}
           </nav>
-          <div className="flex items-center gap-4">
+          <div className="studioBarTitle">
+            <small>
+              {teacher ? "Öğretmen" : "Öğrenci"}
+              {!teacher && prefs
+                ? " · " + prefs.grade + ". sınıf"
+                : !profile
+                  ? " · Misafir"
+                  : ""}
+            </small>
+            <strong>
+              {home ? heading : (profile?.display_name ?? "Öğrenme alanım")}
+            </strong>
+          </div>
+          <div className="flex items-center readerActions">
+            <ReaderSettings m={m} />
             <button
               className="size"
               title="Büyük yazı"
               aria-label="Büyük yazı"
               aria-pressed={large}
-              onClick={() =>
-                prefs
-                  ? model.save({
-                      ...model.record,
-                      settings: select(prefs, steps[2].fields[0], "large"),
-                    })
-                  : s.toggleSize()
-              }
+              onClick={() => m.toggle("large")}
             >
               <Type />
             </button>
@@ -197,253 +272,418 @@ function Student({
         </div>
       </header>
       <main className="shell" tabIndex={-1} ref={main}>
-        {!s.ready ? (
-          <p role="status">Dersler hazırlanıyor…</p>
-        ) : screen === "assistant" && profile && !teacher ? (
-          <Assistant
-            owner={profile.id}
-            prefs={prefs}
-            scores={s.scores}
-            study={open}
-          />
-        ) : screen === "profile" && profile && !teacher ? (
-          <LearnerProfile
-            model={model}
-            scores={s.scores}
-            large={large}
-            study={open}
-          />
-        ) : screen === "classes" && profile ? (
-          <Classrooms profile={profile} />
-        ) : (
-          <Courses
-            profile={home ? profile : null}
-            prefs={prefs}
-            scores={s.scores}
-          >
-            <div className="line flex justify-between items-center">
-              {home || progress ? (
-                <span className="flex items-center gap-2">
-                  {teacher ? "Öğretmen · Ders önizleme" : "Matematik"}{" "}
-                  <ChevronRight /> 5. sınıf
-                </span>
-              ) : (
-                <button onClick={() => go("home")}>
-                  <ArrowLeft /> Derslerim
-                </button>
-              )}
-              <span className="status">
-                {s.savingError ? (
-                  <WifiOff />
-                ) : s.sync === "done" ? (
-                  <CloudCheck />
+        <Suspense
+          fallback={
+            <p className="loadingView" role="status">
+              İçerik hazırlanıyor…
+            </p>
+          }
+        >
+          {!s.ready ? (
+            <p role="status">Dersler hazırlanıyor…</p>
+          ) : screen === "library" ? (
+            <Library s={s} m={shelf} />
+          ) : screen === "games" ? (
+            <Games s={s} reader={r} />
+          ) : screen === "lab" ? (
+            <Laboratory
+              owner={profile?.id ?? "guest"}
+              grade={prefs?.grade}
+              role={profile?.role ?? "guest"}
+              rooms={model.record.rooms}
+              reader={r}
+              top={() => window.scrollTo(0, 0)}
+            />
+          ) : screen === "access" && profile && !teacher ? (
+            <Access m={reach} back={() => go("assistant")} />
+          ) : screen === "assistant" && profile && !teacher ? (
+            <Assistant
+              access={() => go("access")}
+              owner={profile.id}
+              prefs={prefs}
+              scores={s.scores}
+              study={open}
+            />
+          ) : screen === "profile" && profile && !teacher ? (
+            <LearnerProfile
+              reading={m.reading}
+              books={books}
+              model={model}
+              scores={s.scores}
+              study={open}
+            />
+          ) : screen === "panel" && profile && teacher ? (
+            <TeacherPanel
+              owner={profile.id}
+              classes={() => go("classes")}
+              courses={() => go("home")}
+            />
+          ) : screen === "classes" && profile ? (
+            <Classrooms profile={profile} />
+          ) : (
+            <Courses
+              visitClasses={() => go("classes")}
+              visitPanel={() => go("panel")}
+              profile={home ? profile : null}
+              prefs={prefs}
+              scores={s.scores}
+            >
+              <div className="line flex justify-between items-center">
+                {home || progress ? (
+                  <span className="flex items-center gap-2">
+                    <span className="handheldTitle">{heading}</span>
+                    <span className="desktopContext">
+                      {teacher
+                        ? "Ders yönetimi"
+                        : home
+                          ? prefs
+                            ? "Günlük hedef · " + prefs.minutes + " dk"
+                            : "Kendi hızında çalış"
+                          : "Öğrenme geçmişi"}
+                    </span>
+                  </span>
                 ) : (
-                  <Download />
-                )}
-                {s.savingError || s.sync !== "local"
-                  ? v.status
-                  : offline
-                    ? "Çevrimdışı kullanıma hazır"
-                    : "Bu cihazda"}
-              </span>
-            </div>
-            {home && (
-              <section className="hero">
-                <div>
-                  <p className="eyebrow">ÜNİTE 01</p>
-                  <h1>Kesirlerin dünyası</h1>
-                  <p>
-                    Bütünü parçalara ayır, denk kesirleri keşfet ve karşılaştır.
-                  </p>
-                  <button
-                    className="primary"
-                    onClick={() => open(Math.max(0, nextIndex))}
-                  >
-                    {label}
-                    <ArrowRight />
+                  <button onClick={() => go("home")}>
+                    <ArrowLeft /> Derslerim
                   </button>
-                </div>
-                <img src={img(cover)} alt="" />
-              </section>
-            )}
-            {home || progress ? (
-              <section>
-                {progress && (
-                  <div className="summary">
-                    <h1>{teacher ? "Önizleme sonuçları" : "İlerlemem"}</h1>
-                    <p>
-                      {done} ders tamamlandı · En iyi sonuçlarınla toplam{" "}
-                      {Object.values(s.scores).reduce((x, y) => x + y, 0)} doğru
-                      / 9 soru
-                    </p>
-                    <progress
-                      value={done}
-                      max="3"
-                      aria-label="Tamamlanan dersler"
-                    />
-                  </div>
                 )}
-                {progress && profile && !teacher && (
-                  <KnowledgeMap
-                    progress={s}
-                    owner={profile.id}
-                    room={model.record.sharedClass}
-                    minutes={prefs?.minutes ?? 15}
-                    study={open}
-                  />
-                )}
-                <div className="heading flex justify-between items-center">
-                  <h2>
-                    {home
-                      ? teacher
-                        ? "Ders materyalleri"
-                        : "Ders yolculuğum"
-                      : "Ders sonuçları"}
-                  </h2>
-                  <div className="count">
-                    <span>{done} / 3 tamamlandı</span>
-                    <progress
-                      value={done}
-                      max="3"
-                      aria-label="Ders ilerlemesi"
-                    />
-                  </div>
-                </div>
-                <div className="cards">
-                  {lessons.map((l, i) => {
-                    const best = s.scores[l.id],
-                      answered = s.answers[l.id]?.length ?? 0;
-                    return (
-                      <button
-                        className={"card color" + i}
-                        key={l.id}
-                        onClick={() => open(i)}
-                      >
-                        <div className="thumb">
-                          <img src={img(art[i])} alt="" />
-                          <span className="tag">DERS 0{i + 1}</span>
-                          {best !== undefined && <Check className="check" />}
-                        </div>
-                        <div className="cardbody">
-                          <h3>{l.title}</h3>
-                          <div className="flex items-center justify-between">
-                            <span className="meta">
-                              <Clock3 />
-                              {l.minutes} dk <b>·</b>{" "}
-                              {best !== undefined
-                                ? best + "/3 doğru"
-                                : answered
-                                  ? answered + "/3 yanıtlandı"
-                                  : "3 soru"}
-                            </span>
-                            <span className="arrow">
-                              <ArrowRight />
-                            </span>
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            ) : (
-              <article className={"study color" + s.index}>
-                <p className="eyebrow">
-                  {q
-                    ? "SORU 0" + (questionIndex + 1) + " / 03"
-                    : "DERS 0" + (s.index + 1)}
-                </p>
-                {screen === "lesson" ? (
-                  <>
-                    <h1>{lesson.title}</h1>
-                    <p>{lesson.intro}</p>
-                    <figure>
+                <span
+                  className={"status" + (s.savingError ? " saveError" : "")}
+                >
+                  {s.savingError ? (
+                    <WifiOff />
+                  ) : s.sync === "done" ? (
+                    <CloudCheck />
+                  ) : offline && s.sync === "local" ? (
+                    <CircleCheck />
+                  ) : (
+                    <Download />
+                  )}
+                  {s.savingError || s.sync !== "local"
+                    ? v.status
+                    : offline
+                      ? "Çevrimdışı kullanıma hazır"
+                      : "Bu cihazda"}
+                </span>
+              </div>
+              {(home || progress) && (
+                <Overview
+                  s={s}
+                  shelf={shelf}
+                  teacher={teacher}
+                  reader={r}
+                  prefs={prefs}
+                  onlyStats={progress}
+                />
+              )}
+              {home || progress ? (
+                <section>
+                  {progress && (
+                    <div className="summary">
                       <div
-                        className="fraction"
-                        aria-label={lesson.filled + " bölü " + lesson.parts}
+                        className="progressDial"
+                        aria-hidden="true"
+                        style={{
+                          backgroundImage:
+                            "conic-gradient(#58e4be " +
+                            (done / lessons.length) * 360 +
+                            "deg,#ffffff30 0deg)",
+                        }}
                       >
-                        {Array.from({ length: lesson.parts }, (_, i) => (
-                          <i
-                            key={i}
-                            className={i < lesson.filled ? "filled" : ""}
-                          />
+                        <strong>
+                          %{Math.round((100 * done) / lessons.length)}
+                        </strong>
+                      </div>
+                      <div>
+                        <h1>
+                          {teacher
+                            ? "Kesirler · Önizleme sonuçları"
+                            : "Kesirler · İlerlemem"}
+                        </h1>
+                        <p>
+                          {done} ders tamamlandı · En iyi sonuçlarınla toplam{" "}
+                          {Object.values(s.scores).reduce((x, y) => x + y, 0)}{" "}
+                          doğru /{" "}
+                          {lessons.reduce(
+                            (sum, l) => sum + l.questions.length,
+                            0,
+                          )}{" "}
+                          soru
+                        </p>
+                        <progress
+                          value={done}
+                          max={lessons.length}
+                          aria-label="Tamamlanan dersler"
+                        />
+                      </div>
+                    </div>
+                  )}
+                  {progress && profile && !teacher && (
+                    <KnowledgeMap
+                      books={books}
+                      access={reach.saved.events}
+                      progress={s}
+                      owner={profile.id}
+                      room={model.record.sharedClass}
+                      radar={
+                        !model.record.pending && model.record.sharedClass
+                          ? {
+                              revision: model.record.revision,
+                              name:
+                                model.record.rooms.find(
+                                  (c) => c.id === model.record.sharedClass,
+                                )?.name ?? "Seçili sınıf",
+                            }
+                          : undefined
+                      }
+                      minutes={prefs?.minutes ?? 15}
+                      study={open}
+                    />
+                  )}
+                  <div className="heading flex justify-between items-center">
+                    <h2>
+                      {home
+                        ? teacher
+                          ? "Ders materyalleri"
+                          : "Kesirlerin dünyası"
+                        : "Ders sonuçları"}
+                    </h2>
+                    <div className="count">
+                      <span>
+                        {done} / {lessons.length} tamamlandı
+                      </span>
+                      <progress
+                        value={done}
+                        max={lessons.length}
+                        aria-label="Ders ilerlemesi"
+                      />
+                    </div>
+                  </div>
+                  <div className="cards">
+                    {lessons.map((l, i) => {
+                      const best = s.scores[l.id],
+                        answered = s.answers[l.id]?.length ?? 0;
+                      return (
+                        <button
+                          className={
+                            "card color" +
+                            i +
+                            (best !== undefined ? " finished" : "")
+                          }
+                          key={l.id}
+                          onClick={() => open(i)}
+                        >
+                          <div className="thumb">
+                            {!r.lite && !r.focus && (
+                              <img src={img(art[i])} alt="" />
+                            )}
+                            <span className="tag">DERS 0{i + 1}</span>
+                            {best !== undefined && <Check className="check" />}
+                          </div>
+                          <div className="cardbody">
+                            <h3 lang={r.language}>
+                              {studyLesson(i, r, prefs).title}
+                            </h3>
+                            <div className="flex items-center justify-between">
+                              <span className="meta">
+                                <Clock3 />
+                                {l.minutes} dk <b>·</b>{" "}
+                                {best !== undefined
+                                  ? best + "/" + l.questions.length + " doğru"
+                                  : answered
+                                    ? answered +
+                                      "/" +
+                                      l.questions.length +
+                                      " yanıtlandı"
+                                    : l.questions.length + " soru"}
+                              </span>
+                              <span className="arrow">
+                                <ArrowRight />
+                              </span>
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {home && !teacher && shelf.picks.length > 0 && (
+                    <>
+                      <div className="pickHeading">
+                        <h2>Senin için</h2>
+                        <button
+                          onClick={() => {
+                            shelf.reset();
+                            shelf.back();
+                            go("library");
+                          }}
+                        >
+                          Tüm konular <ArrowRight />
+                        </button>
+                      </div>
+                      <div className="pickGrid">
+                        {shelf.picks.map((t) => (
+                          <button
+                            key={t.id}
+                            onClick={() => {
+                              go("library");
+                              shelf.open(t.id);
+                            }}
+                          >
+                            <span
+                              style={{
+                                background: swatches[t.subject][0],
+                                color: swatches[t.subject][1],
+                              }}
+                            >
+                              {subjects[t.subject]}
+                            </span>
+                            <strong>{t.title}</strong>
+                            <small>
+                              {s.practice.bookmarks.includes(t.id)
+                                ? "Kaydedildi · "
+                                : ""}
+                              {t.minutes} dk · {t.questions.length} soru
+                            </small>
+                          </button>
                         ))}
                       </div>
-                      <strong>{lesson.caption}</strong>
-                    </figure>
-                    <p>{exampleFor(s.index, prefs)}</p>
-                    <button className="primary" onClick={v.start}>
-                      {v.startText}
-                      <ArrowRight />
-                    </button>
-                  </>
-                ) : q ? (
-                  <>
-                    <h1>{v.prompt}</h1>
-                    {v.options.map((o, i) => (
-                      <button
-                        className={
-                          "option " +
-                          (choice === undefined
-                            ? ""
-                            : correct === i
-                              ? "right"
-                              : choice === i
-                                ? "wrong"
-                                : "")
-                        }
-                        disabled={choice !== undefined}
-                        key={o}
-                        onClick={() => s.answer(i)}
-                      >
-                        <span>{"ABC"[i]}</span>
-                        {o}
-                        {choice !== undefined && correct === i && <Check />}
-                      </button>
-                    ))}
-                    {choice !== undefined && (
-                      <div role="status">
-                        <p>
-                          <strong>
-                            {choice === correct
-                              ? "Doğru!"
-                              : "Doğru yanıt " + v.options[correct] + "."}
-                          </strong>{" "}
-                          {v.why}
-                        </p>
-                        <button className="primary" onClick={s.next}>
-                          {questionIndex === 2 ? "Sonucu gör" : "Sonraki soru"}
+                    </>
+                  )}
+                </section>
+              ) : (
+                <article lang={r.language} className={"study color" + s.index}>
+                  <p className="eyebrow">
+                    {q
+                      ? t("SORU 0", "QUESTION 0") +
+                        (questionIndex + 1) +
+                        " / " +
+                        String(lesson.questions.length).padStart(2, "0")
+                      : t("DERS 0", "LESSON 0") + (s.index + 1)}
+                  </p>
+                  <h1 tabIndex={-1} ref={current}>
+                    {q
+                      ? m.prompt
+                      : screen === "lesson"
+                        ? lesson.title
+                        : m.score}
+                  </h1>
+                  <Guide m={m} answer={s.answer} />
+                  {screen === "lesson" ? (
+                    <>
+                      {r.focus && (
+                        <div className="readerSteps">
+                          {t("Adım", "Step")} {m.step + 1} / 3
+                        </div>
+                      )}
+                      {m.intro && <p>{lesson.intro}</p>}
+                      {m.figure && (
+                        <figure>
+                          <div
+                            className="fraction"
+                            role="img"
+                            aria-label={m.desc}
+                          >
+                            {Array.from({ length: lesson.parts }, (_, i) => (
+                              <i
+                                key={i}
+                                className={i < lesson.filled ? "filled" : ""}
+                              />
+                            ))}
+                          </div>
+                          <figcaption>
+                            <strong>{lesson.caption}</strong>
+                            {r.descriptions && <p>{m.desc}</p>}
+                          </figcaption>
+                        </figure>
+                      )}
+                      {m.example && <p>{lesson.example}</p>}
+                      <div className="readerNext">
+                        {m.step > 0 && (
+                          <button onClick={m.back}>
+                            <ArrowLeft />
+                            {t("Önceki adım", "Previous step")}
+                          </button>
+                        )}
+                        <button
+                          className="primary"
+                          aria-keyshortcuts="Alt+Enter"
+                          onClick={m.forward}
+                        >
+                          {m.action}
                           <ArrowRight />
                         </button>
                       </div>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <h1>{v.result} / 3 doğru</h1>
-                    <p>
-                      {v.result === 3
-                        ? "Tüm soruları doğru yanıtladın."
-                        : "Dersi tekrar edebilir veya bir sonraki konuya geçebilirsin."}
-                    </p>
-                    <div className="flex gap-4 flex-wrap">
-                      <button
-                        className="primary"
-                        onClick={() => go("progress")}
-                      >
-                        {teacher ? "Önizleme sonuçları" : "İlerlemem"}
-                        <ArrowRight />
-                      </button>
-                      <button onClick={s.retry}>
-                        <RotateCcw /> Tekrar çöz
-                      </button>
-                    </div>
-                  </>
-                )}
-              </article>
-            )}
-          </Courses>
-        )}
+                    </>
+                  ) : q ? (
+                    <>
+                      {m.options.map((o, i) => (
+                        <button
+                          className={
+                            "option " +
+                            (choice === undefined
+                              ? ""
+                              : correct === i
+                                ? "right"
+                                : choice === i
+                                  ? "wrong"
+                                  : "")
+                          }
+                          aria-keyshortcuts={"Alt+" + (i + 1)}
+                          disabled={choice !== undefined}
+                          key={i}
+                          onClick={() => s.answer(i)}
+                        >
+                          <span>{"ABC"[i]}</span>
+                          {o}
+                          {choice !== undefined && correct === i && (
+                            <Check aria-label={t("Doğru", "Correct")} />
+                          )}
+                          {choice === i && i !== correct && (
+                            <b aria-label={t("Yanlış", "Incorrect")}>×</b>
+                          )}
+                        </button>
+                      ))}
+                      {choice !== undefined && (
+                        <div role="status" tabIndex={-1} ref={feedback}>
+                          <p>
+                            <strong>{m.answer}</strong> {m.why}
+                          </p>
+                          <button
+                            className="primary"
+                            aria-keyshortcuts="Alt+Enter"
+                            onClick={s.next}
+                          >
+                            {m.next}
+                            <ArrowRight />
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <p>{m.advice}</p>
+                      <div className="flex gap-4 flex-wrap">
+                        <button
+                          className="primary"
+                          onClick={() => go("progress")}
+                        >
+                          {teacher
+                            ? t("Önizleme sonuçları", "Preview results")
+                            : t("İlerlemem", "My progress")}
+                          <ArrowRight />
+                        </button>
+                        <button onClick={s.retry}>
+                          <RotateCcw />
+                          {t("Tekrar çöz", "Try again")}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </article>
+              )}
+            </Courses>
+          )}
+        </Suspense>
       </main>
     </div>
   );

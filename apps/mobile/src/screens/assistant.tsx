@@ -1,10 +1,10 @@
+import { Text } from "./type";
 import {
   Alert,
   Keyboard,
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
@@ -31,7 +31,11 @@ const api =
     : undefined);
 
 export function Assistant(
-  props: AssistantProps & { large: boolean; top: () => void },
+  props: AssistantProps & {
+    access: () => void;
+    large: boolean;
+    top: () => void;
+  },
 ) {
   const a = useAssistant(props, Storage, api);
   const { last, index, busy, coach } = a;
@@ -112,6 +116,7 @@ export function Assistant(
           </Text>
         </Pressable>
       </View>
+      {!a.history && button("SMS ve telefon", "access-open", props.access)}
       {!!a.error && (
         <Text accessibilityRole="alert" style={font(15)}>
           {a.error}

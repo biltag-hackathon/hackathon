@@ -2,7 +2,7 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 const files = (await readdir("out", { recursive: true })).filter(
-  (f) => (/\.(js|css|woff2)$/.test(f) && f !== "sw.js") || f === "index.html",
+  (f) => (/\.(js|css|woff2|jpg)$/.test(f) && f !== "sw.js") || f === "index.html",
 );
 const hash = createHash("sha256");
 for (const file of files) hash.update(await readFile("out/" + file));
@@ -20,7 +20,8 @@ self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return
  e.respondWith((async()=>{
  const cache=await caches.open(name)
- if(e.request.mode==='navigate')return fetch(e.request).catch(()=>cache.match('/'))
+ // A navigation must use the same release as its cached JS, even on a stalled connection.
+ if(e.request.mode==='navigate' && new URL(e.request.url).pathname==='/')return await cache.match('/')||fetch(e.request)
  return await cache.match(e.request)||fetch(e.request)
  })())
 })

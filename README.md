@@ -4,7 +4,7 @@
 
 ## İlk çalışan sürüm
 
-5. sınıf matematik için üç örnek ders ve dokuz soru var. Öğrenci, büyük yazıyı açabilir, bir kesir modelini inceleyebilir, test çözebilir ve açıklamalı yanıtları görebilir. Yarım kalan test o cihazda kalır. Öğrencinin kaydettiği okuma tercihleri profille eşitlenir. Eşitleme açıldığında her dersin en yüksek puanı paylaşılır.
+Mobil ve web uygulamasında [kütüphane ve oyun odası](#kütüphane-ve-oyun-odası) bulunur. Öğrenciler altı alandaki 27 konudan birini seçebilir, 57 açıklamalı soruyla çalışabilir ve üç eğitici oyun oynayabilir. Öğretmenler ana sayfada kendi sınıf ve ders sayılarını görür, ders oluşturup atayabilir. İlk kullanımda hayalî öğrenci kaydı veya hazır başarı puanı eklenmez.
 
 ### Öğrenci ve öğretmen hesapları
 
@@ -118,7 +118,7 @@ Yerel Supabase üzerinde [ders ve atama şemasını](supabase/migrations/2026121
 | Rol | Pilot senaryosu | Durum |
 |---|---|---|
 | Misafir | Hazır derse girer, soruyu çözer ve aynı cihazda devam eder. | Çalışıyor |
-| Öğrenci | Hesabıyla iki cihazda yalnızca kendi sonuçlarını görür. | Yerel Supabase ile çalışıyor |
+| Öğrenci | Kesir testlerinin en iyi puanlarını kendi cihazları arasında eşitler. | Yerel Supabase ile çalışıyor |
 | Öğretmen | Sınıf oluşturur, kod paylaşır, katılanları görür ve konuları sınıfa atar. | Yerel Supabase ile çalışıyor |
 
 Öğrenci hesabında **Asistan** sekmesi kesirler pilotunu açar. SMS ve arama geçitleri ayrı hizmet testleri gerektirir.
@@ -222,3 +222,257 @@ Dosya başına 8 MB, en fazla 100 sayfa veya slayt ve 90.000 karakter destekleni
 TXT, MD, yazılan notlar, önizleme ve testler cihazda işlenir. PDF, PPTX ve DOCX için belge servisine, kayıt ve atama için Supabase’e bağlantı gerekir. Onaylanan ders metinleri, bölüm referansları, hedef ve yönergeler sınıf izniyle paylaşılır. Öğrenciye özel seçimler cihazda hesaplanır. İlk başarılı eşitlemeden sonra etkin öğrenci oturumunda ders çevrimdışı açılabilir. Sesli okuma çevrimdışıyken yerel ses desteğine bağlıdır.
 
 **Testler.** `npm test`, `npm run test:api` ve `npm run test:materials` dönüşümü, dosya biçimlerini ve paylaşım izinlerini sınar. Web önizlemesi, Supabase ve FastAPI açıkken `npm run test:web-materials` ile öğrenci ve öğretmen akışını çalıştırın. `IOS_DEVICE=<simülatör-kimliği> npm run test:web-materials` aynı hesaplarla Expo Go ve Maestro akışlarını da çalıştırır.
+
+## Eğitim erişim asistanı
+
+Öğrenci hesabında **Asistan → SMS ve telefon** ekranını açın. İlk çevrimiçi eşitleme, hesaba ait geçmişi ve SMS kartlarını doğrulamak için gereken açık anahtarı indirir. **SMS provası → SMS’i doğrula** ile imzalı bir kartı açın. **Telefon provası** ile müsaitlik, soru, ipucu ve yanıt adımlarını deneyin. Provalar sunucuyu kullanır. Operatöre mesaj veya çağrı gitmez. İzzet’in modeli bağlanana kadar [access_reply](backend/access.py) kesirler için hazırlanmış üç konudan seviyeye göre içerik seçer.
+
+| Mod | Öğrencinin kullanabildikleri |
+|---|---|
+| İnternet | Soru, açıklama, prova, geçmiş ve planlama. Ekran açıkken veya kuyrukta işlem varken 30 saniyede bir eşitleme denenir. |
+| SMS | Önceden tanımlanmış geçide onayla SMS gönderme, imzalı yanıtı yapıştırma ve test çözme. Öğrencide hücresel SMS hizmeti, geçitte internet gerekir. |
+| Çevrimdışı | Kayıtlı kartları ve dersleri okuma, yeni soru ve yanıtları cihazda bekletme. İnternet moduna dönünce en fazla 30 bekleyen işlem eşitlenir. |
+
+Web’de IndexedDB, mobilde SQLite son 80 etkinliği hesaba göre saklar. Sunucuda geçmiş, kuyruk, görüşme kayıtları (metin) ve imza anahtarı aynı kalıcı SQLite dosyasındadır. `ACCESS_DB` ile dosya konumu değiştirilebilir. API ve gönderim işlemi aynı dosyayı kullanmalıdır. Dosyayı depoya veya herkese açık dizine koymayın. Anahtarı değiştirdikten sonra cihazları yeniden eşitleyin. SMS içeriği imzalıdır, şifrelenmez. Pilot için sadece örnek veri kullanın.
+
+**Yerel deneme.** `npm ci`, `npm run db:setup`, ardından ayrı terminallerde `npm run api`, `npm run build:web && npm run preview` ve `npm run mobile` çalıştırın. Sunucu Supabase öğrenci oturumunu doğrular. `SUPABASE_URL` ve `SUPABASE_PUBLISHABLE_KEY` yoksa yerelde web uygulamasının `.env.local` değerlerini kullanır. Cihazda erişilebilir API adresini `EXPO_PUBLIC_API_URL`, web’de `NEXT_PUBLIC_API_URL` ile belirleyin. `npm test`, `npm run test:api` ve `npm run test:web-access` ile kontrol edin. Son komuta `IOS_DEVICE=<simülatör-kimliği>` eklemek [Maestro akışını](tests/ios-access.yaml) da çalıştırır.
+
+### İzinli test hatları
+
+Canlı iletişim varsayılan olarak kapalıdır. Yalnızca doğrulanmış test hattını ve alınmış onayları sunucuda, depo dışında, dosya izinleri `0600` olan bir JSON listesine kaydedin. `ACCESS_PILOTS` bu dosyanın tam yoludur. Her öğrenciye tek bir ayrı hat tanımlayın. Örnek değerler gönderime kapalıdır.
+
+```json
+[{
+  "owner": "<Supabase öğrenci kimliği>",
+  "number": "+905XXXXXXXXX",
+  "verified": false,
+  "studentConsent": false,
+  "guardianConsent": false,
+  "sms": false,
+  "call": false,
+  "pin": "<tuz:özet>"
+}]
+```
+
+Öğrenci ve veli onayı ile hat doğrulaması ayrı ayrı kaydedilir. Yalnızca izin verilen kanalı etkinleştirin. Görüşme için `cd backend && uv run python channels.py pin` komutuyla dört haneli kodun tuzlu özetini üretin. Sağlayıcı sırlarını yalnızca sunucu ortamında tutun. HTTPS üzerinden yalnızca gerekli webhook yollarını yayımlayın. Yerel demo API’sinin tamamını dışarı açmayın.
+
+### Android SMS geçidi
+
+1. Ekibin ayrı SIM kartlı Android cihazına [SMS Gateway for Android](https://docs.sms-gate.app/) kurun. Cloud Server için `GATEWAY_USER`, `GATEWAY_PASSWORD`, `GATEWAY_DEVICE`, `GATEWAY_NUMBER` (+90 ve 10 rakam), `GATEWAY_SIGNING_KEY` ve planlı gönderimler için `GATEWAY_SIM` (varsayılan 1) tanımlayın.
+2. [Webhook ayarlarında](https://docs.sms-gate.app/features/webhooks/) toplu gönderimi kapalı tutun. `sms:received`, `sms:sent`, `sms:delivered`, `sms:failed`, `sms:cancelled` olaylarını HTTPS ile `POST /webhooks/sms` yoluna yönlendirin. Cihaz kimliği, imza ve beş dakikalık zaman aralığı kontrol edilir. [Yanıt gönderiminde](https://docs.sms-gate.app/features/sending-messages/) mesajın geldiği SIM seçilir.
+3. Tuşlu telefondan PAYDA, DENK, KARŞILAŞTIR veya SORU yazılabilir. Son soruya A, B veya C ile yanıt verilir. DUR, SMS kanalını ve bekleyen planlarını kapatır. Öğrencinin EşitAI uygulaması mesaj kimliğini de ekler. Uzun veya Türkçe karakter içeren iletiler birden fazla SMS ücreti doğurabilir.
+
+**Öğrenci telefonu.** Standart uygulama ve Expo Go sistem mesaj ekranını açar. Yanıt uygulamaya yapıştırılır. Web’de gönderim, cihazda SMS bağlantılarını açan bir uygulama gerektirir. Özel Android denemesi için ayrı bir çalışma kopyasında `cd apps/mobile && ESITAI_SMS_PILOT=1 npx expo run:android` ile debug derlemesi oluşturun. Expo paket adı isterse deneme için `org.esitai.pilot` kullanılabilir. SMS modunda öğrenci izin verirse ekran açıkken yalnızca kayıtlı geçitten gelen kartlar işlenir. İmza doğrulanmadan kart oluşturulmaz. Doğrudan gönderim ayrıca onay gerektirir. Gelen kutusu geçmişi okunmaz. [Google Play SMS politikası](https://support.google.com/googleplay/android-developer/answer/10208820?hl=tr) ve fiziksel cihaz uygunluğu henüz doğrulanmadı.
+
+### Twilio Voice ve gönderim kuyruğu
+
+`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` ve `PUBLIC_BASE_URL` (örneğin `https://pilot.example.org`) sunucuda tanımlanır. Numaraya gelen çağrıların adresi `POST /webhooks/voice` olur. Ters vekil, [imza doğrulaması](https://www.twilio.com/docs/usage/webhooks/webhooks-security) için dış URL’yi, yolu ve sorgu dizisini korumalıdır. [Türkçe ses ve tuş akışı](https://www.twilio.com/docs/voice/twiml/gather) önce uygunluğu sorar. 1 ile başla, 2 ile bir saat ertele, 9 ile aramaları kapat. PIN tuşlandıktan sonra sorular başlar. 4 ipucu verir.
+
+Yalnızca ücretli pilot onaylandığında API ve gönderim sürecinde `ACCESS_LIVE=1` ayarlayın. `backend` dizininde `uv run python channels.py worker` zamanı gelen SMS ve [aramaları](https://www.twilio.com/docs/voice/api/call-resource) işler. `once` komutu da gerçek bir işlem gönderebilir. Öğrenci başına son 24 saatte en fazla 25 SMS işi ve 3 arama işi oluşturulur. Bu sınır SMS parça sayısını kapsamaz. Planlar tek seferliktir. Gönderimden önce izinler tekrar kontrol edilir, 15 dakikadan fazla geciken işler iptal edilir. Durumu belirsiz işleri tekrar göndermeden önce sağlayıcı kayıtlarını inceleyin. Fiziksel SIM, operatör teslimi ve gerçek +90 hatta Türkçe ses kalitesi saha denemesi bekliyor.
+
+## Cihazsız eğitim ve çalışma kitapçıkları
+
+Öğrencinin evde telefona, bilgisayara veya internete ihtiyacı yoktur. Öğretmen sınıfta [iki sayfalık A4 kitapçığı](output/pdf/EsitAI-ornek-kitapcik.pdf) yazdırır. Örnek PDF yalnızca tanıtım içindir. Gerçek çalışmalar için uygulamadan her öğrenciye ayrı kodlu bir kitapçık oluşturun.
+
+1. Öğretmen hesabında **Sınıflarım → Çalışma kitapçıkları** bölümüne girin. Sınıftan bir öğrenci seçin veya **Hesabı olmayan öğrenci ekle** ile yalnızca bu sınıfta kullanılan bir takma ad oluşturun. Takma adla yapılan çalışmalar ayrı bir kayıtta kalır.
+2. Paylaşılan bilgi haritası varsa öğretmen değerlendirmesi veya paylaşılan özet ilk konu sırasını belirler. Paylaşım yoksa hazır kesirler paketiyle başlanır. Her hafta üç konu ve her konu için iki soru vardır. Günlere dokunarak konuları değiştirebilirsiniz.
+3. **Taslağı incele** ile kısa anlatımları, çözümlü örnekleri ve cevap anahtarını kontrol edin. **Kitapçığı onayla** ile haftayı sabitleyin. Web’de **PDF indir**, mobilde **PDF paylaş** ile yazdırılabilir kopyayı alın. Öğretmen anahtarı ve öğrenci kimliği PDF’ye yazılmaz. Öğrenci adını kendisi ekleyebilir.
+4. Öğrenci her soruda tek kutuyu tamamen boyar veya sağdaki alana seçenek numarasını yazar. İkinci sayfanın dört siyah köşesi ve üst kodu görünürken fotoğrafını çekin. **Fotoğraf seç** ile galeriden veya dosyadan ekleyin. **Fotoğrafı oku** işlemi görüntüyü analiz sunucusuna gönderir.
+5. Fotoğraf ve önerileri karşılaştırın. Hatalı seçimleri düzeltin ve cevapsız sorularda **Boş** seçin. Fotoğraf olmadan da elle giriş yapılabilir. Altı satırın tamamını kontrol ettikten sonra **Sonuçları doğrula** ile haftayı kapatın. Bir sonraki taslak otomatik hazırlanır. Her baskı haftası için yeniden öğretmen onayı gerekir.
+
+### Yanıtların okunması ve öğrenci geçmişi
+
+[Tarama servisi](backend/paper.py) öğretmen oturumu ister. JPEG veya PNG kabul eder. Sunucuda sınır 5 MB ve 12 milyon pikseldir. Köşelerden perspektifi düzeltir ve kodu kontrol eder. Farklı bir kitapçığın kodu okunursa fotoğrafı değiştirmeniz gerekir. Çift işaret, boş kutu ve belirsiz rakam kararını öğretmene bırakır. Rakam tanıma, 1, 2 ve 3 için şekil karşılaştırmasına dayanır. Serbest metin ya da işlem basamakları değerlendirilmez. Basılı sayfalar ve gerçek öğrenci el yazılarıyla doğruluk ölçümü henüz yapılmadı.
+
+Sunucu fotoğrafı bellekte işler. Supabase’e yalnızca onaylı kitapçık, seçilen cevaplar ve zaman bilgileri yazılır. Kayıtlı öğrenciler son sonuçları **Profilim → Basılı çalışmalarım** bölümünde, beceri değişimini **İlerlemem → Bilgi haritam** bölümünde görür. Boş yanıtlar yanlış sayılmaz. Her iki sorusu doğru olan konuların önceliği azalır. Yeni haftanın seçiminde hatalar ve ön koşullar öne çıkar. Takma adla açılan kâğıt kayıtlarının geçmişini yalnızca sınıfın öğretmeni görür.
+
+| Çevrimdışı kullanılabilir | Bağlantı gerektirir |
+|---|---|
+| Daha önce eşitlenen açık kitapçığı koduyla bulma, PDF’yi tekrar üretme, cevap fotoğrafını cihazda saklama ve kayıtlı öğrenci sonuçlarını görme | Sınıf listesini alma, yeni kayıt, haftayı onaylama, fotoğraf analizi, sonuç doğrulama ve cihazlar arasında eşitleme |
+
+Web’de ilk başarılı yüklemeden sonra IndexedDB, mobilde SQLite kullanılır. Fotoğraf, seçildiği cihazda öğretmen ve kitapçık kimliğine göre tutulur. Aynı cihazdan doğrulama veya **Kaldır** işlemi yerel kopyayı temizler. Galerideki asıl fotoğrafı etkilemez. Henüz doğrulanmamış seçimler ekran kapanınca kaybolabilir.
+
+### Kitapçık kurulumu ve testleri
+
+[Veritabanı değişikliğini](supabase/migrations/20261219170000_booklets.sql) yerel Supabase’de `npx supabase migration up --local` ile uygulayın. `npm ci` ve `npm run api` ile bağımlılıkları kurup servisi başlatın. API adresi erişim asistanıyla aynıdır. PDF, cihazdaki [Manrope yazı tipi alt kümesiyle](packages/shared/Manrope-OFL.txt) üretilir.
+
+- `npm run check`, `npm test`, `npm run test:api` ve `npm run test:booklets` ile kişiselleştirme, tarama, sınıf yetkileri ve eşzamanlı doğrulama kontrol edilir.
+- Web önizlemesi ve API açıkken `npm run test:web-booklets` gerçek PDF’yi Poppler içindeki `pdftoppm` ile görüntüye dönüştürür. Örnek işaretler ekleyip fotoğraf kaydından öğrenci profiline kadar akışı sınar. Önce `npm run build:web` çalıştırın.
+- [iOS Maestro akışı](tests/ios-booklets.yaml) bir sınıfı ve bir öğrencisi olan deneme öğretmeniyle taslak, onay ve sistem paylaşım ekranını sınar. `EMAIL` ve `PASSWORD` değerlerini Maestro ortamına test hesabından verin.
+
+## Erişilebilir eğitim
+
+Üst çubuktaki **Erişilebilirlik** simgesi kesir derslerinin ve testlerinin ayarlarını açar. Misafirler de kullanabilir. Seçimler anında uygulanır. **Varsayılana dön** yalnızca görünüm, anlatım ve dil tercihlerini sıfırlar. Ders sonuçları korunur.
+
+| Tercih | Etkisi |
+|---|---|
+| Büyük yazı ve geniş satır aralığı | Yazıları büyütür, metin satırlarının arasını açar. |
+| Kolay okuma | Daha kısa cümleler, aralıklı yazı ve açık renkli okuma zemini sunar. |
+| Yüksek kontrast | Ders ekranında siyah ve beyaz yüzeyler ile belirgin kenarlıklar kullanır. Kesirlerde dolu bölümler noktayla, doğru ve yanlış yanıtlar farklı simgelerle de belirtilir. |
+| Sade görünüm | Anlatımı, şekli ve örneği ayrı adımlara böler. Geri dönmek mümkündür. |
+| Hafif görünüm | Kapak ve ders kartlarındaki süs görsellerini çizmez. Öğretici kesir şekli korunur. |
+| Büyük düğmeler | Ders ve test düğmelerinin dokunma alanlarını genişletir. |
+| Görsel betimleme | Boyanan ve boş kalan parça sayılarını metin olarak gösterir. Ekran okuyucu için açıklama her zaman vardır. |
+| Altyazı ve yavaş anlatım | Okunan cümleyi ve sıra numarasını gösterir. Okuma hızı azaltılabilir. |
+| Ders dili | Üç hazır ders, örnekler, dokuz soru, çözüm açıklamaları ve okuma araçları Türkçe veya İngilizce kullanılabilir. Genel menüler ve diğer modüller Türkçedir. |
+
+### Sesli okuma ve gezinme
+
+**Sesli oku** ders, soru, seçenekler, geri bildirim veya sonuç için o anki içeriği okur. **Önceki cümle**, **Sonraki cümle** ve **Durdur** ile yönetilir. **Anlatım metni** ses olmadan da kullanılabilir. Altyazılar bu anlatıma eşlik eder. Video veya canlı konuşma çözümlemesi yapılmaz. Çevrimdışı ses için cihazda seçilen dile uygun ses bulunmalıdır. Web’de ilk yükleme ve çevrimdışı önbelleğin hazırlanması gerekir.
+
+Web’de Tab ile odak değişir, Enter ile düğme seçilir, Escape ayarları kapatır. Alt + L okumayı başlatır veya durdurur. Alt + 1, 2, 3 testte sırasıyla A, B, C seçeneklerini işaretler. Alt + Enter sonraki adıma geçer. Cihazın sesle denetim özelliği açıksa düğme adlarıyla işlem yapılabilir. Uygulama mikrofonu dinlemez.
+
+Kayıtlı öğrenci profilinde büyük yazı, geniş satır aralığı ve sade görünüm eşitlenir. Diğer seçimler cihazda hesaba göre, web’de IndexedDB ve mobilde SQLite içinde saklanır. Misafir ayarları ayrıdır. Tanı bilgisi istenmez.
+
+### Erişilebilirlik testleri
+
+- `npm run check` ve `npm test` ile tipleri, iki dilde yanıt sırasını, eski kayıtların okunmasını ve tercihlerin kalıcılığını kontrol edin.
+- `npm run build:web` sonrasında `npm run preview` açıkken `npm run test:web-reader` çalıştırın. Test, axe-core ile ana ekran, ayarlar, ders, test, geri bildirim ve sonuç ekranlarını tarar. Klavye, 320 piksele kadar dar görünüm, çevrimdışı dil değişimi ve benzetilmiş ses olaylarıyla altyazı geçişlerini de sınar. `npm run test:web-profile` ilk profil oluşturulurken eşitlenen tercihleri kontrol eder.
+- iOS simülatöründe Expo Go ile [okuma ayarları ve iki dilli test](tests/ios-reader.yaml) için bir öğrenci deneme hesabının EMAIL ve PASSWORD değerlerini Maestro’ya verin. [Sesli anlatım kontrolünü](tests/ios-narration.yaml) misafir ana ekranından çalıştırın.
+- Fiziksel cihazlarda VoiceOver ve TalkBack ile odak sırasını, sesle denetimi, sistem yazı boyutunu ve internet kapalıyken Türkçe ve İngilizce sesleri deneyin. Otomatik testler tam erişilebilirlik uygunluğu belgesi sağlamaz.
+
+## Öğretmen paneli ve Eşitsizlik Radarı
+
+Öğretmen hesabında **Panel** sekmesini açın ve sınıf seçin. **Sınıf yönetimi** üzerinden sınıf oluşturabilir, katılım kodunu ve üyeleri görebilir, basılı kitapçık hazırlayabilirsiniz. **Ders ve atama** mevcut ders düzenleyicisini açar. Öğretmenin kendi deneme puanları sınıf istatistiklerine katılmaz.
+
+| Bölüm | Kullanım |
+|---|---|
+| Genel bakış | En iyi kesir testi sonuçlarını, doğrulanmış kitapçıkları, ortak tekrar konularını ve öğretim yöntemlerini inceleyin. |
+| Eşitsizlik Radarı | Cihaz ve bağlantı kısıtlarını, okuma tercihlerini ve aynı ders için erişim gruplarının sonuçlarını görün. **Yalnızca bildirilen ihtiyaçlar** sıfır sayılı satırları gizler. |
+| Öğrenciler | İsimle arayın veya destek ve basılı çalışma filtrelerini kullanın. Bir kaydı açarak izinli sonuçları, becerileri, kitapçık geçmişini ve önerileri görün. |
+| Not ve ödev | Sınıfa özel not tutun, önerilen konuyu değiştirin veya örnek hazırlayın. Taslağı inceleyip **Ödevi yayımla** ile sınıf adını kontrol ederek atayın. |
+
+### Öğrenci izni ve veri kapsamı
+
+Öğrenci **Profilim** bölümünden çalışma planını bir sınıfla paylaştıktan sonra **İlerlemem → Radar paylaşımı** altında ayrıca izin verebilir. Plan ve bilgi haritası paylaşımları radar iznini açmaz. Radar özeti öğrenci adıyla yalnızca seçili sınıfın öğretmenine gider.
+
+- Öğrenci eşitlenen en iyi test puanlarını, cihaz ve internet bilgisini, üç okuma tercihini ve bu cihazdaki tamamlanmış yöntem kontrollerinin toplamlarını ayrı ayrı seçer. Sohbet metinleri, tek tek asistan yanıtları ve ilgi alanları gönderilmez.
+- **Radar özetini güncelle** yeni bir anlık görüntü gönderir. Test puanları art arda paylaşıldığında son iki paylaşım karşılaştırılır. Güncellemede kaldırılan alanlar ve artık paylaşılmayan önceki puanlar silinir.
+- **Radar paylaşımını kaldır** işlemi, plan paylaşımının başka sınıfa taşınması veya sınıftan ayrılma radar özetini siler. Öğretmen, değişikliği sonraki başarılı yenilemede görür. Ayrı izinli bilgi haritası ve öğretmenin kendi sınıfında oluşturduğu kitapçık kayıtlarının erişim kuralları değişmez.
+- Hesapsız öğrenciler sınıfın kâğıt kayıtlarıyla görünür. Cihazları ve internetleri hakkında varsayım yapılmaz. Öğretmen, doğruladığı kitapçıkların haftalık sonuçlarını izleyebilir.
+
+### Grafiklerin ve önerilerin yorumu
+
+Dijital testlerde payda, ilgili sonucu paylaşan öğrenci sayısının üç katıdır. Gerçek sıfır puan hesaba girer. Eksik veri **Veri yok** olarak görünür. Basılı çalışmalarda boşlar dışarıda tutulur. Beceri bazında öncelik öğretmenin gözden geçirdiği veya öğrencinin paylaştığı bilgi haritasındadır. Bilinmeyen becerilerde son doğrulanmış ve yanıtlanmış kitapçık soruları kullanılır.
+
+Radarın erişim grupları yalnızca aynı dersin puanını ve erişimini paylaşan öğrencileri kapsar. Düzenli interneti olmayanlar, ortak cihaz kullananlar veya akıllı telefon, tablet ya da bilgisayar erişimi bildirmeyenler kısıtlı gruptadır. Bir öğrenci birkaç ihtiyaç satırında yer alabilir. Toplam erişim kısıtı sayısında bir kez sayılır. Pilot karşılaştırma eşiği grup başına üç öğrencidir. Yüzde puan farkı neden sonuç ilişkisi göstermez.
+
+Yöntem grafiği aynı anlatımdan önce ve sonra iki sorusu da tamamlanan kontrolleri karşılaştırır. Bir öğrenci birden fazla kontrol yapabilir. [Ortak analiz kodu](packages/shared/src/radar.ts) tekrar, erişim ve materyal önerilerini yerelde hesaplar. **Örnek hazırla** genel asistanın mevcut servisinden yalnızca konu, seviye ve yöntem ile örnek ister. Bağlantı kesilirse hazır içerik kullanılır. Temel’in modeli bağlanana kadar içerik **Hazır içerik** olarak işaretlenir.
+
+### Panelde çevrimdışı çalışma ve testler
+
+Panel açıkken 30 saniyede bir yenileme denenir. Web’de IndexedDB, mobilde SQLite son eşitleme zamanını ve isim içermeyen sınıf istatistiklerini saklar. Bağlantı yokken kayıtlı özet eski olabilir. Sınıf seçimi, ihtiyaç filtresi, yerel örnekler, özel not ve ödev taslağı çevrimdışı çalışır. Bireysel raporlar için bağlantı gerekir. Özel notlar ve taslaklar hesap ve sınıf bazında bu cihazda kalır. Notlara kişisel bilgi yazmayın. Bağlantı dönünce taslak kendiliğinden yayımlanmaz.
+
+Ödev bir ders olarak yalnızca seçili sınıfın **Atanan dersler** bölümüne gider. Aynı taslak tekrarlanırsa ikinci bir ders oluşturulmaz. Kâğıt kayıtları için basılı çalışma dağıtılır. Panelden SMS gönderilmez.
+
+[Panel şemasını](supabase/migrations/20261219180000_radar.sql) yerel Supabase’e `npx supabase migration up --local` ile uygulayın. `npm run check`, `npm test` ve `npm run test:radar` analizi, paylaşımı, yetki sınırlarını ve ödev tekrarlarını sınar. Web önizlemesi, Supabase ve API açıkken `npm run test:web-radar` ile uçtan uca akışı çalıştırın. iOS simülatörü için [öğretmen](tests/ios-radar.yaml) ve [öğrenci](tests/ios-radar-share.yaml) Maestro senaryoları bulunur. Öğretmen senaryosunda 5A sınıfında pay ve payda testinden 2/3 paylaşan bir öğrenci, öğrenci senaryosunda ise planı paylaşılan bir sınıf ve deneme hesabı gerekir.
+
+## Sanal laboratuvar
+
+Mobilde ve web’de **Lab** sekmesini açın. Misafir olarak da dört temel deneyi yapabilirsiniz. Önce bir tahminde bulunun. İlk ölçümü alın ve **Değiştir** etiketli ayarı değiştirin. İkinci ölçümü alıp sonuçları karşılaştırın. Son soruyu yanıtlayınca iki sorunun puanlarını, yanıtların gerekçelerini ve varsa ölçüm hatalarını görebilirsiniz. İki sorudan genel bir başarı düzeyi çıkarılmaz.
+
+### Karışım atölyesi
+
+**Lab → Karışım atölyesi** ile misafir olarak da çalışabilirsiniz. Altı rafta [36 malzeme](packages/shared/src/workshop.ts) var. Bir malzeme seçin, miktarını ayarlayın ve **Ekle** düğmesine basın. En az iki farklı malzeme ekledikten sonra **Karıştır** ile sonucu inceleyin. Aynı kabı [2D çizimde](packages/shared/src/workshop-art.ts) veya [döndürülebilir 3D sahnede](packages/shared/src/workshop-scene.tsx) görebilirsiniz.
+
+- **Ölçüm** için boş kabın 82,40 g kütlesini **Dara al** ile sıfırlayın. Terazi 0,01 g adımlı, pipet 0,05 mL doz verebilir. Mezür eklenen sıvıların hacmini gösterir. Kap sınırı için her 1 g katı yaklaşık 1 mL yer kaplar.
+- **Araçlar** bölümünde mıknatıs demiri, süzgeç iri taneleri ayırır. Kronometreyle yağın ayrılmasını izleyin. Büyüteç görünen parçaları açıklar. pH kâğıdı nitel bir ipucu verir. Şafak damlasının rengini su banyosunda değiştirip termometreden sıcaklığı okuyun.
+- **Hayal** rafındaki Yıldız tozu ile Ay iksirini karıştırın. Sınıfı bilinmeyenler ve 1–6. sınıflar köpük bıyıklı bir bulut, 7–12. sınıflar renkli bir enerji dalgası görür. Profildeki sınıf düzeyi yaş için yaklaşık bir ölçüttür. Hareketi azaltma açıkken son kare gösterilir.
+- **Görevler** altı alıştırma sunar. **Cevabı gör** açıklamayı açar. **Tekrar dene** kabı temizleyip görevi korur. **Geri al** son işlemi kaldırır. Görev değiştirmeden önce kaydetmek istediğiniz karışımı **Deftere ekle** ile saklayın.
+- **Çevrimdışı kullanım** için web uygulamasını ilk kez internet varken açın. Atölye taslağı ve elle kaydedilen son 12 karışım cihazda hesaplara göre ayrı tutulur. Karışımlar sınıfa gönderilmez.
+
+Etkileşimler eğitim amaçlı basitleştirilmiş kurallara dayanır. Renkler, yoğunluklar ve bekleme süreleri temsilidir. Model gerçek kimyasal tepkimeleri veya tehlikeleri öngörmez. Denemeler sanal ortamda kalmalıdır.
+
+### Deneyler ve ölçümler
+
+| Deney | Temel görev | İndirilen ek görev | Model |
+|---|---|---|---|
+| Serbest düşüş | Yüksekliği değiştir | Dünya ve Ay’ı karşılaştır | Durgun başlangıç ve hava direnci olmadan süre √(2h/g) saniye |
+| Renkli çözelti | Çözeltinin son hacmini değiştir | Boya miktarını değiştir | Boya kütlesi / son hacim (g/L) |
+| Yaprak ve ışık | Işık düzeyini değiştir | Eş yaprak sayısını değiştir | 10 × yaprak sayısı × ışık yüzdesi / (25 + ışık yüzdesi). Yalnızca temsili bir gösterge |
+| Basit devre | Direnci değiştir | Gerilimi değiştir | Kapalı anahtarda akım = gerilim / direnç (A). Açık anahtarda 0 A |
+
+Ayarlar [ortak hesaplama koduna](packages/shared/src/lab.ts) bağlıdır. Desteklenen cihazlarda 3D sahne otomatik açılır. Deneyi yatay sürükleyerek veya yön düğmeleriyle döndürebilirsiniz. **Çizime dön** ile 2D görünüme geçebilirsiniz. Hafif görünümde çizim kullanılır. Hareketi azaltma tercihi deney animasyonlarını kapatır.
+
+### Deney defteri ve paylaşım
+
+Temel deneyler uygulama paketinde gelir. Web’de önce siteyi çevrimiçi açıp önbelleğin kurulmasını bekleyin. **4 ek görev indir** ile ikinci değişkenleri inceleyen görevleri bir kez indirin. Ölçümler, sorular ve cihaz ipuçları bundan sonra bağlantısız da çalışır. Expo Go geliştirme oturumunu ilk açarken Metro bağlantısı gerekir.
+
+Yarım kalan her görev ve son 24 sonuç web’de IndexedDB, mobilde SQLite içinde kullanıcıya göre ayrı tutulur. Misafirler aynı cihazdaki misafir defterini kullanır. **Bu cihazda kayıtlı** yazısı göründükten sonra çıkabilirsiniz. **Deney defterim** ile geçmiş sonuçları inceleyebilirsiniz.
+
+Öğrenci internet varken bir sonuçtan sınıf seçip **Öğretmenimle paylaş** düğmesine basabilir. Öğretmen **Sınıf deneyleri** bölümünde öğrencinin adını, görevi, ölçüm çiftini, iki sorunun doğru veya yanlış olduğunu ve paylaşım tarihini görür. Aynı sınıfta aynı görevi tekrar göndermek önceki paylaşımı günceller. **Paylaşımlarım → Paylaşımı kaldır** ile erişim kaldırılır. Öğretmen yenileyince değişikliği görür. Defter ve hata geçmişi cihazda kalır.
+
+**İpucu al** cihazdaki açıklamayı hemen gösterir. Bağlantı varsa [rehber servisine](backend/lab.py) yalnızca deney kimliği ve değiştirilen ayarın sıra numarası gönderilir. Temel’in modeli bağlanana kadar çevrimiçi yanıtlar **Hazır rehber** etiketiyle gelir.
+
+### Laboratuvar testleri
+
+Bağımlılıkları `npm ci` ile kurun. Yerel Supabase açıkken [paylaşım şemasını](supabase/migrations/20261219190000_labs.sql) `npx supabase migration up --local` ile uygulayın. Paket ve ipucu servisi için `npm run api` çalıştırın. Özel API adresi için web’de `NEXT_PUBLIC_API_URL`, mobilde `EXPO_PUBLIC_API_URL` kullanın.
+
+- `npm run check`, `npm test` ve `npm run test:api` iki istemcinin tiplerini, ölçümleri, hata açıklamalarını ve servis yanıtlarını kontrol eder.
+- `npm run test:labs` yerel Supabase üzerinde sınıf üyeliğini, okuma yetkilerini ve paylaşımı geri çekmeyi sınar.
+- `npm run build:web` ve `npm run preview` sonrasında ayrı terminalde `npm run test:web-lab` ile çevrimdışı açılış, 3B görünüm, ek görevler ve öğretmen paylaşımını sınayın. Atölyenin altı görevini, çevrimdışı kaydı ve görünüm değişimini [atölye testiyle](tests/web-workshop.mjs) çalıştırmak için `npm run test:web-workshop` kullanın.
+- iOS simülatöründe Expo Go açıkken misafir hesabında, Hafif görünüm kapalıyken ve yarım kalmış serbest düşüş görevi yokken `maestro test tests/ios-lab.yaml` ile ölçüm ve defter akışını çalıştırın.
+
+## Test ve optimizasyon
+
+Mobil ve web aynı [ders görsellerini](packages/shared/src/art.ts) kullanır. Ana ekranda devam eden dersin adı ve ünite ilerlemesi görünür. Öğrenciye henüz ders atanmamışsa hazır dersler önce gelir. Öğretmenin oluşturma ve atama araçları üstte kalır. Büyük yazıda gezinme alanı birden fazla satıra ayrılabilir.
+
+### Yerel doğrulama
+
+Yerel Supabase, API ve web önizlemesi gerekir. Testler örnek öğrenci ve öğretmen hesapları oluşturur. Proje kökünde `npm ci` ve `npm run db:setup` çalıştırın. API’yi `npm run api` ile, ayrı terminalde statik web sürümünü `npm run build:web && npm run preview` ile açın. Geliştirme sunucusunda çevrimdışı önbellek kurulmaz.
+
+| Kapsam | Nasıl çalıştırılır | Son yerel sonuç |
+|---|---|---|
+| Mobil ve web tip denetimi | `npm run check` | Geçti |
+| Ortak hesaplamalar ve eşitleme | `npm test` | 50 geçti |
+| FastAPI, içerik, SMS ve arama benzetimleri | `npm run test:api` | 22 geçti |
+| Yetki ve veri akışları | Aşağıdaki ilk döngü | 9 komut geçti |
+| Chrome, öğrenci ve öğretmen | Aşağıdaki ikinci döngü | 19 komut geçti |
+
+```sh
+for test in accounts classes courses profiles maps materials booklets radar labs
+do
+  npm run "test:$test" || exit 1
+done
+
+for test in web web-accounts web-classes web-courses web-profile web-assistant web-map web-evaluation web-materials web-access web-booklets web-reader web-radar web-lab web-studio web-workshop web-network web-screens web-shared-device
+do
+  npm run "test:$test" || exit 1
+done
+```
+
+[Arayüz testi](tests/web-screens.mjs) öğrenci ve öğretmenin 15 sekmesini normal yazı, büyük yazı ve büyük yazıyla birlikte yüksek kontrast, sade görünüm ve büyük düğmeler açıkken sınar. Misafir ekranları, formlar ve ayarlarla birlikte 55 görünümü 320–1440 piksel arasında 16 genişlikte kontrol eder. İçerik açıldığında taşmaları, menü hizasını, 44 × 44 pikselden küçük düğmeleri ve koyu zeminde kaybolan rol etiketlerini denetler. Her görünümü 320 pikselde axe ile WCAG 2.0 ve 2.1 A ve AA kuralları açısından tarar. [Okuyucu testi](tests/web-reader.mjs) klavye, odak, açıklama ve dil seçeneklerini tamamlar. Otomatik taramaya ek olarak gerçek kullanıcılarla ekran okuyucu ve dokunma testi yapılacak.
+
+### Ağ ve eşitleme ölçümleri
+
+[Bağlantı testi](tests/web-network.mjs) Chrome’da 390 × 844 piksellik bir sayfa açar. İndirme hızı 2 Mbit/sn, gecikme 150 ms olarak ayarlanır. Misafir ana ekranında ilk ders düğmesi görünene kadar yüklenen sıkıştırılmamış JS boyutu yaklaşık 927 kB olarak ölçüldü. Laboratuvar, panel ve diğer ikincil ekranların kodu açıldıklarında çalışır. Web önbelleği çevrimdışı kullanım için bu dosyaları önceden indirir. Toplam indirme miktarı ve ilk ekrandaki JS miktarı farklı ölçümlerdir.
+
+İlk açılış iki sürümde de yaklaşık 1,9 saniye sürdü. Son yerel ölçümde önbellek hazırken yeniden açılıştan ilk ders içeriğine kadar 105 ms geçti. Bunlar tek makinedeki denemelerdir. İnternet kapatıldıktan sonra 3B deney de açıldı. Önbellekte yalnızca uygulamanın ana sayfası ve statik dosyalar bulunur.
+
+[Periyodik sorgular](packages/shared/src/polling.ts) arka planda durur. Tarayıcı çevrimdışı olduğunu bildirirse periyodik sorgular da bekler. Önceki eşitleme bitmeden test tamamlanırsa [puan kaydı](packages/shared/src/index.ts) hemen ardından en iyi sonuçlarla bir kez daha denenir. [Ortak cihaz senaryosu](tests/web-shared-device.mjs) ilk öğrencinin SMS ve deney taslaklarının misafire veya ikinci öğrenciye görünmediğini, ilk öğrenci geri döndüğünde taslakların korunduğunu doğrular.
+
+### Mobil testler ve kalan kontroller
+
+- iOS simülatöründe [erişilebilirlik](tests/ios-reader.yaml), [deney defteri](tests/ios-lab.yaml), [imzalı SMS içe aktarma ve görüşme provası](tests/ios-access.yaml) geçti. SMS testi sanal bir kart kullandı.
+- Android 13 emülatöründe ayrı test kopyası için paket kimliği `org.esitai.stage15` seçildi. Standart bağımsız sürümde SMS okuma ve gönderme izni bulunmadığı doğrulandı. Temiz kurulumda uçak modunu açıp Wi-Fi’ı kapatın. `maestro test tests/android-offline.yaml` ile ilk açılış, yarım testten devam, puan, erişilebilirlik ve deney akışını çalıştırın.
+- Ayrı SMS pilotu için test sürümünü `ESITAI_SMS_PILOT=1` ile debug modunda derleyin. Test öğrencisine ait yerel deneme servisi bir geçit numarası ve doğrulama anahtarı döndürmelidir. [İzin reddi senaryosu](tests/android-pilot.yaml) Maestro’ya verilen `EMAIL` ve `PASSWORD` ile bu deneme hesabını açar. İzin reddedildiğinde elle giriş kullanılabilir kalır.
+- İkinci emülatör denemesinde yalnızca alma izni verildi. Mobil veri ve Wi-Fi kapalıyken emülatörün yerleşik SMS benzetimi kullanıldı. Geçit numarasından gelen, öğrenciye bağlı imzalı kart açıldı. Değiştirilmiş kart reddedildi ve tekrar gelen özgün kart geçmişte bir kez göründü.
+- Canlı hat, gerçek Twilio aramaları, operatör maliyeti ve fiziksel telefon testleri açık. Temel ve İzzet’in modelleri bağlandığında yanıt doğruluğu, bağlam takibi, seviye uyumu ve gecikme ayrıca ölçülecek.
+
+## Kütüphane ve oyun odası
+
+**Derslerim** ekranında kaldığınız konuya dönebilirsiniz. Sınıf düzeyi ve ilgi alanları kayıtlıysa öneriler bunlara göre sıralanır. **Senin için** alanında önce işaretlediğiniz ek konular gösterilir. Öğretmenin atadığı içerikler **Atanan dersler** bölümündedir.
+
+**Kütüphane** içinde sözcükle arayın, alan seçin veya yer imi düğmesiyle kaydettiğiniz konuları filtreleyin. [24 kısa konu](packages/shared/src/library.ts) matematik, fen bilimleri, Türkçe, İngilizce, sosyal bilgiler ve kodlama alanlarına dağılır. Her birinde anlatım, örnek ve iki açıklamalı soru bulunur. [Üç kesir dersinde](packages/shared/src/lessons.ts) ayrıca dokuz soru ve iki dilli okuma desteği vardır. Bu içerik tam bir müfredat değildir.
+
+**Oyunlar** bölümünde her oyun beş tur sürer. [Three.js sahneleri](packages/shared/src/game-scene.tsx) desteklenen cihazlarda açılır. Geçide dokunarak yanıt verin, komşu karelerle rota çizin veya kuleye dokunarak küp ekleyin. **2D görünüm** düğmesi aynı turu çizimle sürdürür. Hafif görünümde veya 3D desteği yoksa çizim otomatik açılır. [Görünüm testi](tests/web-graphics.mjs) doğrudan etkileşimi, döndürmeyi ve WebGL olmadan çevrimdışı açılışı denetler.
+
+| Oyun | Nasıl oynanır? |
+|---|---|
+| Yörünge Pilotu | İşlemi çözün ve soldan sağa doğru geçidi seçin. Web’de 1, 2 veya 3 tuşunu da kullanabilirsiniz. |
+| Ada Robotu | Yönleri sıraya koyun ve **Çalıştır** düğmesine basın. Kayaya çarparsanız **Geri al** ile listeyi düzenleyin. Web’de ok tuşları kullanılabilir. |
+| Küp Atölyesi | Renkli kulelerin yüksekliklerini plana göre ayarlayın. Dört küpten sonraki dokunuş kuleyi sıfırlar. **Kontrol et** düğmesi farkı gösterir. |
+
+Web’de ilk yükleme tamamlandıktan sonra kütüphane ve oyunlar çevrimdışı çalışır. Yer imleri, ek konu yanıtları ve oyunlarda geçilen en yüksek tur bu cihazdaki hesaba kaydedilir. Misafirler aynı cihazda misafir kaydını kullanır. Alıştırmaların ve oyunların sonuçları öğretmen raporlarına gönderilmez. Mevcut puan eşitlemesi, bilgi haritası ve asistan kesirler pilotuna bağlıdır.
+
+Yerel önizleme ve Supabase açıkken [oyun ve kütüphane testi](tests/web-studio.mjs) için `npm run test:web-studio` çalıştırın. [Ortak testler](packages/shared/studio.test.ts) soru seçeneklerini, ilerlemeyi, robotun rotasını ve küp hedeflerini sınar.

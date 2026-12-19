@@ -1,3 +1,4 @@
+import { poll } from "./polling";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "./account";
@@ -78,7 +79,7 @@ export function useCourses(
         }
       })
       .catch(() => {});
-    const timer = setInterval(() => {
+    const timer = poll(() => {
       if (!submitting.current) void refresh();
     }, 15000);
     return () => {
@@ -188,6 +189,8 @@ export function useCourses(
     navigate,
     active,
     courses: library.courses,
+    roomCount: library.rooms.length,
+    assignedCount: library.courses.filter((c) => c.rooms.length).length,
     available,
     selected,
     toggle,

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { lazy, useEffect } from "react";
 import { get, set } from "idb-keyval";
 import {
   ArrowLeft,
@@ -12,24 +12,35 @@ import {
 import { useCourses, type CourseCache } from "@esitai/shared/src/courses";
 import type { Profile } from "@esitai/shared/src/account";
 import type { Personalization } from "@esitai/shared/src/use-materials";
-import { SourceEditor, MaterialReader } from "./materials";
+const SourceEditor = lazy(() =>
+  import("./materials").then((m) => ({ default: m.SourceEditor })),
+);
+const MaterialReader = lazy(() =>
+  import("./materials").then((m) => ({ default: m.MaterialReader })),
+);
 import { client } from "./account";
 
 const cache: CourseCache = {
   read: (key) => get(key),
   write: (key, data) => set(key, data),
 };
-type Props = Personalization & { children: React.ReactNode };
+type Props = Personalization & {
+  children: React.ReactNode;
+  visitClasses: () => void;
+  visitPanel: () => void;
+};
 export function Courses(props: Props & { profile: Profile | null }) {
   if (!props.profile) return <>{props.children}</>;
   return (
-    <Library profile={props.profile} prefs={props.prefs} scores={props.scores}>
+    <Library {...props} profile={props.profile}>
       {props.children}
     </Library>
   );
 }
 function Library({
   profile,
+  visitClasses,
+  visitPanel,
   children,
   prefs,
   scores,
@@ -44,9 +55,44 @@ function Library({
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [mode]);
+  const emptyStudent =
+    mode === "list" &&
+    !m.teacher &&
+    !m.courses.length &&
+    m.status !== "loading" &&
+    !m.notice &&
+    m.status !== "offline";
   return (
     <>
+      {emptyStudent && children}
       <section className="courseShelf" aria-label={m.heading}>
+        {mode === "list" && m.teacher && (
+          <div className="teacherStart">
+            <div>
+              <span>ÖĞRETMEN</span>
+              <h1>Sınıf çalışma alanı</h1>
+              <p>
+                {m.status === "loading"
+                  ? "Derslerin hazırlanıyor…"
+                  : m.roomCount
+                    ? m.roomCount +
+                      " sınıf · " +
+                      m.courses.length +
+                      " ders · " +
+                      m.assignedCount +
+                      " ders paylaşıldı"
+                    : "Sınıfını oluşturup katılım kodunu öğrencilerinle paylaş."}
+              </p>
+            </div>
+            <button onClick={visitClasses}>
+              <BookOpen />
+              {m.roomCount ? "Sınıfları yönet" : "İlk sınıfını oluştur"}
+            </button>
+            <button onClick={visitPanel}>
+              Panele git <ChevronRight />
+            </button>
+          </div>
+        )}
         <div className="courseHeader">
           {mode === "list" ? (
             <h2>{m.heading}</h2>
@@ -102,6 +148,11 @@ function Library({
               <p className="emptyCourses">
                 {m.status === "loading" ? "Dersler yükleniyor…" : m.empty}
               </p>
+            )}
+            {emptyStudent && (
+              <button className="returnLink joinPrompt" onClick={visitClasses}>
+                Kodla sınıfa katıl <ChevronRight />
+              </button>
             )}
             <div className="courseRows">
               {m.courses.map((c) => (
@@ -273,7 +324,7 @@ function Library({
           </form>
         )}
       </section>
-      {mode === "list" && children}
+      {mode === "list" && !emptyStudent && children}
     </>
   );
 }

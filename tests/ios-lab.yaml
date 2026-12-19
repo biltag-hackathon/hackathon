@@ -1,0 +1,59 @@
+appId: host.exp.Exponent
+---
+- tapOn:
+    id: tab-home
+- tapOn:
+    id: tab-lab
+- tapOn:
+    id: lab-fall
+- assertVisible:
+    id: lab-right
+- tapOn:
+    id: lab-3d
+- tapOn:
+    id: lab-3d
+- waitForAnimationToEnd
+- tapOn:
+    id: lab-right
+- tapOn:
+    id: lab-3d
+- scrollUntilVisible:
+    element:
+      id: lab-before-1
+    centerElement: true
+- tapOn:
+    id: lab-before-1
+- scrollUntilVisible:
+    element:
+      id: lab-measure
+    centerElement: true
+- tapOn:
+    id: lab-measure
+- assertVisible: ".*Düşme süresi.*1,01 s.*"
+- tapOn:
+    id: lab-set-0-2
+- scrollUntilVisible:
+    element:
+      id: lab-measure
+    centerElement: true
+- tapOn:
+    id: lab-measure
+- scrollUntilVisible:
+    element:
+      id: lab-after-0
+    centerElement: true
+- tapOn:
+    id: lab-after-0
+- scrollUntilVisible:
+    element:
+      text: "Önce 1/1 · Sonra 1/1"
+- tapOn:
+    id: tab-home
+- tapOn:
+    id: tab-lab
+- tapOn:
+    id: lab-history
+- assertVisible:
+    id: lab-history-0
+- tapOn:
+    id: tab-home

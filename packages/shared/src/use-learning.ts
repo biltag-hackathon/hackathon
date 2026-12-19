@@ -1,3 +1,4 @@
+import { poll } from "./polling";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "./account";
@@ -151,7 +152,7 @@ export function useLearning(
       if (active) setLoaded(true);
     }
     void boot();
-    const timer = setInterval(() => void sync(), 15000);
+    const timer = poll(() => void sync(), 15000);
     return () => {
       mounted.current = false;
       active = false;
@@ -190,14 +191,14 @@ export type Learner = ReturnType<typeof useLearning>;
 export function useSurvey(
   model: Learner,
   scores: Scores,
-  initialLarge: boolean,
+  initialReading: string[],
 ) {
   const { record } = model;
   const [draft, setDraft] = useState<Snapshot | null>(null);
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const data = draft?.settings ??
-    record.settings ?? { ...defaults, reading: initialLarge ? ["large"] : [] };
+    record.settings ?? { ...defaults, reading: initialReading };
   const base = draft ?? {
     revision: record.revision,
     settings: data,
@@ -274,7 +275,7 @@ export function useSharedPlans(
   }, [client, profile.id, room]);
   useEffect(() => {
     void load();
-    const t = setInterval(load, 15000);
+    const t = poll(load, 15000);
     return () => clearInterval(t);
   }, [load]);
   const current =

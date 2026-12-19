@@ -1,0 +1,42 @@
+# Pilot debug build only, using synthetic gateway details on a dedicated emulator.
+appId: org.esitai.stage15
+---
+- tapOn:
+    id: account
+- tapOn:
+    id: email
+- inputText: "${EMAIL}"
+- tapOn:
+    id: password
+- inputText: "${PASSWORD}"
+- hideKeyboard
+- tapOn:
+    id: submit
+- extendedWaitUntil:
+    visible:
+      id: tab-assistant
+    timeout: 18000
+- tapOn:
+    id: tab-assistant
+- tapOn:
+    id: access-open
+- assertVisible: "Geçmiş eşitlendi."
+- tapOn:
+    id: access-sms
+- scrollUntilVisible:
+    element:
+      id: access-inbox
+    centerElement: true
+- tapOn:
+    id: access-inbox
+- tapOn:
+    id: ".*permission_deny_button"
+- assertVisible: "SMS izni verilmedi"
+- tapOn: "OK|Tamam|TAMAM"
+- scrollUntilVisible:
+    element:
+      id: access-paste
+- assertVisible:
+    id: access-paste
+- assertNotVisible:
+    id: access-direct

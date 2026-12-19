@@ -12,15 +12,17 @@ const browser = await chromium.launch({
 });
 const tap = (p, name) => p.getByRole("button", { name, exact: true }).click();
 const see = (p, text) => p.getByText(text, { exact: true }).first().waitFor();
-async function account(role, display_name, width) {
+async function account(role, display_name, width, context) {
+  const address = context ? randomUUID() + "@example.com" : email(role);
   const db = client();
   const { data, error } = await db.auth.signUp({
-    email: email(role),
+    email: address,
     password,
     options: { data: { role, display_name } },
   });
   assert.ifError(error);
-  const page = await browser.newPage({ viewport: { width, height: 860 } });
+  const page = context ? await context.newPage() : await browser.newPage();
+  await page.setViewportSize({ width, height: 860 });
   page.setDefaultTimeout(9000);
   const rpc = async (fn, args = {}) => {
     const result = await db.rpc(fn, { expected_user: data.user.id, ...args });
@@ -30,7 +32,7 @@ async function account(role, display_name, width) {
   async function login() {
     await page.goto("http://127.0.0.1:3100");
     await tap(page, "Giriş yap");
-    await page.getByLabel("E-posta").fill(email(role));
+    await page.getByLabel("E-posta").fill(address);
     await page.getByLabel("Şifre", { exact: true }).fill(password);
     await page.locator("form button.submit").click();
     await see(

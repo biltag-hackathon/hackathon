@@ -1,10 +1,10 @@
+import { Text } from "./type";
 import { useState } from "react";
 import {
   Keyboard,
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
