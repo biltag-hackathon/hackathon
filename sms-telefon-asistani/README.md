@@ -83,7 +83,7 @@ ESITAI_MODEL_URL=http://localhost:8080/v1 uvicorn asistan.servis:app --port 8000
 curl -s localhost:8000/asistan/sms -H 'Content-Type: application/json' -d '{"gonderen":"+905550000000","metin":"merhaba","mesaj_id":"1"}'
 ```
 
-**TK ile bağlantı:** Ortak FastAPI, `/webhooks/sms`'i kendisi alıp `POST /asistan/sms`'i çağırabilir (`X-Esitai-Anahtar` başlığıyla) ya da pilotta geçit webhook'u doğrudan bu servisin `/webhooks/sms` ucuna verilebilir. Bu uç SMS Gateway for Android imzasını (HMAC-SHA256, `X-Signature` + `X-Timestamp`) doğrular, 30 sn sınırı için 200'ü hemen döner ve cevabı arka planda `POST /3rdparty/v1/messages` ile gönderir. Gerekli ortam değişkenleri `asistan/servis.py` başında.
+**TK ile bağlantı:** Taha'nın backend'i (`backend/izzet_asistan.py`) uygulamasız telefonlardan gelen düz SMS'leri bu servise yönlendirir. Bunun için backend'e `ESITAI_SMS_ASISTANI_URL=http://<asistan>:8000` verilir. İki tarafta da `ESITAI_IC_ANAHTAR` aynı olmalı. Uygulamanın imzalı `EAI` kartlı SMS'leri eskisi gibi backend'de kalır. Adres verilmezse ya da asistana ulaşılamazsa backend kendi cevabını verir. Asistana telefon numarası değil, hesap kimliği gider. Pilotta geçit webhook'u doğrudan bu servisin `/webhooks/sms` ucuna da verilebilir: bu uç SMS Gateway for Android imzasını doğrular ve cevabı arka planda gönderir. Ortam değişkenleri `asistan/servis.py` başında.
 
 ## Telefon asistanı (10.3, 10.4, 10.5)
 

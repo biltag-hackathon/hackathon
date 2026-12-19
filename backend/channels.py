@@ -19,6 +19,7 @@ from twilio.request_validator import RequestValidator
 from twilio.rest import Client
 from twilio.twiml.voice_response import VoiceResponse
 
+import izzet_asistan
 from access import (
     QUESTIONS,
     TOPICS,
@@ -163,6 +164,31 @@ async def sms(request: Request):
         request_id = match[1] if match else digest(key)
         if get_event(db, owner, request_id):
             return {"duplicate": True}
+        if not match and izzet_asistan.enabled():
+            # Plain SMS from a phone without the app: İzzet's assistant answers in plain text.
+            texts, decision = izzet_asistan.reply(owner, prompt, request_id, p.get("grade"))
+            if texts:
+                previous = latest(db, owner)
+                row = dict(
+                    id=request_id,
+                    topic=previous["topic"] if previous else "parts",
+                    channel="sms",
+                    time=int(time.time() * 1000),
+                    kind="lesson",
+                    text="\n".join(texts),
+                    assistant="izzet",
+                    decision=decision,
+                )
+                db.execute(
+                    "insert into events values(?,?,?,?)",
+                    (owner, request_id, row["time"], json.dumps(row, ensure_ascii=False)),
+                )
+                accepted = [
+                    enqueue(db, owner, "sms", int(time.time()), row["topic"],
+                            key if i == 0 else f"{key}-{i}", text, sim)
+                    for i, text in enumerate(texts)
+                ]
+                return {"accepted": all(accepted)}
         row = exchange(
             db, owner, request_id, prompt, "sms", match[2] if match else None
         )
