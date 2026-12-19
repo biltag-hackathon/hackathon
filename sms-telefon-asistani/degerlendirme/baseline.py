@@ -100,13 +100,14 @@ class HF:
 ARKALAR = {"referans": Referans, "llamacpp": LlamaCpp, "openai": OpenAIUyumlu, "hf": HF}
 
 
-def calistir(a):
+def calistir(a, motor=None):
+    """motor verilirse (uret(msgs, kayit) -> (metin, ilk_token_sn)) onu kullanır; Colab defteri böyle çağırır."""
     kayitlar, sorular = veri_yukle(a.veri, a.bolum)
     if a.limit:
         kayitlar = kayitlar[: a.limit]
     if not kayitlar:
         sys.exit(f"{a.veri} içinde diyalog bulunamadı (bolum={a.bolum!r})")
-    motor = ARKALAR[a.arka](a)
+    motor = motor or ARKALAR[a.arka](a)
     cikis = Path(a.cikis)
     cikis.mkdir(parents=True, exist_ok=True)
     sonuclar = []

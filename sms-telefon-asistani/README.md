@@ -11,6 +11,8 @@ Görevler: 10.18 → 10.2 → 10.4 / 10.5 / 10.3 → 10.19 → 15.15. Model: Gem
 | `degerlendirme/istemler.py` | Sistem istemleri (SMS / ses) ve soru bağlam paketi. Eğitim ve değerlendirme aynı istemi kullanır. |
 | `degerlendirme/puanla.py` | Otomatik puanlama kuralları. |
 | `degerlendirme/baseline.py` | Modeli diyaloglarda çalıştırıp puanlar. Arka uçlar: `referans`, `llamacpp`, `openai` (vLLM/llama-server), `hf` (+LoRA). |
+| `egitim/esitai_lora_colab.ipynb` | 10.19 Colab defteri: Unsloth ile Gemma 4 E4B QLoRA, önce/sonra değerlendirme, Drive'a kaydetme (LoRA, 16-bit, GGUF). |
+| `egitim/veri_hazirla.py` | Diyalogları eğitim sohbetine çevirir (değerlendirmeyle aynı istem + bağlam paketi). |
 | `degerlendirme/sonuclar/` | Ölçüm çıktıları (`<etiket>.jsonl` kayıt kayıt, `<etiket>.ozet.json`). |
 
 ## Çalıştırma
@@ -42,3 +44,12 @@ Her kayıtta son asistan mesajı hariç geçmiş modele verilir, modelin cevabı
 | `sure_sn` | Cevap süresi (ilk token süresi de kaydedilir) |
 
 Kural tabanlı puanlama hızlı ama kaba. Pedagojik ve matematik doğruluğu için sonuç dosyasındaki `manuel_uygun` ve `manuel_not` alanları elle doldurulur. İlk ölçümün raporu: [degerlendirme/BASELINE.md](degerlendirme/BASELINE.md).
+
+## Colab'da ince ayar (10.19)
+
+1. [Defteri Colab'da aç](https://colab.research.google.com/github/biltag-hackathon/hackathon/blob/izzet/esitai/sms-telefon-asistani/egitim/esitai_lora_colab.ipynb) (repo özel olduğu için Colab GitHub erişimi ister) ya da dosyayı indirip Colab > Dosya > Not defteri yükle.
+2. Çalışma zamanı türü: **T4 GPU**. Sol menüdeki 🔑 Gizli anahtarlar'a `GITHUB_TOKEN` ekle (repoyu okuma izni yeterli).
+3. İlk hücrede `VERI_KAYNAGI` seç: `ornek` (hattı denemek için), `github` (musa dalı `veri/v1`) ya da `drive`.
+4. Çalışma zamanı > Tümünü çalıştır. Çıktılar Drive'da `esitai/modeller/<sürüm>/` altına gelir: `lora/`, `birlesik-16bit/`, `gguf/`, `sonuclar/`, `SURUM.json`.
+
+Ayarlar: QLoRA 4-bit, r=16, 3 epoch, lr 2e-4, toplu 2×4. Yalnızca asistan cevaplarından öğrenir (`train_on_responses_only`).

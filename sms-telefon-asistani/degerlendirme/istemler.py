@@ -30,13 +30,17 @@ def baglam_paketi(soru):
     )
 
 
-def mesajlari_hazirla(kayit, soru_bankasi, baglam=True):
-    """Kaydın son asistan mesajı hariç geçmişi, chat şablonu biçiminde döndürür."""
+def mesajlari_hazirla(kayit, soru_bankasi, baglam=True, son_dahil=False):
+    """Kaydın geçmişini chat şablonu biçiminde döndürür.
+
+    son_dahil=False: son asistan mesajı hariç (değerlendirme/üretim girdisi).
+    son_dahil=True: tüm diyalog (eğitim örneği).
+    """
     istem = SMS_ISTEM if kayit["kanal"] == "sms" else SES_ISTEM
     if baglam:
         istem += baglam_paketi(soru_bankasi.get(kayit.get("soru_id")))
     msgs = [{"role": "system", "content": istem}]
-    for m in kayit["mesajlar"][:-1]:
+    for m in (kayit["mesajlar"] if son_dahil else kayit["mesajlar"][:-1]):
         msgs.append({"role": "assistant" if m["rol"] == "asistan" else "user", "content": m["metin"]})
     # Bazı şablonlar (Gemma) sohbetin kullanıcıyla başlamasını ister
     if msgs[1]["role"] == "assistant":
