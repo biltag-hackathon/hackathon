@@ -1,6 +1,13 @@
 import { Text, Typography } from "./type";
 import { subjects, swatches } from "@esitai/shared/src/library";
-import { Games, Overview, Library, GradePicker, CourseCards } from "./studio";
+import {
+  Games,
+  Overview,
+  Library,
+  GradePicker,
+  GradeSheet,
+  CourseCards,
+} from "./studio";
 import { useLibrary } from "@esitai/shared/src/use-library";
 import { setForeground } from "@esitai/shared/src/polling";
 import { BannerFill, Completion } from "./surface";
@@ -444,17 +451,18 @@ function Student({
                 {v.status}
               </Text>
             </View>
-            {home && !teacher && (shelf.grade === undefined || picking) && (
-              <GradePicker
-                r={r}
-                current={shelf.grade}
-                choose={(n) => {
-                  shelf.setGrade(n);
-                  setPicking(false);
-                }}
-                cancel={picking ? () => setPicking(false) : undefined}
-              />
+            {home && !teacher && shelf.grade === undefined && (
+              <GradePicker r={r} choose={shelf.setGrade} />
             )}
+            <GradeSheet
+              r={r}
+              visible={picking}
+              title="Kaçıncı sınıftasın?"
+              current={shelf.grade}
+              mine={shelf.grade}
+              choose={shelf.setGrade}
+              close={() => setPicking(false)}
+            />
             {(home || progress) && (
               <Overview
                 s={s}

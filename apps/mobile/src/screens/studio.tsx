@@ -1,7 +1,7 @@
 import { GameCanvas as Canvas } from "./graphics";
 import { Text } from "./type";
 import { covers } from "./covers";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   View,
   Image,
@@ -9,11 +9,13 @@ import {
   StyleSheet,
   TextInput,
   ScrollView,
+  Modal,
   AccessibilityInfo,
   BackHandler,
   useWindowDimensions,
 } from "react-native";
 import { SvgXml } from "react-native-svg";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { requireOptionalNativeModule } from "expo";
 import {
   ArrowRight,
@@ -334,7 +336,7 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
     { font, title, button } = style(r);
   // Courses the learner folded away on this screen.
   const [folded, fold] = useState<number[]>([]);
-  const gradeStrip = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [gradeOpen, pickGrade] = useState(false);
   useEffect(() => {
     if (!t) return;
     const listener = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -431,34 +433,40 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
         {m.viewing}. sınıf · {m.courses.length} ders ·{" "}
         {m.courses.reduce((a, c) => a + c.units.length, 0)} ünite
       </Text>
-      <ScrollView
-        ref={gradeStrip}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ marginHorizontal: -4, flexGrow: 0 }}
-        contentContainerStyle={[c.row, { gap: 8, paddingHorizontal: 4 }]}
-      >
-        {grades.map((g) => (
-          <View
-            key={g}
-            onLayout={(e) => {
-              // Keep the chosen grade in view on narrow screens.
-              if (m.viewing === g)
-                gradeStrip.current?.scrollTo({
-                  x: Math.max(0, e.nativeEvent.layout.x - 24),
-                  animated: false,
-                });
-            }}
-          >
-            {button(
-              g + ". sınıf" + (m.grade === g ? " · Benim" : ""),
-              () => m.browse(g),
-              "grade-" + g,
-              m.viewing === g,
-            )}
-          </View>
-        ))}
-      </ScrollView>
+      <View style={[c.row, { gap: 8 }]}>
+        <Pressable
+          testID="library-grade"
+          accessibilityRole="button"
+          accessibilityLabel={m.viewing + ". sınıf, sınıfı değiştir"}
+          onPress={() => pickGrade(true)}
+          style={({ pressed }) => [
+            c.row,
+            {
+              minHeight: 44,
+              gap: 4,
+              paddingHorizontal: 14,
+              borderRadius: 22,
+              backgroundColor: "#e1f6ed",
+              opacity: pressed ? 0.75 : 1,
+            },
+          ]}
+        >
+          <Text style={font(15, true, pine)}>
+            {m.viewing}. sınıf{m.grade === m.viewing ? " · Benim" : ""}
+          </Text>
+          <ChevronDown size={18} color={pine} />
+        </Pressable>
+      </View>
+      <GradeSheet
+        r={r}
+        visible={gradeOpen}
+        title="Hangi sınıfın konularına bakalım?"
+        current={m.viewing}
+        mine={m.grade}
+        prefix="grade-"
+        choose={m.browse}
+        close={() => pickGrade(false)}
+      />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -623,36 +631,153 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
     </>
   );
 }
+// 1–8 as an even 4×2 grid; shared by the first-run card and the grade sheet.
+function GradeGrid({
+  r,
+  current,
+  mine,
+  choose,
+  prefix,
+}: {
+  r: Reader;
+  current?: number;
+  mine?: number;
+  choose: (n: number) => void;
+  prefix: string;
+}) {
+  const { font } = style(r);
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+      {grades.map((g) => {
+        const active = current === g;
+        return (
+          <Pressable
+            key={g}
+            testID={prefix + g}
+            accessibilityRole="button"
+            accessibilityLabel={g + ". sınıf" + (mine === g ? ", benim" : "")}
+            accessibilityState={{ selected: active }}
+            onPress={() => choose(g)}
+            style={({ pressed }) => ({
+              width: "22%",
+              flexGrow: 1,
+              minHeight: r.targets ? 66 : 58,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: 14,
+              borderWidth: 1,
+              borderColor: r.contrast ? "black" : active ? pine : "#c9d6dd",
+              backgroundColor: active
+                ? r.contrast
+                  ? "#ffe866"
+                  : pine
+                : "white",
+              opacity: pressed ? 0.75 : 1,
+            })}
+          >
+            <Text style={font(20, true, active && !r.contrast ? "white" : ink)}>
+              {g}
+            </Text>
+            <Text
+              style={font(12, false, active && !r.contrast ? "white" : ink)}
+            >
+              {mine === g ? "Benim" : "sınıf"}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 export function GradePicker({
   r,
   current,
   choose,
-  cancel,
 }: {
   r: Reader;
   current?: number;
   choose: (n: number) => void;
-  cancel?: () => void;
 }) {
-  const { font, title, button } = style(r);
+  const { font, title } = style(r);
   return (
     <View style={[c.box, { backgroundColor: "#f1faf7" }]}>
       {title("Kaçıncı sınıftasın?")}
       <Text style={font(15)}>
         Derslerini ve konularını sınıfına göre gösterelim.
       </Text>
-      <View style={[c.row, { flexWrap: "wrap" }]}>
-        {grades.map((g) =>
-          button(
-            g + ". sınıf",
-            () => choose(g),
-            "pick-grade-" + g,
-            current === g,
-          ),
-        )}
-        {cancel && button("Vazgeç", cancel, "pick-grade-cancel")}
-      </View>
+      <GradeGrid r={r} current={current} choose={choose} prefix="pick-grade-" />
     </View>
+  );
+}
+// Bottom sheet for changing grade; closes on choice or on a tap outside.
+export function GradeSheet({
+  r,
+  visible,
+  title,
+  current,
+  mine,
+  choose,
+  close,
+  prefix = "pick-grade-",
+}: {
+  r: Reader;
+  visible: boolean;
+  title: string;
+  current?: number;
+  mine?: number;
+  choose: (n: number) => void;
+  close: () => void;
+  prefix?: string;
+}) {
+  const { font } = style(r);
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={close}
+    >
+      <Pressable
+        testID={prefix + "cancel"}
+        accessibilityLabel="Kapat"
+        style={{ flex: 1, backgroundColor: "rgba(10,30,28,0.35)" }}
+        onPress={close}
+      />
+      <SafeAreaView
+        edges={["bottom"]}
+        accessibilityViewIsModal
+        style={{
+          backgroundColor: "white",
+          borderTopLeftRadius: 22,
+          borderTopRightRadius: 22,
+          padding: 18,
+          gap: 14,
+        }}
+      >
+        <View
+          style={{
+            alignSelf: "center",
+            width: 40,
+            height: 4,
+            borderRadius: 2,
+            backgroundColor: "#d3dcd8",
+          }}
+        />
+        <Text accessibilityRole="header" style={font(19, true)}>
+          {title}
+        </Text>
+        <GradeGrid
+          r={r}
+          current={current}
+          mine={mine}
+          prefix={prefix}
+          choose={(n) => {
+            choose(n);
+            close();
+          }}
+        />
+      </SafeAreaView>
+    </Modal>
   );
 }
 export function CourseCards({
@@ -668,18 +793,31 @@ export function CourseCards({
         style={[c.row, { flexWrap: "wrap", justifyContent: "space-between" }]}
       >
         <Text accessibilityRole="header" style={font(19, true)}>
-          {shelf.viewing}. sınıf derslerim
+          Derslerim
         </Text>
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={
+            shelf.viewing +
+            ". sınıf, " +
+            (shelf.fromProfile ? "profilde değiştir" : "sınıfı değiştir")
+          }
           testID="change-grade"
-          style={[c.row, { minHeight: 44 }]}
+          style={({ pressed }) => [
+            c.row,
+            {
+              minHeight: 44,
+              gap: 4,
+              paddingHorizontal: 14,
+              borderRadius: 22,
+              backgroundColor: "#e1f6ed",
+              opacity: pressed ? 0.75 : 1,
+            },
+          ]}
           onPress={change}
         >
-          <Text style={font(14, true, pine)}>
-            {shelf.fromProfile ? "Profilde değiştir" : "Sınıfı değiştir"}
-          </Text>
-          <ArrowRight size={17} color={pine} />
+          <Text style={font(15, true, pine)}>{shelf.viewing}. sınıf</Text>
+          <ChevronDown size={18} color={pine} />
         </Pressable>
       </View>
       {shelf.courses.map((course) => {
