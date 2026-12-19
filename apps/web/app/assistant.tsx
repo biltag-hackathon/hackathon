@@ -11,6 +11,8 @@ import {
   Send,
   Target,
   Trash2,
+  Hand,
+  Volume2,
 } from "lucide-react";
 import { lessons } from "@esitai/shared";
 import { actions, topics, levels } from "@esitai/shared/src/assistant";
@@ -21,6 +23,7 @@ import {
   type AssistantProps,
 } from "@esitai/shared/src/use-assistant";
 import { Evaluation } from "./evaluation";
+import { openAccessPanel } from "./access-events";
 import { learnerStore } from "./device-store";
 
 const icons = [BookOpen, RefreshCw, Target, CalendarDays, ListRestart];
@@ -178,6 +181,16 @@ export function Assistant(props: AssistantProps & { access: () => void }) {
                       ? "Birlikte çalışalım. Profiline göre bir örnek seçebilir, sana soru sorabilir veya bir çalışma planı hazırlayabilirim."
                       : "Bir konu seç ve ne yapmak istediğini yaz. Profilim bölümünde ilgi alanlarını seçersen örnekleri sana göre uyarlayabilirim.")}
                 </p>
+                {last?.text && (
+                  <div className="tutorAccess">
+                    <button type="button" onClick={() => openAccessPanel(last.text, "sign")}>
+                      <Hand aria-hidden="true" /> İşaret diliyle izle
+                    </button>
+                    <button type="button" onClick={() => openAccessPanel(last.text, "speak")}>
+                      <Volume2 aria-hidden="true" /> Sesli dinle
+                    </button>
+                  </div>
+                )}
                 {last?.question && (
                   <>
                     <div className="tutorAnswers">

@@ -283,3 +283,32 @@
     margin-top: 15px;
   }
 }
+
+/* Işığa duyarlı epilepsi uyarısı */
+.oqSeizure {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: #fff4e5;
+  border: 1px solid #f2c98a;
+  color: #5a3a07;
+}
+.oqSeizure p {
+  margin: 0;
+}
+.oqSeizure button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #c98a2e;
+  background: white;
+  color: #5a3a07;
+  font-weight: 800;
+}
+.oqSeizure button[aria-pressed="true"] {
+  background: #5a3a07;
+  color: white;
+}

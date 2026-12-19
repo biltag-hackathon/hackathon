@@ -40,11 +40,17 @@ import type { Reader } from "@esitai/shared/src/reader";
 import { studyLesson } from "@esitai/shared/src/reader";
 import { labs } from "@esitai/shared/src/lab";
 import { grades } from "@esitai/shared/src/curriculum";
-import {
-  OptionSignBadge,
-  SignLessonPanel,
-  VisualFeedbackCue,
-} from "./sign-panel";
+// İşaret dili bileşenleri yalnız işitme desteği açıkken gerekir: sonradan yüklenir
+const signPanel = () => import("./sign-panel");
+const OptionSignBadge = lazy(() =>
+  signPanel().then((m) => ({ default: m.OptionSignBadge })),
+);
+const SignLessonPanel = lazy(() =>
+  signPanel().then((m) => ({ default: m.SignLessonPanel })),
+);
+const VisualFeedbackCue = lazy(() =>
+  signPanel().then((m) => ({ default: m.VisualFeedbackCue })),
+);
 const Canvas = lazy(() => import("./game-canvas"));
 const img = (svg: string) => "data:image/svg+xml," + encodeURIComponent(svg);
 type Shelf = ReturnType<typeof useLibrary>;
@@ -296,19 +302,21 @@ export function Library({
             {subjects[t.subject]} · {t.title}
           </small>
           {reader?.sign && (
-            <SignLessonPanel
-              lines={signLines}
-              en={reader.language === "en"}
-              quizState={
-                m.testing && q
-                  ? {
-                      answered: m.review,
-                      correct: m.row[i] === q.correct,
-                    }
-                  : undefined
-              }
-              textHint={[t.title, t.intro, q?.prompt ?? ""].join(" ")}
-            />
+            <Suspense fallback={null}>
+              <SignLessonPanel
+                lines={signLines}
+                en={reader.language === "en"}
+                quizState={
+                  m.testing && q
+                    ? {
+                        answered: m.review,
+                        correct: m.row[i] === q.correct,
+                      }
+                    : undefined
+                }
+                textHint={[t.title, t.intro, q?.prompt ?? ""].join(" ")}
+              />
+            </Suspense>
           )}
           {!m.testing ? (
             <>
@@ -352,7 +360,11 @@ export function Library({
                   }
                 >
                   <span>{"ABC"[j]}</span>
-                  {reader?.sign && <OptionSignBadge index={j} />}
+                  {reader?.sign && (
+                    <Suspense fallback={null}>
+                      <OptionSignBadge index={j} />
+                    </Suspense>
+                  )}
                   {o}
                   {m.review && j === q.correct && <Check />}
                 </button>
@@ -360,10 +372,12 @@ export function Library({
               {m.review && (
                 <div role="status">
                   {reader?.sign && (
-                    <VisualFeedbackCue
-                      correct={q.correct === m.row[i]}
-                      en={reader.language === "en"}
-                    />
+                    <Suspense fallback={null}>
+                      <VisualFeedbackCue
+                        correct={q.correct === m.row[i]}
+                        en={reader.language === "en"}
+                      />
+                    </Suspense>
                   )}
                   <p>
                     <strong>

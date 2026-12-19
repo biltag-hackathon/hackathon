@@ -12,6 +12,7 @@ from access import router as access_router
 from channels import router as channels_router, webhooks
 from paper import router as paper_router
 from lab import router as lab_router
+from tid import router as tid_router
 import llm
 
 app = FastAPI(title="EşitAI yerel demo")
@@ -21,6 +22,7 @@ app.include_router(channels_router)
 app.include_router(webhooks)
 app.include_router(paper_router)
 app.include_router(lab_router)
+app.include_router(tid_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[

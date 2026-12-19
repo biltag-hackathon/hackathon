@@ -16,7 +16,7 @@ import {
   roles,
   type Profile,
 } from "@esitai/shared/src/account";
-import { signupFlagKey } from "./personalize";
+import { signupFlagKey } from "./personal-context";
 
 export const client =
   typeof window === "undefined"

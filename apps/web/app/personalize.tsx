@@ -33,7 +33,8 @@ import {
   type SupportNeed,
 } from "@esitai/shared/src/support";
 
-export const signupFlagKey = "esitai:just-registered";
+// Kişisel ortam durumu ilk açılışta gerekir; büyük sihirbazdan ayrı dosyada tutulur.
+export { signupFlagKey, usePersonalContext } from "./personal-context";
 
 const interestChoices = learningSteps[1].fields[0].choices;
 const goalChoices = learningSteps[0].fields[1].choices;
@@ -54,54 +55,6 @@ function needIcon(id: SupportNeed) {
     default:
       return <SlidersHorizontal />;
   }
-}
-
-export function usePersonalContext(ownerId: string | null) {
-  const storageKey = "esitai:context:v1:" + (ownerId ?? "guest");
-  const [context, setContext] = useState<PersonalContext>(emptyContext);
-  const [ready, setReady] = useState(false);
-  const [wizardOpen, setWizardOpen] = useState(false);
-
-  useEffect(() => {
-    const saved = parseContext(localStorage.getItem(storageKey));
-    setContext(saved);
-    const justRegistered =
-      !!ownerId && sessionStorage.getItem(signupFlagKey) === "1";
-    if (justRegistered) {
-      sessionStorage.removeItem(signupFlagKey);
-      if (!saved.completed) setWizardOpen(true);
-    }
-    setReady(true);
-  }, [storageKey, ownerId]);
-
-  const persist = useCallback(
-    (next: PersonalContext) => {
-      setContext(next);
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {}
-    },
-    [storageKey],
-  );
-
-  const applyNeeds = useCallback(
-    (nextNeeds: SupportNeed[], study: Study) => {
-      const next: PersonalContext = { ...context, needs: nextNeeds };
-      persist(next);
-      study.apply(applySupportNeeds(nextNeeds, study.r));
-    },
-    [context, persist],
-  );
-
-  return {
-    context,
-    ready,
-    wizardOpen,
-    openWizard: () => setWizardOpen(true),
-    closeWizard: () => setWizardOpen(false),
-    persist,
-    applyNeeds,
-  };
 }
 
 export function PersonalOnboarding({
@@ -188,10 +141,7 @@ export function PersonalOnboarding({
   const activeList = activeNeedsList(draft.needs);
 
   return (
-    <section
-      className="onboardCard"
-      aria-labelledby="onboard-heading"
-    >
+    <section className="onboardCard" aria-labelledby="onboard-heading">
       <div className="onboardTop">
         <div>
           <span className="onboardEyebrow">
@@ -369,7 +319,9 @@ export function PersonalOnboarding({
                 <strong>İlgi alanları:</strong>{" "}
                 {[
                   ...draft.interests.map((id) => interestChoices[id] ?? id),
-                  ...(draft.customHobby.trim() ? [draft.customHobby.trim()] : []),
+                  ...(draft.customHobby.trim()
+                    ? [draft.customHobby.trim()]
+                    : []),
                 ].join(", ") || "Genel örnekler"}
               </li>
               <li>
@@ -438,13 +390,12 @@ export function SupportProfileCard({
   ];
 
   return (
-    <section
-      className="supportPanel"
-      aria-labelledby="support-panel-title"
-    >
+    <section className="supportPanel" aria-labelledby="support-panel-title">
       <div className="supportPanelHead">
         <div>
-          <span className="supportKicker">ERİŞİLEBİLİRLİK VE DESTEK PROFİLİ</span>
+          <span className="supportKicker">
+            ERİŞİLEBİLİRLİK VE DESTEK PROFİLİ
+          </span>
           <h2 id="support-panel-title">
             Arayüzünü ihtiyacına göre anında değiştir
           </h2>

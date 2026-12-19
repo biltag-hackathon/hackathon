@@ -3044,3 +3044,181 @@
   font-weight: 700;
 }
 
+.tidSave button {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid #03685f;
+  background: white;
+  color: #03685f;
+  font-weight: 800;
+}
+.tidSave button:disabled {
+  opacity: 0.5;
+}
+.tidSave p {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #e8f6f1;
+  color: #03564f;
+  font-weight: 700;
+}
+.tidSave p[role="alert"] {
+  margin-top: 6px;
+  background: #fff1ef;
+  color: #8f2d1f;
+}
+.signRealButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  margin: 10px 0;
+  border-radius: 14px;
+  background: #03685f;
+  color: white;
+  font-weight: 800;
+}
+
+/* Yalnız ekran okuyucunun duyduğu metin */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.mathFraction {
+  white-space: nowrap;
+}
+.fractionWords {
+  display: block;
+  margin-top: 4px;
+  color: #3b4f5c;
+  font-weight: 700;
+}
+
+/* Sesli komut */
+.voiceButton {
+  position: fixed;
+  z-index: 800;
+  right: 18px;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #142e3b;
+  color: white;
+  font-weight: 800;
+  box-shadow: 0 10px 26px -12px #0a1a24aa;
+}
+.voiceButton[aria-pressed="true"] {
+  background: #c2410c;
+}
+.voiceStatus {
+  position: fixed;
+  z-index: 800;
+  right: 18px;
+  bottom: 80px;
+  display: grid;
+  gap: 2px;
+  max-width: min(340px, calc(100vw - 36px));
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: white;
+  border: 1px solid var(--rule);
+  box-shadow: 0 10px 26px -14px #0a1a2488;
+  color: #142e3b;
+}
+.voiceConsent {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #0a1a2499;
+}
+.voiceConsent > div {
+  max-width: 460px;
+  padding: 22px;
+  border-radius: 18px;
+  background: white;
+  color: #142e3b;
+}
+.voiceConsent h2 {
+  margin: 0 0 8px;
+  font-size: 1.3em;
+  font-weight: 800;
+}
+.voiceConsentActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.voiceConsentActions button {
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: white;
+  font-weight: 800;
+}
+.voiceConsentActions .primary {
+  background: #ffcb5a;
+  border-color: #ffcb5a;
+}
+@media (max-width: 720px) {
+  .voiceButton span {
+    display: none;
+  }
+  .voiceButton {
+    width: 52px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+.tutorAccess {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.tutorAccess button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: white;
+  color: #142e3b;
+  font-weight: 700;
+}
+
+/* Sakin mod: otizm ve duyusal hassasiyet için hareket ve geçiş yok */
+.studio.calm *,
+.studio.calm *::before,
+.studio.calm *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+.studio.calm :is(button, .card, article):hover {
+  transform: none !important;
+}

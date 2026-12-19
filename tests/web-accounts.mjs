@@ -47,7 +47,7 @@ try {
     if (role === "Öğrenci") {
       await tap("Derse başla");
       await tap("Teste başla");
-      for (const [i, answer] of ["B 9", "A 1/4", "C 3/12"].entries()) {
+      for (const [i, answer] of ["B 9", "A dörtte bir", "C on ikide üç"].entries()) {
         await tap(answer);
         await tap(i === 2 ? "Sonucu gör" : "Sonraki soru");
       }

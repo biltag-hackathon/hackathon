@@ -1,17 +1,28 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, WifiOff } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Pause,
+  Play,
+  RotateCcw,
+  WifiOff,
+} from "lucide-react";
 import {
   coverage,
   toTidTokens,
   type TidDictionary,
   type TidStep,
 } from "@esitai/shared/src/tid-video";
+import { saveVideos, savedSet, savedSource, tidApi } from "./tid-offline";
 
 /*
  * Seçilen metnin tamamını Güncel Türk İşaret Dili Sözlüğü'nün gerçek işaret
  * videolarıyla, kelime kelime sırayla oynatır. Videolar internet varken
- * doğrudan sözlükten gelir. Sözlükte olmayan kelime yazıyla gösterilir.
+ * doğrudan sözlükten gelir; cihaza kaydedilenler internetsiz de oynar.
+ * Sözlükte olmayan kelime yazıyla gösterilir.
  */
 
 let dictionary: Promise<TidDictionary> | null = null;
@@ -35,6 +46,9 @@ export function TidPlayer({ text }: { text: string }) {
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(0.75);
   const [failed, setFailed] = useState<Record<number, true>>({});
+  const [local, setLocal] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState<{ done: number; total: number } | null>(null);
+  const [saveError, setSaveError] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -56,6 +70,35 @@ export function TidPlayer({ text }: { text: string }) {
     [tokens],
   );
   const stats = useMemo(() => coverage(tokens), [tokens]);
+  const videoUrls = useMemo(
+    () => [...new Set(steps.flatMap((s) => (s.kind === "sign" ? [s.url] : [])))],
+    [steps],
+  );
+
+  // Cihazda kayıtlı videoları bul
+  const refreshLocal = async () => {
+    const have = await savedSet();
+    const found: Record<string, string> = {};
+    for (const url of videoUrls)
+      if (have.has(url)) {
+        const src = await savedSource(url);
+        if (src) found[url] = src;
+      }
+    setLocal(found);
+  };
+  useEffect(() => {
+    void refreshLocal();
+  }, [videoUrls]);
+  const savedAll = videoUrls.length > 0 && videoUrls.every((u) => local[u]);
+  const save = async () => {
+    setSaveError(false);
+    const result = await saveVideos(videoUrls, (done, total) => setSaving({ done, total }));
+    setSaving(null);
+    setSaveError(result.failed > 0);
+    await refreshLocal();
+  };
+  const sourceOf = (s: Flat | undefined) =>
+    s?.kind === "sign" ? (local[s.url] ?? (online ? s.url : undefined)) : undefined;
 
   // Metin değişince baştan başla
   useEffect(() => {
@@ -67,7 +110,9 @@ export function TidPlayer({ text }: { text: string }) {
   const step = steps[index] as Flat | undefined;
   const next = steps[index + 1] as Flat | undefined;
   const done = steps.length > 0 && index >= steps.length;
-  const showVideo = step?.kind === "sign" && !failed[index];
+  const source = sourceOf(step);
+  const nextSource = sourceOf(next);
+  const showVideo = !!source && !failed[index];
 
   const advance = () => setIndex((i) => i + 1);
 
@@ -101,14 +146,15 @@ export function TidPlayer({ text }: { text: string }) {
     setIndex((i) => Math.min(Math.max(0, i + d), Math.max(0, steps.length - 1)));
   };
 
-  if (!online)
+  if (!online && Object.keys(local).length === 0)
     return (
       <div className="tidNotice" role="status">
         <WifiOff aria-hidden="true" />
         <p>
-          İşaret dili videoları internet gerektiriyor. Bağlantı gelince burası kendiliğinden
-          açılır. O zamana kadar <strong>Sesli oku</strong> veya <strong>Kolay dil</strong>{" "}
-          seçeneğini kullanabilirsin.
+          Bu metnin işaret videoları cihazda kayıtlı değil ve internet yok. Bağlantı gelince
+          burası kendiliğinden açılır; videoları cihaza kaydedersen internetsiz de izlersin. O
+          zamana kadar <strong>Sesli oku</strong> veya <strong>Kolay dil</strong> seçeneğini
+          kullanabilirsin.
         </p>
       </div>
     );
@@ -135,7 +181,7 @@ export function TidPlayer({ text }: { text: string }) {
           <video
             key={index}
             ref={video}
-            src={step.url}
+            src={source}
             muted
             playsInline
             autoPlay={playing}
@@ -151,9 +197,11 @@ export function TidPlayer({ text }: { text: string }) {
           <div className="tidCard spell">
             <strong>{current.word}</strong>
             <span>
-              {failed[index]
-                ? "Video açılamadı, yazıyla gösteriliyor"
-                : "TİD sözlüğünde yok, yazıyla gösteriliyor"}
+              {current.kind === "sign" && !online && !local[current.url]
+                ? "İnternet yok, bu işaret cihaza kaydedilmemiş"
+                : failed[index]
+                  ? "Video açılamadı, yazıyla gösteriliyor"
+                  : "TİD sözlüğünde yok, yazıyla gösteriliyor"}
             </span>
           </div>
         ) : (
@@ -162,8 +210,8 @@ export function TidPlayer({ text }: { text: string }) {
           </div>
         )}
         {/* Sıradaki videoyu önceden yükle: kelimeler arasında bekleme olmasın */}
-        {next?.kind === "sign" && (
-          <video className="tidPreload" src={next.url} muted preload="auto" aria-hidden="true" />
+        {nextSource && (
+          <video className="tidPreload" src={nextSource} muted preload="auto" aria-hidden="true" />
         )}
       </div>
 
@@ -226,6 +274,28 @@ export function TidPlayer({ text }: { text: string }) {
           </button>
         ))}
       </div>
+
+      {videoUrls.length > 0 && (
+        <div className="tidSave">
+          {savedAll ? (
+            <p role="status">
+              <Check aria-hidden="true" /> Bu metnin işaretleri cihazda, internetsiz de oynar.
+            </p>
+          ) : saving ? (
+            <p role="status">
+              Cihaza kaydediliyor… {saving.done} / {saving.total}
+            </p>
+          ) : (
+            <button onClick={save} disabled={!online || !tidApi()}>
+              <Download aria-hidden="true" />
+              İnternetsiz izlemek için cihaza kaydet ({videoUrls.length} video)
+            </button>
+          )}
+          {saveError && !saving && (
+            <p role="alert">Bazı videolar kaydedilemedi. İnternet varken tekrar dene.</p>
+          )}
+        </div>
+      )}
 
       <p className="accessNote">
         {stats.signed} / {stats.total} kelime gerçek işaretle gösteriliyor. Videolar:{" "}

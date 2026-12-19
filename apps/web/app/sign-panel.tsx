@@ -8,7 +8,9 @@ import {
   Play,
   SlidersHorizontal,
   Subtitles,
+  Video,
 } from "lucide-react";
+import { openAccessPanel } from "./access-events";
 import {
   signById,
   signLibrary,
@@ -208,6 +210,17 @@ export function SignLessonPanel({
           </div>
         )}
       </div>
+
+      {!en && safeLines.length > 0 && (
+        <button
+          type="button"
+          className="signRealButton"
+          onClick={() => openAccessPanel(safeLines.join(" "))}
+        >
+          <Video aria-hidden="true" />
+          Bu bölümü gerçek TİD videolarıyla izle
+        </button>
+      )}
 
       <div className="signCueStrip">
         <div className="signCueHead">

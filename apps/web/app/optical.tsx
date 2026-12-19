@@ -151,6 +151,16 @@ export default function Optical({ back }: { back: () => void }) {
   }, [t.scanning]);
   const controls = (
     <div className="oqSettings">
+      <div className="oqSeizure" role="note">
+        <strong>Işığa duyarlılık uyarısı</strong>
+        <p>
+          Yayın ekranda hızla değişen siyah-beyaz desenler gösterir. Işığa duyarlı epilepsisi
+          olan biri ekrana bakmasın; gerekirse güvenli hızı seç (saniyede 3 kareden az değişim).
+        </p>
+        <button aria-pressed={config.fps <= 3} onClick={() => change({ fps: 3 })}>
+          Güvenli hız (3 kare/sn)
+        </button>
+      </div>
       <fieldset>
         <legend>Hızlı ayarlar</legend>
         <div>

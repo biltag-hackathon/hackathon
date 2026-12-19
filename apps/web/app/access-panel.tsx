@@ -4,13 +4,14 @@ import { Hand, ListOrdered, Volume2, X, Square } from "lucide-react";
 import { simplify } from "@esitai/shared/src/easy-read";
 import { speaker } from "./reader";
 import { TidPlayer } from "./tid-player";
+import { openAccessEvent, type AccessTab } from "./access-events";
 
 /*
  * Erişim asistanı: Öğrenci sayfadaki bir metni seçince küçük bir araç çubuğu
  * çıkar. Seçilen metin sağdaki panelde gerçek Türk İşaret Dili videolarıyla anlatılır,
  * sesli okunur ya da kısa satırlara bölünür. Alt+S seçili metinle paneli açar.
  */
-type Tab = "sign" | "speak" | "simple";
+type Tab = AccessTab;
 const tabs: [Tab, string, typeof Hand][] = [
   ["sign", "İşaretle anlat", Hand],
   ["speak", "Sesli oku", Volume2],
@@ -57,10 +58,19 @@ export function AccessPanel({ preferSign }: { preferSign: boolean }) {
         }
       }
     };
+    // Başka bir yerden (ör. ders panelindeki düğme) metni işaret diliyle açtır
+    const external = (e: Event) => {
+      const d = (e as CustomEvent<{ text: string; tab?: Tab }>).detail;
+      if (d?.text?.trim()) show(d.text.replace(/\s+/g, " ").trim(), d.tab ?? "sign");
+    };
+    window.addEventListener(openAccessEvent, external);
     document.addEventListener("selectionchange", update);
+    // Panel sonradan yüklenir: yüklenmeden önce seçilmiş metin varsa hemen göster
+    update();
     document.addEventListener("keydown", keys);
     return () => {
       clearTimeout(timer);
+      window.removeEventListener(openAccessEvent, external);
       document.removeEventListener("selectionchange", update);
       document.removeEventListener("keydown", keys);
     };

@@ -1,34 +1,39 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   Accessibility,
-  Check,
-  X,
   Volume2,
   Square,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
 } from "lucide-react";
 import type { Speaker, Study } from "@esitai/shared/src/use-study";
-import {
-  supportProfiles,
-  toggleSupportNeed,
-  type SupportNeed,
-} from "@esitai/shared/src/support";
+import type { SupportNeed } from "@esitai/shared/src/support";
+
+// Kesir okunuşu ("3/8" -> "sekizde üç") ilk sesli okumada yüklenir
+let mathSpeech: ((text: string) => string) | undefined;
 
 export const speaker: Speaker = {
   stop() {
     window.speechSynthesis?.cancel();
   },
   say(text, lang, rate, end, fail) {
+    if (lang.startsWith("tr") && !mathSpeech) {
+      void import("@esitai/shared/src/fraction-speech")
+        .then((m) => (mathSpeech = m.speakableMath))
+        .catch(() => (mathSpeech = (t) => t))
+        .then(() => speaker.say(text, lang, rate, end, fail));
+      return;
+    }
     const synth = window.speechSynthesis;
     if (!synth) return fail();
     const voice = synth
       .getVoices()
       .find((v) => v.localService && v.lang.slice(0, 2) === lang.slice(0, 2));
     if (!voice && !navigator.onLine) return fail();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(
+      lang.startsWith("tr") && mathSpeech ? mathSpeech(text) : text,
+    );
     if (voice) u.voice = voice;
     u.lang = lang;
     u.rate = rate;
@@ -37,89 +42,11 @@ export const speaker: Speaker = {
     synth.speak(u);
   },
 };
-const openEvent = "esitai:erisilebilirlik";
-const welcomeKey = "esitai-erisim-karsilama";
+export const openEvent = "esitai:erisilebilirlik";
 
-/** İlk girişte ana sayfada çıkan, kapatılabilir erişilebilirlik ve kişisel kurulum önerisi. */
-export function AccessWelcome({
-  activeNeeds = [],
-  onSelectNeeds,
-  onPersonalize,
-}: {
-  m: Study;
-  activeNeeds?: SupportNeed[];
-  onSelectNeeds?: (needs: SupportNeed[]) => void;
-  onPersonalize?: () => void;
-}) {
-  const [hidden, hide] = useState(true);
-  useEffect(() => {
-    hide(localStorage.getItem(welcomeKey) === "1");
-  }, []);
-  if (hidden) return null;
-  const close = () => {
-    localStorage.setItem(welcomeKey, "1");
-    hide(true);
-  };
-  const quickProfiles = supportProfiles.filter((p) => p.id !== "none");
-  return (
-    <section className="accessWelcome" aria-labelledby="access-welcome">
-      <span className="accessIcon" aria-hidden="true">
-        <Accessibility />
-      </span>
-      <div className="accessBody">
-        <div className="accessHead">
-          <h2 id="access-welcome">Sana nasıl kolaylık sağlayalım?</h2>
-          <p>
-            Destek profilini seç — arayüz anında uyarlansın (sağ üstteki
-            Erişilebilirlik düğmesinden
-            {onPersonalize ? " veya Profilim’den" : ""} her zaman
-            değiştirebilirsin).
-          </p>
-        </div>
-        <div className="accessQuick">
-          {quickProfiles.map((p) => {
-            const on = activeNeeds.includes(p.id);
-            return (
-              <button
-                type="button"
-                key={p.id}
-                aria-label={p.shortTitle + " seçeneği"}
-                title={p.title}
-                aria-pressed={on}
-                onClick={() =>
-                  onSelectNeeds?.(toggleSupportNeed(activeNeeds, p.id))
-                }
-              >
-                {p.shortTitle}
-                <span aria-hidden="true">{on && <Check />}</span>
-              </button>
-            );
-          })}
-          {onPersonalize && (
-            <button
-              type="button"
-              className="accessSetup"
-              onClick={onPersonalize}
-            >
-              <Sparkles />
-              Kişisel ortamını kur
-            </button>
-          )}
-          <button
-            type="button"
-            className="accessMore"
-            onClick={() => window.dispatchEvent(new Event(openEvent))}
-          >
-            Tüm ayarlar
-          </button>
-        </div>
-      </div>
-      <button type="button" className="accessClose" onClick={close}>
-        Anladım
-      </button>
-    </section>
-  );
-}
+// Ayar penceresi yalnız açılınca yüklenir
+const ReaderDialog = lazy(() => import("./reader-dialog"));
+
 export function ReaderSettings({
   m,
   activeNeeds = [],
@@ -130,11 +57,6 @@ export function ReaderSettings({
   onSelectNeeds?: (needs: SupportNeed[]) => void;
 }) {
   const [open, show] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const { r, t } = m;
-  useEffect(() => {
-    if (open) dialog.current?.showModal();
-  }, [open]);
   useEffect(() => {
     const openSettings = () => {
       m.sound.stop();
@@ -161,105 +83,14 @@ export function ReaderSettings({
         </span>
       </button>
       {open && (
-        <dialog
-          ref={dialog}
-          aria-labelledby="reader-heading"
-          className="readerSettings"
-          onClose={() => show(false)}
-        >
-          <div className="readerTop">
-            <h2 id="reader-heading">Erişilebilirlik</h2>
-            <button aria-label="Kapat" onClick={() => dialog.current?.close()}>
-              <X />
-            </button>
-          </div>
-          <div lang={r.language} className="readerBody">
-            <p>
-              {t(
-                "Bu ayarlar kesir dersleri ve testlerinde birlikte kullanılabilir.",
-                "Use these settings together in fraction lessons and quizzes.",
-              )}
-            </p>
-            <fieldset>
-              <legend>{t("Ders dili", "Lesson language")}</legend>
-              <div className="readerLanguages">
-                {(["tr", "en"] as const).map((k) => (
-                  <button
-                    key={k}
-                    lang={k}
-                    aria-pressed={r.language === k}
-                    onClick={() => m.language(k)}
-                  >
-                    {k === "en" ? "English" : "Türkçe"}
-                    {r.language === k && <Check />}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            {onSelectNeeds && (
-              <fieldset className="readerPresets">
-                <legend>
-                  {t(
-                    "Destek profili (tek tıkla uyarla)",
-                    "Support profile (one-tap preset)",
-                  )}
-                </legend>
-                <div className="readerPresetGrid">
-                  {supportProfiles.map((p) => {
-                    const on = activeNeeds.includes(p.id);
-                    return (
-                      <button
-                        type="button"
-                        key={p.id}
-                        aria-pressed={on}
-                        onClick={() =>
-                          onSelectNeeds(toggleSupportNeed(activeNeeds, p.id))
-                        }
-                      >
-                        {p.shortTitle}
-                        {on && <Check />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            )}
-            <div className="readerFlags">
-              {m.choices.map((c) => (
-                <button
-                  key={c.id}
-                  role="switch"
-                  aria-checked={c.enabled}
-                  onClick={() => m.toggle(c.id)}
-                >
-                  {c.label}
-                  <span aria-hidden="true">{c.enabled && <Check />}</span>
-                </button>
-              ))}
-            </div>
-            <p className="readerSample">{m.l.intro}</p>
-            <details>
-              <summary>
-                {t("Klavye ve sesli kontrol", "Keyboard and voice control")}
-              </summary>
-              <p>
-                {t(
-                  "Tab ile gezin, Enter ile seçin. Testte Alt + 1, 2 veya 3 yanıt verir. Alt + Enter ilerler, Alt + L okur veya durdurur. Cihazınızın sesle denetim özelliğinde görünen düğme adını söyleyin.",
-                  "Use Tab to navigate and Enter to select. Alt + 1, 2 or 3 answers a quiz. Alt + Enter continues. Alt + L reads or stops. Use visible button names with your device’s voice controls.",
-                )}
-              </p>
-            </details>
-            <div className="readerFoot">
-              <button onClick={m.reset}>{t("Varsayılana dön", "Reset")}</button>
-              <button
-                className="primary"
-                onClick={() => dialog.current?.close()}
-              >
-                {t("Tamam", "Done")}
-              </button>
-            </div>
-          </div>
-        </dialog>
+        <Suspense fallback={null}>
+          <ReaderDialog
+            m={m}
+            activeNeeds={activeNeeds}
+            onSelectNeeds={onSelectNeeds}
+            onClose={() => show(false)}
+          />
+        </Suspense>
       )}
     </>
   );

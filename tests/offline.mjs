@@ -23,9 +23,9 @@ try {
   await p.reload();
   await tap("Devam et");
   await tap("Teste devam et");
-  await tap("A 1/4");
+  await tap("A dörtte bir");
   await tap("Sonraki soru");
-  await tap("C 3/12");
+  await tap("C on ikide üç");
   await tap("Sonucu gör");
   await p.getByText("3 / 3 doğru").waitFor();
   await p.reload();

@@ -41,7 +41,7 @@ try {
   await tap(s, "Derslerim");
   await s.locator("button.card").filter({ hasText: "Denk kesirler" }).click();
   await tap(s, "Teste başla");
-  for (const [i, option] of ["B 2/4", "A 6", "A 2/4"].entries()) {
+  for (const [i, option] of ["B dörtte iki", "A 6", "A dörtte iki"].entries()) {
     await tap(s, option);
     await tap(s, i === 2 ? "Sonucu gör" : "Sonraki soru");
   }
