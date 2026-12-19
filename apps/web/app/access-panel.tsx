@@ -1,13 +1,13 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Hand, ListOrdered, Volume2, X, Square } from "lucide-react";
-import { simplify, toSignSteps } from "@esitai/shared/src/sign-avatar";
+import { simplify } from "@esitai/shared/src/easy-read";
 import { speaker } from "./reader";
-import { SignAvatar } from "./sign-avatar";
+import { TidPlayer } from "./tid-player";
 
 /*
  * Erişim asistanı: Öğrenci sayfadaki bir metni seçince küçük bir araç çubuğu
- * çıkar. Seçilen metin sağdaki panelde işaret dili karakteriyle anlatılır,
+ * çıkar. Seçilen metin sağdaki panelde gerçek Türk İşaret Dili videolarıyla anlatılır,
  * sesli okunur ya da kısa satırlara bölünür. Alt+S seçili metinle paneli açar.
  */
 type Tab = "sign" | "speak" | "simple";
@@ -21,7 +21,7 @@ function selectedText() {
   const s = window.getSelection();
   if (!s || s.isCollapsed || !s.rangeCount) return null;
   const text = s.toString().replace(/\s+/g, " ").trim();
-  if (text.length < 2 || text.length > 600) return null;
+  if (text.length < 2 || text.length > 5000) return null;
   const node = s.getRangeAt(0).commonAncestorContainer;
   const el = node instanceof Element ? node : node.parentElement;
   if (!el?.closest("#icerik") || el.closest(".accessPanel, input, textarea"))
@@ -72,7 +72,6 @@ export function AccessPanel({ preferSign }: { preferSign: boolean }) {
 
   useEffect(() => () => speaker.stop(), []);
 
-  const signs = useMemo(() => (open ? toSignSteps(open.text) : null), [open?.text]);
   const lines = useMemo(() => (open ? simplify(open.text) : []), [open?.text]);
 
   const close = () => {
@@ -137,18 +136,7 @@ export function AccessPanel({ preferSign }: { preferSign: boolean }) {
               </button>
             ))}
           </div>
-          {open.tab === "sign" && signs && (
-            <>
-              <SignAvatar steps={signs.steps} />
-              {signs.truncated && (
-                <p className="accessNote">Metin uzun olduğu için ilk bölümü gösteriliyor.</p>
-              )}
-              <p className="accessNote">
-                Prototip: Sözlükteki kelimeler işaretiyle, diğerleri TİD parmak alfabesiyle
-                gösterilir. Hareketler bir TİD tercümanıyla doğrulanacaktır.
-              </p>
-            </>
-          )}
+          {open.tab === "sign" && <TidPlayer text={open.text} />}
           {open.tab === "speak" && (
             <div className="accessSpeak">
               <button className="accessMain" onClick={() => (speaking ? (speaker.stop(), setSpeaking(false)) : speak(open.text))}>
