@@ -55,7 +55,7 @@ YANILGILAR = {
     "Y10": "Ondalık gösterimlerde basamak sayısı fazla olanın daha büyük olduğunu düşünür.",
     "Y11": "Kesir ile ondalığı karşılaştırırken yalnızca rakamlara bakar.",
     "Y12": "Bir çokluğun kesir kadarını bulurken bölmek yerine çarpar veya çıkarır.",
-    "Y13": "Tam sayılı kesri bileşik kesre çevirirken tam kısmı payla toplar.",
+    "Y13": "Tam sayılı kesri bileşik kesre çevirirken işlem sırasını karıştırır (tam kısmı paya ekler veya payla çarpar).",
     "Y14": "En büyük ortak bölen yerine ortak kat veya sayılardan birini verir.",
     "Y15": "Yüzde hesaplarken sayıyı yüzde değerine böler veya yüzdeyi çıkarır.",
     "Y16": "Boyalı kısım yerine boyanmamış kısmı kesirle yazar.",
@@ -64,6 +64,7 @@ YANILGILAR = {
     "Y19": "Çarpan ile katı karıştırır.",
     "Y20": "Problemde işlemi bir eksik veya bir fazla tekrarlar ya da çarpma yerine toplar.",
     "Y21": "Ondalık basamakların değerini ayırt edemez (onda birlik ve yüzde birlik basamakları karıştırır).",
+    "Y22": "Tam sayılı kesri bileşik kesre çevirirken paydayı da tam kısımla çarpar.",
     "Y00": "Bir strateji kullanmadan tahmin eder; belirli bir yanılgıya bağlanamaz.",
 }
 
@@ -327,7 +328,7 @@ class Uretici:
         r = self.rnd.randint(1, q - 1)
         soru = f"{w} tam {r}/{q} kesrinin bileşik kesir olarak gösterimi nedir?"
         return self.kayit("MAT.4.1.6", soru, f"{w} tam {r}/{q} = ?/{q}", ham(w * q + r, q),
-                          [(ham(w + r, q), "Y13"), (ham(w * r + q, q), "Y13"), (ham(w * q + r, w * q), "Y06")],
+                          [(ham(w + r, q), "Y13"), (ham(w * r + q, q), "Y13"), (ham(w * q + r, w * q), "Y22")],
                           f"{w} bütün {w} × {q} = {w * q} tane 1/{q}'tür. Üstüne {r} tane eklenir: ({w * q} + {r})/{q} = {w * q + r}/{q}.",
                           f"Bir bütünde kaç tane 1/{q} var?", 3, "tamli_bilesik")
 
