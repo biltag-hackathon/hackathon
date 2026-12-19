@@ -37,27 +37,35 @@ def main():
     B.hazirla()
     print(f"bileşenler yüklendi: {time.time() - t0:.1f} sn")
 
-    giden = []
+    giden, sureler = [], []
 
     def dinle(ws):
-        t = time.time()
+        """(ilk ses parçasına kadar, son parçaya kadar) saniye."""
+        t, ilk = time.time(), None
         while True:
             m = ws.receive_json()
             if m["event"] == "media":
+                ilk = ilk or time.time() - t
                 giden.append(mulaw_coz(base64.b64decode(m["media"]["payload"])))
             elif m["event"] == "mark":
                 ws.send_json({"event": "mark", "streamSid": "MZ", "mark": m["mark"]})
-                return time.time() - t
+                return ilk or 0.0, time.time() - t
 
     with TestClient(servis.app).websocket_connect("/telefon/medya") as ws:
         ws.send_json({"event": "start", "streamSid": "MZ", "start": {"streamSid": "MZ", "callSid": "CA-deneme", "customParameters": {}}})
-        print(f"karşılama sesi: {dinle(ws):.2f} sn")
+        ilk, top = dinle(ws)
+        print(f"karşılama sesi: ilk ses {ilk:.2f} sn, toplam {top:.2f} sn")
         for w in a.wavlar:
             x, hz = wav_oku(w)
             tel = mulaw_kodla(np.concatenate([yeniden_ornekle(x, hz, TEL_HZ), np.zeros(TEL_HZ, np.float32)]))
             for i in range(0, len(tel), CERCEVE):
                 ws.send_json({"event": "media", "streamSid": "MZ", "media": {"payload": base64.b64encode(tel[i:i + CERCEVE]).decode()}})
-            print(f"[{w}] konuşma bitişinden asistanın sesinin bitmesine: {dinle(ws):.2f} sn")
+            ilk, top = dinle(ws)
+            sureler.append(ilk)
+            # öğrenci sesinin sonuna 1 sn sessizlik eklendi; VAD 0,7 sn'de keser
+            print(f"[{w}] öğrencinin sözü bitince asistanın ilk sesi: {ilk:.2f} sn (tüm cevap {top:.2f} sn)")
+        if sureler:
+            print(f"ORTALAMA ilk ses gecikmesi: {sum(sureler) / len(sureler):.2f} sn")
     if a.kaydet and giden:
         open(a.kaydet, "wb").write(wav_yaz(np.concatenate(giden), TEL_HZ))
         print("kaydedildi:", a.kaydet)

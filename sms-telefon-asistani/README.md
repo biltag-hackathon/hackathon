@@ -11,6 +11,7 @@ Görevler: 10.18 → 10.2 → 10.4 / 10.5 / 10.3 → 10.19 → 15.15. Model: Gem
 | `degerlendirme/istemler.py` | Sistem istemleri (SMS / ses) ve soru bağlam paketi. Eğitim ve değerlendirme aynı istemi kullanır. |
 | `degerlendirme/puanla.py` | Otomatik puanlama kuralları. |
 | `degerlendirme/baseline.py` | Modeli diyaloglarda çalıştırıp puanlar. Arka uçlar: `referans`, `llamacpp`, `openai` (vLLM/llama-server), `hf` (+LoRA). |
+| `calistir.sh` | Tek komutla model sunucusu + asistan; `deneme` ile uçtan uca SMS/telefon denemesi. |
 | `egitim/esitai_lora_colab.ipynb` | 10.19 Colab defteri: Unsloth ile Gemma 4 E4B QLoRA, önce/sonra değerlendirme, Drive'a kaydetme (LoRA, 16-bit, GGUF). |
 | `egitim/veri_hazirla.py` | Diyalogları eğitim sohbetine çevirir (değerlendirmeyle aynı istem + bağlam paketi). |
 | `asistan/` | 10.2 SMS asistanı: `sms_asistani.py` (akış), `on_kontrol.py` (doğru/yanlış kararı), `guvenlik.py` (çıktı süzgeci + yedek cevaplar), `oturum.py`, `model_istemci.py`, `servis.py` (FastAPI). |
@@ -113,6 +114,21 @@ ESITAI_GGUF=modeller/gemma-4-E4B-it-Q4_K_M.gguf ESITAI_WHISPER=deepdml/faster-wh
 **TTS denemesi (2026-12-19, CPU):** EMA Lightning 5 cümleyi seslendirdi. İlk parça 0,2–0,26 sn'de geldi (ilk çağrıdaki ~18 sn ısınma artık açılışta yapılıyor). Telefon kalitesine (8 kHz μ-law) düşürülen sesleri Whisper geri yazıya döktü: kesirler ("on ikide üç", "dörtte bir") doğru okunuyor. Yeniden örnekleme düzeltmesinden sonra (örtüşmesiz FIR süzgeç, akışta durumlu; 48→8 kHz SNR ~10 dB → ~28 dB) hışırtı giderildi. "EşitAI" "Eşit Eyay" diye okunur. Örnek dosyalar proje dosyalarında: `tts-deneme/`.
 
 **TK ile bağlantı:** Twilio numarasının Voice webhook'u `https://<sunucu>/telefon/twiml?ogrenci_ref=<opak-kimlik>` olur. Gerekli ortam değişkenleri `ESITAI_GENEL_ADRES`, `ESITAI_TELEFON_ANAHTARI` ve `TWILIO_AUTH_TOKEN`; ayrıntılar `asistan/telefon_servis.py` başında.
+
+## Tek komutla çalıştırma (Taha için)
+
+```bash
+cd sms-telefon-asistani
+./calistir.sh            # model sunucusu (:8080) + asistan servisi (:8000)
+./calistir.sh deneme     # aynısı + SMS ve telefon senaryolarını uçtan uca çalıştırır, süreleri yazar
+```
+
+Betik gerekirse paketleri (`requirements.txt`), E4B Q4_K_M GGUF'u ve Whisper turbo'yu `modeller/` altına indirir. Sonra OpenAI uyumlu model sunucusunu açar ve asistanı ona bağlar. GPU'da `ESITAI_MOTOR=vllm` ile vLLM kullanılır, LoRA için `ESITAI_LORA=<Colab'ın lora/ klasörü>` verilir. CPU'da ince ayarlı model için `ESITAI_GGUF=<Colab'ın gguf dosyası>` verilir. **Musa'nın verisiyle ince ayar bitince yalnızca bu değişken değişir, kod aynı kalır.** Temel'in RAG'ı için `ESITAI_RAG_URL` kullanılır. Deneme çıktıları `ciktilar/` altına yazılır: `sms_deneme.txt`, `telefon_deneme.txt` ve asistanın sesi `arama.wav`.
+
+**Uçtan uca deneme (2026-12-19, temel E4B, ince ayarsız, CPU 4 çekirdek, llama.cpp sunucusu):**
+- **SMS:** 4 senaryoda 17 mesaj gönderildi (doğru giden, yanlış + ipucu, serbest soru + ödev, ortak telefon). Komutlar ve başlangıç anında döndü. Modelin yazdığı cevaplar 9–16 sn sürdü. Ortalama 4,4 sn oldu. Süzgeç, doğru cevaba "yanlış" diyen 1 model cevabını yakalayıp yedeğe çevirdi. Model sunucusu düşünce servis durmadı, yedek cevaplarla devam etti (bu da denendi).
+- **Telefon:** Öğrenci sesleri TTS ile üretildi: "evet müsaitim", yanlış cevap "on iki bölü üç", doğru cevap "on ikide üç", "yeter kapatalım". Whisper dördünü de doğru yazdı (güven 0,94–0,99). Arama kuralına uygun kapandı ve öğrenme kaydına Y03 yazıldı. Öğrencinin sözü bitince asistanın ilk sesi komutlarda ~5 sn, model cevaplarında 13–21 sn sürdü. CPU'da Whisper ~5 sn, model ~4 token/sn. **Gerçek telefonda GPU şart:** GPU'da Whisper turbo ~0,2 sn, E4B ~0,5 sn sürer, toplamda ~1–2 sn hedeflenir.
+- Görülen model hataları ince ayarın hedefi: "Ben Sen EşitAI" gibi dil kaymaları, yanlış cevabı yanlış yorumlama ("O bir bölü 3 mü?").
 
 ## Temel'in RAG'ı ve TK ile bağlantı (ödev, bağlam, sınıf)
 
