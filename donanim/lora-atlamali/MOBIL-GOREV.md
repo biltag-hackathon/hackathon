@@ -76,8 +76,8 @@ Bağlı olduğun sürece **her saniye** bir satır JSON (satır sonu `\n`):
 ## 3. Kabul ölçütleri
 
 - [ ] Telefon `EsitAI-LoRa-3`'ü bulur, bağlanır, saniyelik durumu ekranda gösterir.
-- [ ] Verici örnek paketi (`denk-kesirler.txt`) yayınlarken ilerleme çubuğu dolar; "1 atlama" görünür.
-- [ ] `dogrulandi` olunca "Telefona al" ile dosya iner, SHA-256 eşleşir, metin ekranda açılır.
+- [ ] QR aktar sayfasından "LoRa ile gönder" ile bir dosya yollanırken ilerleme çubuğu dolar; "1 atlama" görünür.
+- [ ] `dogrulandi` olunca "Telefona al" ile dosya iner, SHA-256 eşleşir; metin dosyası ekranda açılır.
 - [ ] QR aktar sayfasından gönderilen 20–60 KB'lık bir WebP resim telefonda açılır ve kaydedilir.
 - [ ] Aktarım sırasında bağlantı koparsa uygulama çökmez, yeniden bağlanıp alır.
 - [ ] Android'de (ve mümkünse iPhone'da) denendi.

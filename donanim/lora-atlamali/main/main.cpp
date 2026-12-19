@@ -125,19 +125,6 @@ static uint16_t chunkCount = 0, cursor = 0;
 static bool sending = false, acknowledged = false;
 static uint32_t rounds = 0, sentInFile = 0, nextTx = 0, startedAt = 0;
 
-// Bilgisayardan dosya gönderilmezse yayınlanan örnek ders paketi.
-static const char SAMPLE[] =
-    "EsitAI ders paketi - Denk kesirler\n"
-    "Bir pastayi 8 esit parcaya boldugunde her parca 1/8'dir.\n"
-    "3/8 ile 6/16 ayni buyukluktedir: payi ve paydayi ayni sayiyla carpinca\n"
-    "kesrin degeri degismez.\n\n"
-    "Soru 1: 2/4 hangisine denktir?  A) 1/2  B) 2/8  C) 4/4\n"
-    "Soru 2: 3/5 = ?/10   A) 5  B) 6  C) 9\n"
-    "Soru 3: Ali pizzanin 2/6'sini, Ayse 1/3'unu yedi. Kim daha cok yedi?\n"
-    "        A) Ali  B) Ayse  C) Esit\n\n"
-    "Cevaplar: 1-A, 2-B, 3-C\n"
-    "Bu paket LoRa ile koyden koye, aktarici uzerinden atlayarak geldi.\n";
-
 static void loadFile(uint32_t size, const char* name) {
   fileSize = size;
   strncpy(fileName, name, NAME_LEN);
@@ -199,16 +186,16 @@ static void receiveFromComputer() {
   printf("ALINDI %lu %s\n", size, h);
 }
 
+// Verici dosyasız başlar: dosya siteden ("LoRa ile gönder") ya da gonder.py ile USB'den gelir.
 static void roleSetup() {
   fileBuf = (uint8_t*)malloc(MAX_FILE);
-  memcpy(fileBuf, SAMPLE, sizeof(SAMPLE) - 1);
-  loadFile(sizeof(SAMPLE) - 1, "denk-kesirler.txt");
+  printf("DOSYA BEKLENIYOR: QR aktar sayfasinda 'LoRa ile gonder' ile USB'den gonderin\n");
 }
 
 static void roleLoop() {
   if (readLine()) {
     if (!strncmp(line, "DOSYA ", 6)) receiveFromComputer();
-    else if (!strcmp(line, "TEKRAR")) loadFile(fileSize, fileName);
+    else if (!strcmp(line, "TEKRAR") && fileSize) loadFile(fileSize, fileName);
     else if (!strcmp(line, "DUR")) sending = false;
     else if (!strcmp(line, "DURUM"))
       printf("DURUM yayin=%d tur=%lu paket=%lu onay=%d\n", sending, (unsigned long)rounds,
@@ -249,6 +236,10 @@ static void roleLoop() {
   }
 
   static uint32_t logged = 0;
+  if (!fileSize && now() - logged > 5000) {
+    logged = now();
+    printf("DOSYA BEKLENIYOR\n");
+  }
   if (sending && now() - logged > 2000) {
     logged = now();
     printf("VERICI tur=%lu parca=%u/%u gonderilen=%lu\n", (unsigned long)rounds + 1, cursor,

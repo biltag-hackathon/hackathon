@@ -39,7 +39,7 @@ idf.py -B build-aktarici -D SDKCONFIG=build-aktarici/sdkconfig -D SDKCONFIG_DEFA
 idf.py -B build-alici    -D SDKCONFIG=build-alici/sdkconfig    -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;roller/alici"    build flash monitor
 ```
 
-Verici açılır açılmaz içine gömülü örnek ders paketini (`denk-kesirler.txt`, ~700 bayt) yayınlamaya başlar. Dosya göndermeden sistemi denemek için bu yeterli.
+Verici dosyasız açılır ve `DOSYA BEKLENIYOR` yazar. Dosya USB kablosuyla gelir: QR aktar sayfasındaki **LoRa ile gönder** düğmesi ya da `gonder.py`. Dosya gelince yayın başlar; alıcının onayı gelince durur.
 
 ## Kendi dosyanı göndermek
 
