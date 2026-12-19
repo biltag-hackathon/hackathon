@@ -264,7 +264,7 @@ function Student({
             Eşit<Text style={{ color: pine }}>AI</Text>
           </Text>
         </Pressable>
-        <View style={[c.inline, { gap: 0 }]}>
+        <View style={[c.inline, { gap: 4 }]}>
           <ReaderSettings m={m} />
           <Pressable
             accessibilityRole="switch"

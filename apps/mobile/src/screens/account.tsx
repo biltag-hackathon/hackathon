@@ -13,7 +13,14 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BookOpen, GraduationCap, Eye, EyeOff, X } from "lucide-react-native";
+import {
+  BookOpen,
+  GraduationCap,
+  Eye,
+  EyeOff,
+  UserRound,
+  X,
+} from "lucide-react-native";
 import * as SecureStore from "expo-secure-store";
 import {
   accountClient,
@@ -64,12 +71,13 @@ export function Account(props: Props) {
       <Pressable
         testID="account"
         accessibilityRole="button"
+        accessibilityLabel={
+          props.profile ? roles[props.profile.role] : "Giriş yap"
+        }
         onPress={() => setOpen(true)}
-        style={c.pill}
+        style={c.avatar}
       >
-        <Text maxFontSizeMultiplier={1.5} style={c.white}>
-          {props.profile ? roles[props.profile.role] : "Giriş yap"}
-        </Text>
+        <UserRound color="white" size={22} />
       </Pressable>
       {open && <Form {...props} close={() => setOpen(false)} />}
     </>
@@ -288,13 +296,14 @@ const c = StyleSheet.create({
   brand: { fontSize: 16, fontWeight: "700", color: "#006d60" },
   label: { fontSize: 15, fontWeight: "700", color: "#142e3b", marginTop: 6 },
   info: { fontSize: 16, color: "#475d6d", lineHeight: 23 },
-  pill: {
-    minHeight: 44,
+  // Header account button: same 44 pt circle as the other header icons.
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#006d60",
-    borderRadius: 13,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
   },
   white: { fontWeight: "700", fontSize: 15, color: "white" },
   submit: {
