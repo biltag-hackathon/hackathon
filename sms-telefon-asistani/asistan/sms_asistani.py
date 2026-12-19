@@ -19,8 +19,10 @@ from pathlib import Path
 
 from . import guvenlik
 from .model_istemci import ModelHatasi, varsayilan_model
+from .baglam import BaglamSaglayici
 from .on_kontrol import degerlendir
 from .oturum import BellekDeposu, numara_ozeti
+from .yanilgi import y_kodu
 
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK / "degerlendirme"))
@@ -28,7 +30,10 @@ from istemler import mesajlari_hazirla  # noqa: E402
 
 log = logging.getLogger("esitai.sms")
 
-YARDIM = "EşitAI kesir dersi. Cevap için A, B, C ya da 3/12 yaz. IPUCU: ipucu al. YENI: başka soru. DUR: dersi bitir."
+YARDIM = "EşitAI kesir dersi. Cevap: A, B, C ya da 3/12. IPUCU: ipucu. YENI: başka soru. ODEV: ödevlerin. DUR: bitir."
+ODEV_YOK = "Şu an aktif ödevin görünmüyor. Kesir çalışmaya devam etmek için soruya cevap verebilirsin."
+SINIF_YOK = "Sınıf bilgin henüz tanımlı değil, ödevlerini öğretmenine sorabilirsin."
+EN_FAZLA_ODEV_SMS = 3
 KARSILAMA = "Merhaba, ben EşitAI. Kısa kesir soruları soracağım. İlk soru geliyor:"
 VEDA = "Tamam, ders durdu. İstediğin zaman BASLA yazarak devam edebilirsin. Görüşmek üzere!"
 BITTI = "Bugünlük sorular bitti, çok iyi çalıştın! Yarın yeni sorularla görüşürüz."
@@ -51,25 +56,45 @@ class Yanit:
 
 
 def soru_bankasi_yukle(yol=None):
-    yol = Path(yol or KOK / "veri" / "ornek" / "soru_bankasi.jsonl")
+    import os
+    yol = Path(yol or os.environ.get("ESITAI_SORU_BANKASI") or KOK / "veri" / "ornek" / "soru_bankasi.jsonl")
     sorular = [json.loads(s) for s in yol.read_text(encoding="utf-8").splitlines() if s.strip()]
     return {s["id"]: s for s in sorular if s.get("sms_uygun", True)}
 
 
 class SmsAsistani:
-    def __init__(self, sorular=None, model=None, depo=None):
+    def __init__(self, sorular=None, model=None, depo=None, baglam=None):
         self.sorular = sorular or soru_bankasi_yukle()
+        self.baglam = baglam or BaglamSaglayici(self.sorular)
         self.model = model or varsayilan_model()
         self.depo = depo or BellekDeposu()
 
     # --- soru seçimi ---
     def _sonraki_soru(self, o):
         """Önce çözülmemiş, kolaydan zora. TK'nin bilgi haritası bağlanınca burası değişecek."""
-        adaylar = [s for s in self.sorular.values() if s["id"] not in o.cozulen and s["id"] != o.soru_id]
-        if not adaylar:
+        plan = o.plan or list(self.sorular.values())
+        adaylar = [s for s in plan if s["id"] not in o.cozulen and s["id"] != o.soru_id]
+        return adaylar[0] if adaylar else None
+
+    def _soru(self, o):
+        if not o.soru_id:
             return None
-        adaylar.sort(key=lambda s: (s.get("zorluk", 1), -s.get("sinif", 5) if s.get("zorluk", 1) == 1 else 0, s["id"]))
-        return adaylar[0]
+        return next((s for s in o.plan if s["id"] == o.soru_id), None) or self.sorular.get(o.soru_id)
+
+    def _plan_hazirla(self, o, ogrenci):
+        """Oturum başında bir kez: öğrenci bilgisi (TK) + RAG'dan uygun sorular + yerel banka."""
+        bilgi = self.baglam.ogrenci(o.anahtar, ogrenci)
+        o.ogrenci = bilgi.sozluk() if bilgi else None
+        o.plan = self.baglam.soru_plani(bilgi)
+
+    def _odevler(self, o, ogrenci):
+        bilgi = self.baglam.ogrenci(o.anahtar, ogrenci) or self.baglam.ogrenci(gelen=o.ogrenci)
+        if not bilgi or not bilgi.sinif_id:
+            return [SINIF_YOK]
+        odevler = self.baglam.odevler(bilgi)
+        if not odevler:
+            return [ODEV_YOK]
+        return [o_["sms_ozet"] for o_ in odevler[:EN_FAZLA_ODEV_SMS] if o_.get("sms_ozet")] or [ODEV_YOK]
 
     def _soru_ver(self, o, cikis):
         s = self._sonraki_soru(o)
@@ -92,21 +117,22 @@ class SmsAsistani:
         metin, sure = self.model.uret(msgs)
         return metin, sure
 
-    def isle(self, gonderen, metin, mesaj_id=None):
+    def isle(self, gonderen, metin, mesaj_id=None, ogrenci=None):
+        """ogrenci: TK'den gelen {"sinif_id", "sinif_duzeyi", "ilgi_alani"} (isteğe bağlı)."""
         anahtar = numara_ozeti(gonderen)
         with self.depo.kilit():
             o = self.depo.al(anahtar)
             if mesaj_id and mesaj_id in o.islenen:
                 return Yanit(list(o.islenen[mesaj_id]), "yinelenen", yinelenen=True)
-            y = self._isle(o, metin or "")
+            y = self._isle(o, metin or "", ogrenci)
             y.mesajlar = [guvenlik.sms_metni(m) for m in y.mesajlar]  # tek SMS, GSM-7
             o.islendi(mesaj_id, y.mesajlar)
             self.depo.kaydet(o)
         log.info("sms %s karar=%s model=%s yedek=%s", anahtar[:8], y.karar, y.model_kullanildi, y.yedek_nedeni)
         return y
 
-    def _isle(self, o, metin):
-        soru = self.sorular.get(o.soru_id) if o.soru_id else None
+    def _isle(self, o, metin, ogrenci=None):
+        soru = self._soru(o)
         karar = degerlendir(metin, soru)
         cikis = []
 
@@ -116,9 +142,12 @@ class SmsAsistani:
             return Yanit([VEDA], karar.tur)
         if karar.tur == "komut:yardim":
             return Yanit([YARDIM], karar.tur)
+        if karar.tur == "komut:odev":
+            return Yanit(self._odevler(o, ogrenci), karar.tur)
         if not o.aktif or soru is None:
             o.aktif = True
             o.gecmis.clear()
+            self._plan_hazirla(o, ogrenci)
             cikis.append(KARSILAMA)
             self._soru_ver(o, cikis)
             return Yanit(cikis, "basla")
@@ -136,6 +165,8 @@ class SmsAsistani:
 
         if karar.tur == "yanlis":
             o.deneme += 1
+            if karar.yanlis_turu:
+                o.yanilgilar.append({"soru_id": soru["id"], "yanilgi": y_kodu(karar.yanlis_turu)})
             if o.deneme >= MAKS_DENEME:  # cevap en erken 3. yanlıştan sonra açıklanır
                 cikis.append(guvenlik.cozum_acikla(soru))
                 o.ekle("asistan", cikis[-1])

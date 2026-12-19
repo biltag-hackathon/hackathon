@@ -113,3 +113,14 @@ ESITAI_GGUF=modeller/gemma-4-E4B-it-Q4_K_M.gguf ESITAI_WHISPER=deepdml/faster-wh
 **TTS denemesi (2026-12-19, CPU):** EMA Lightning 5 cümleyi seslendirdi. İlk parça 0,2–0,26 sn'de geldi (ilk çağrıdaki ~18 sn ısınma artık açılışta yapılıyor). Telefon kalitesine (8 kHz μ-law) düşürülen sesleri Whisper geri yazıya döktü: kesirler ("on ikide üç", "dörtte bir") doğru okunuyor. Yeniden örnekleme düzeltmesinden sonra (örtüşmesiz FIR süzgeç, akışta durumlu; 48→8 kHz SNR ~10 dB → ~28 dB) hışırtı giderildi. "EşitAI" "Eşit Eyay" diye okunur. Örnek dosyalar proje dosyalarında: `tts-deneme/`.
 
 **TK ile bağlantı:** Twilio numarasının Voice webhook'u `https://<sunucu>/telefon/twiml?ogrenci_ref=<opak-kimlik>` olur. Gerekli ortam değişkenleri `ESITAI_GENEL_ADRES`, `ESITAI_TELEFON_ANAHTARI` ve `TWILIO_AUTH_TOKEN`; ayrıntılar `asistan/telefon_servis.py` başında.
+
+## Temel'in RAG'ı ve TK ile bağlantı (ödev, bağlam, sınıf)
+
+`asistan/baglam.py` iki servisi birbirine bağlar. Temel'in RAG'ı ödevi bulup özetler, SMS/sesli cevabı bu asistan yazar.
+
+- **Ödevler:** SMS'te `ODEV` komutu `GET {ESITAI_RAG_URL}/odevler?sinif_id=..&sadece_aktif=true` çağırır ve `sms_ozet`'leri (en çok 3) gönderir. Telefonda öğrenci "evet" deyince ilk sorudan önce en çok 2 ödevin `sesli_ozet`'i okunur. Ortak telefonda ödev okunmaz.
+- **Bağlam:** Oturum ya da arama başında **bir kez** `POST /rag/baglam` çağrılır. Gelen `ornek_sorular` (Musa 1.9 biçimi) asistanın soru biçimine çevrilir ve yerel soru bankasının önüne konur. Görsel gerektiren, çoktan seçmeli olmayan ya da 160 karakteri aşan sorular atlanır.
+- **Sınıf bilgisi (TK'den):** Asistan numaradan sınıf bulmaz. TK ya `POST /asistan/sms` gövdesine `"ogrenci": {"sinif_id": "5A", "sinif_duzeyi": 5, "ilgi_alani": "futbol"}` ekler, ya da Twilio URL'sine `&sinif_id=5A&sinif_duzeyi=5&ilgi_alani=futbol` koyar. Pilot için `ESITAI_OGRENCI_ESLEME=eslesme.json` dosyası da olur (anahtar: numara özeti ya da `ogrenci_ref`). Sınıf bilinmiyorsa ödev yerine "öğretmenine sorabilirsin" denir. Yerel sorular `sinif <= sinif_duzeyi` ile süzülür.
+- **RAG kapalıysa** (URL yok, zaman aşımı, hata) asistan durmaz, yerel soru bankasıyla devam eder (`ESITAI_RAG_ZAMAN_ASIMI`, varsayılan 5 sn).
+- **Yanılgı kodları:** Bizim kısa yanlış türleri Musa'nın 1.9 kodlarına eşlenir (`asistan/yanilgi.py`): pay-payda-karisik→Y03, parca-parca→Y04, tek-tarafi-bolme→Y06, buyuk-payda-buyuk→Y01, pay-payda-toplama→Y02, diger→Y00. Öğrenme kaydına Y kodu yazılır. Musa'nın v1 bankasında 51 yanlış seçenek hâlâ `diger`; bunların Y kodu Musa'yla netleşmeli.
+- **Ortak model istemcisi:** `ESITAI_MODEL_*` boşsa Temel'in adları (`ESITAI_LLM_URL`, `ESITAI_LLM_MODEL`, `ESITAI_LLM_TIMEOUT`, `ESITAI_LLM_DUSUNME`) okunur, iki servis tek model sunucusunu paylaşır. Birleştirmeden sonra öneri: tek bir `ortak/model_istemci.py`.

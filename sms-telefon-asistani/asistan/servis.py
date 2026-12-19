@@ -36,7 +36,7 @@ from .sms_asistani import SmsAsistani, soru_bankasi_yukle
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("esitai.servis")
 
-asistan = SmsAsistani(sorular=soru_bankasi_yukle(os.environ.get("ESITAI_SORU_BANKASI") or None))
+asistan = SmsAsistani(sorular=soru_bankasi_yukle())
 app = FastAPI(title="EşitAI SMS ve telefon asistanı", version="0.2")
 
 from .telefon_servis import router as telefon_router  # noqa: E402
@@ -44,15 +44,22 @@ from .telefon_servis import router as telefon_router  # noqa: E402
 app.include_router(telefon_router)
 
 
+class OgrenciGirdi(BaseModel):
+    sinif_id: str | None = None
+    sinif_duzeyi: int | None = None
+    ilgi_alani: str | None = None
+
+
 class SmsGirdi(BaseModel):
     gonderen: str
     metin: str
     mesaj_id: str | None = None
+    ogrenci: OgrenciGirdi | None = None  # TK'nin veritabanından; numara asistanda saklanmaz
 
 
 @app.get("/saglik")
 def saglik():
-    return {"durum": "ok", "model": asistan.model.acik, "soru_sayisi": len(asistan.sorular)}
+    return {"durum": "ok", "model": asistan.model.acik, "rag": asistan.baglam.rag.acik, "soru_sayisi": len(asistan.sorular)}
 
 
 @app.post("/asistan/sms")
@@ -60,7 +67,8 @@ def asistan_sms(g: SmsGirdi, x_esitai_anahtar: str | None = Header(default=None)
     beklenen = os.environ.get("ESITAI_IC_ANAHTAR")
     if beklenen and not hmac.compare_digest(beklenen, x_esitai_anahtar or ""):
         raise HTTPException(401, "yetkisiz")
-    return asistan.isle(g.gonderen, g.metin, g.mesaj_id).sozluk()
+    ogr = g.ogrenci.model_dump() if g.ogrenci else None
+    return asistan.isle(g.gonderen, g.metin, g.mesaj_id, ogr).sozluk()
 
 
 # --- SMS Gateway for Android (https://docs.sms-gate.app) ---

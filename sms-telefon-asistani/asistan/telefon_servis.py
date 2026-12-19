@@ -68,12 +68,18 @@ async def twiml(istek: Request):
     anahtar = os.environ.get("ESITAI_TELEFON_ANAHTARI", "")
     # Öğrenci kimliği numara değil; TK'nin arama planlayıcısı arama URL'sine opak bir referans koyar.
     ogrenci_ref = istek.query_params.get("ogrenci_ref", "")
+    # Sınıf bilgisi (TK'nin planlayıcısı URL'ye ekler): ödev ve soru seçimi için. Kişisel veri değil.
+    ek = "".join(
+        f'<Parameter name="{k}" value={quoteattr(istek.query_params[k])}/>'
+        for k in ("sinif_id", "sinif_duzeyi", "ilgi_alani") if istek.query_params.get(k)
+    )
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?><Response><Connect>'
         f'<Stream url={quoteattr(f"wss://{adres}/telefon/medya")}>'
         f'<Parameter name="anahtar" value={quoteattr(anahtar)}/>'
         f'<Parameter name="ogrenci_ref" value={quoteattr(ogrenci_ref)}/>'
-        "</Stream></Connect></Response>"
+        + ek
+        + "</Stream></Connect></Response>"
     )
     return Response(xml, media_type="application/xml")
 
@@ -134,7 +140,8 @@ class AramaOturumu:
                         await self.ws.close(code=1008)
                         return
                     self.sid, self.arama_id = st.get("streamSid") or olay.get("streamSid"), st.get("callSid")
-                    y = self.b.asistan.basla(self.arama_id, prm.get("ogrenci_ref") or None)
+                    ogr = {k: prm[k] for k in ("sinif_id", "sinif_duzeyi", "ilgi_alani") if prm.get(k)} or None
+                    y = await asyncio.to_thread(self.b.asistan.basla, self.arama_id, prm.get("ogrenci_ref") or None, ogr)
                     await self.gonder_ses(y.mesajlar)
                 elif e == "media":
                     if self.konusuyor or self.isleniyor:

@@ -8,12 +8,15 @@ import unicodedata
 from dataclasses import dataclass
 from fractions import Fraction
 
+from .yanilgi import aciklama
+
 SAYILAR = {"sıfır": 0, "bir": 1, "iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6, "yedi": 7, "sekiz": 8,
            "dokuz": 9, "on": 10, "yirmi": 20, "otuz": 30, "kırk": 40, "elli": 50}
 # Türkçe karaktersiz yazımlar (uc, dort, bes, alti, kirk)
 ASCII = {"uc": "üç", "dort": "dört", "bes": "beş", "alti": "altı", "kirk": "kırk", "sifir": "sıfır"}
 
 KOMUTLAR = {
+    "odev": re.compile(r"^(odev|ödev)(im|ler|lerim)?\b"),
     "dur": re.compile(r"^(dur|iptal|stop|bitir|cik|çık|istemiyorum)\b"),
     "yardim": re.compile(r"^(yardim|yardım|nasil|nasıl|menu|menü|\?)$"),
     "ipucu": re.compile(r"\b(ipucu|ipucu ver|yardim et|yardım et)\b"),
@@ -104,7 +107,7 @@ class Degerlendirme:
             "dogru": "Sistem kontrolü: öğrencinin cevabı DOĞRU. Kısa tebrik et ve sonraki adımı sor.",
             "dogru-sade-degil": "Sistem kontrolü: cevap değer olarak DOĞRU (denk kesir). Tebrik et, istenen biçimi hatırlat.",
             "yanlis": "Sistem kontrolü: öğrencinin cevabı YANLIŞ"
-                      + (f" ({self.yanlis_turu})" if self.yanlis_turu else "")
+                      + (f" ({aciklama(self.yanlis_turu)})" if self.yanlis_turu else "")
                       + ". Asla doğru deme, cevabı söyleme; ipucu ver ve tekrar denemesini iste.",
             "belirsiz": "Sistem kontrolü: cevap BELİRSİZ. Ne demek istediğini kısaca sor (A, B ya da C).",
             "anlamadim": "Sistem kontrolü: öğrenci ANLAMADI. Daha basit anlat, günlük hayattan örnek ver, cevabı söyleme.",

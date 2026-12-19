@@ -7,6 +7,10 @@ Ortam değişkenleri:
   ESITAI_MODEL_DUSUNME  reasoning_effort değeri (varsayılan "none"; boş bırakılırsa gönderilmez).
       Gemma 4 vLLM/Ollama'da varsayılan olarak düşünme moduna girip kısa token bütçesini düşünmeye
       harcayabiliyor ve boş cevap dönüyor; "none" bunu kapatır.
+
+Ortak istemci: ESITAI_MODEL_* boşsa Temel'in RAG servisindeki adlar (ESITAI_LLM_URL,
+ESITAI_LLM_MODEL, ESITAI_LLM_TIMEOUT, ESITAI_LLM_DUSUNME) okunur; iki servis tek
+model sunucusunu aynı ayarlarla kullanabilir.
 """
 import json
 import os
@@ -15,17 +19,26 @@ import urllib.error
 import urllib.request
 
 
+def _ortam(ad, varsayilan=None):
+    """ESITAI_MODEL_<ad> yoksa ESITAI_LLM_<ad karşılığı> (Temel'in adları)."""
+    karsilik = {"URL": "URL", "ADI": "MODEL", "ZAMAN_ASIMI": "TIMEOUT", "DUSUNME": "DUSUNME"}[ad]
+    for anahtar in (f"ESITAI_MODEL_{ad}", f"ESITAI_LLM_{karsilik}"):
+        if anahtar in os.environ:
+            return os.environ[anahtar]
+    return varsayilan
+
+
 class ModelHatasi(Exception):
     pass
 
 
 class OpenAIIstemci:
     def __init__(self, url=None, model=None, zaman_asimi=None, max_token=96, sicaklik=0.3):
-        self.url = (url if url is not None else os.environ.get("ESITAI_MODEL_URL", "")).rstrip("/")
-        self.model = model or os.environ.get("ESITAI_MODEL_ADI", "esitai")
-        self.zaman_asimi = float(zaman_asimi or os.environ.get("ESITAI_MODEL_ZAMAN_ASIMI", 15))
+        self.url = (url if url is not None else _ortam("URL", "")).rstrip("/")
+        self.model = model or _ortam("ADI", "esitai")
+        self.zaman_asimi = float(zaman_asimi or _ortam("ZAMAN_ASIMI", 15))
         self.max_token, self.sicaklik = max_token, sicaklik
-        self.dusunme = os.environ.get("ESITAI_MODEL_DUSUNME", "none") or None
+        self.dusunme = _ortam("DUSUNME", "none") or None
 
     @property
     def acik(self):

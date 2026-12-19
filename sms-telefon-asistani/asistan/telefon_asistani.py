@@ -21,8 +21,10 @@ from pathlib import Path
 
 from . import guvenlik
 from .model_istemci import ModelHatasi, varsayilan_model
+from .baglam import BaglamSaglayici
 from .on_kontrol import degerlendir, sadele
 from .sms_asistani import soru_bankasi_yukle
+from .yanilgi import y_kodu
 
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK / "degerlendirme"))
@@ -72,7 +74,8 @@ class Arama:
     belirsiz_karsilama: int = 0
     duyulmayan: int = 0
     gecmis: list = field(default_factory=list)
-    kayit: list = field(default_factory=list)   # [{soru_id, denemeler, sonuc, yanlis_turleri}]
+    kayit: list = field(default_factory=list)   # [{soru_id, denemeler, sonuc, yanlis_turleri (Y kodları)}]
+    odevler: list = field(default_factory=list)  # sesli ödev özetleri (Temel'in RAG'ı), "evet"ten sonra okunur
     baslangic: float = field(default_factory=time.time)
     kapanis_nedeni: str | None = None
 
@@ -92,19 +95,23 @@ def ses_soru_metni(soru):
 
 
 class TelefonAsistani:
-    def __init__(self, sorular=None, model=None, baglam_getir=None):
+    def __init__(self, sorular=None, model=None, baglam_getir=None, baglam=None):
         self.bank = sorular or soru_bankasi_yukle()
         self.model = model or varsayilan_model()
-        self.baglam_getir = baglam_getir or self._varsayilan_baglam
+        self.baglam = baglam or BaglamSaglayici(self.bank)
+        self.baglam_getir = baglam_getir  # eski arayüz: ogrenci_ref -> soru listesi (verilirse RAG yerine)
         self.aramalar: dict[str, Arama] = {}
 
-    def _varsayilan_baglam(self, ogrenci_ref):
-        """TK'nin ortak bağlam paketi bağlanana kadar: soru bankasından kolaydan zora."""
-        return sorted(self.bank.values(), key=lambda s: (s.get("zorluk", 1), s["id"]))[:EN_FAZLA_SORU + 3]
-
     # --- arama yaşam döngüsü ---
-    def basla(self, arama_id, ogrenci_ref=None):
-        a = Arama(arama_id, list(self.baglam_getir(ogrenci_ref)))
+    def basla(self, arama_id, ogrenci_ref=None, ogrenci=None):
+        """Bağlam burada BİR KEZ çekilir: öğrenci bilgisi (TK), soru planı (RAG + banka), ödev özetleri."""
+        bilgi = self.baglam.ogrenci(ogrenci_ref, ogrenci)
+        if self.baglam_getir:
+            sorular = list(self.baglam_getir(ogrenci_ref))
+        else:
+            sorular = self.baglam.soru_plani(bilgi)[: EN_FAZLA_SORU + 3]
+        a = Arama(arama_id, sorular)
+        a.odevler = [o["sesli_ozet"] for o in self.baglam.odevler(bilgi)[:2] if o.get("sesli_ozet")]
         self.aramalar[arama_id] = a
         a.ekle("asistan", KARSILAMA)
         return SesYaniti([KARSILAMA], "karsilama")
@@ -162,6 +169,8 @@ class TelefonAsistani:
             if EVET.search(t):
                 a.durum = "ders"
                 cikis = [BASLIYORUZ]
+                if a.odevler:  # yalnızca öğrenci "müsaitim" dedikten sonra (ortak telefonda okunmaz)
+                    cikis.append(f"Önce ödevlerin: {' '.join(a.odevler)} Şimdi kesir çalışalım.")
                 bitti = self._sonraki_soru(a, cikis)
                 return SesYaniti(cikis, "basla", kapat=bitti)
             a.belirsiz_karsilama += 1
@@ -185,6 +194,8 @@ class TelefonAsistani:
             return SesYaniti(cikis, karar.tur, kapat=bitti)
         if karar.tur == "komut:dur":
             return self._kapat(a, VEDA, "ogrenci-bitirdi")
+        if karar.tur == "komut:odev":
+            return SesYaniti([" ".join(a.odevler) or "Şu an aktif ödevin görünmüyor."], karar.tur)
         if karar.tur == "komut:ipucu":
             ip = soru.get("ipuclari") or ["Soruyu bir daha düşün."]
             return SesYaniti([ip[min(a.deneme, len(ip) - 1)]], karar.tur)
@@ -193,7 +204,7 @@ class TelefonAsistani:
             a.deneme += 1
             k["denemeler"] += 1
             if karar.yanlis_turu:
-                k["yanlis_turleri"].append(karar.yanlis_turu)
+                k["yanlis_turleri"].append(y_kodu(karar.yanlis_turu) or karar.yanlis_turu)
             if a.deneme >= MAKS_DENEME:
                 k["sonuc"] = "cozum"
                 cikis = [guvenlik.kisalt("Birlikte çözelim. " + soru["cozum"], SES_SINIR)]

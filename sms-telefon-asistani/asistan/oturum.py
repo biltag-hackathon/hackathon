@@ -28,6 +28,9 @@ class Oturum:
     gecmis: list = field(default_factory=list)          # [{"rol": "asistan"|"ogrenci", "metin": ...}]
     islenen: "OrderedDict[str, list]" = field(default_factory=OrderedDict)  # mesaj_id -> gönderilen yanıt
     aktif: bool = True
+    plan: list = field(default_factory=list)            # oturum başında bir kez hazırlanan soru planı
+    ogrenci: dict | None = None                         # {"sinif_id", "sinif_duzeyi", "ilgi_alani"} (TK'den)
+    yanilgilar: list = field(default_factory=list)      # öğrenme kaydı: [{"soru_id", "yanilgi": "Y03"}]
     son: float = field(default_factory=time.time)
 
     def ekle(self, rol, metin, en_fazla=8):
