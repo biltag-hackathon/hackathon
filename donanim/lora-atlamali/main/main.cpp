@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ble.h"
+#include "display.h"
 #include "driver/gpio.h"
 #include "driver/uart.h"
 #include "esp_random.h"
@@ -24,8 +25,10 @@ using namespace proto;
 
 #if CONFIG_ESITAI_BOARD_HELTEC_V2
 static const LoraPins PINS = {5, 19, 27, 18, 14};
+static const int OLED_SDA = 4, OLED_SCL = 15, OLED_RST = 16;
 #else  // TTGO / LilyGO LoRa32 V2.1
 static const LoraPins PINS = {5, 19, 27, 18, 23};
+static const int OLED_SDA = 21, OLED_SCL = 22, OLED_RST = -1;
 #endif
 static const gpio_num_t LED = GPIO_NUM_25;
 static const uint8_t NODE_ID = CONFIG_ESITAI_NODE_ID;
@@ -81,6 +84,14 @@ static uint32_t seqNo = 0;
   for (size_t i = 0; i < n; i++) sprintf(out + i * 2, "%02x", d[i]);
 }
 
+// Ekranın üst satırı: rol ve cihaz numarası
+static void screenTitle(const char* role) {
+  char t[24];
+  snprintf(t, sizeof(t), "EsitAI %s #%u", role, NODE_ID);
+  displayClear();
+  displayText(0, 0, t);
+}
+
 // USB seri porttan satır okur (bloklamaz). Satır tamamlanınca true.
 static char line[128];
 static size_t lineLen = 0;
@@ -123,7 +134,7 @@ static char fileName[NAME_LEN + 1];
 static uint8_t fileSha[32];
 static uint16_t chunkCount = 0, cursor = 0;
 static bool sending = false, acknowledged = false;
-static uint32_t rounds = 0, sentInFile = 0, nextTx = 0, startedAt = 0;
+static uint32_t rounds = 0, sentInFile = 0, nextTx = 0, startedAt = 0, ackAt = 0;
 
 static void loadFile(uint32_t size, const char* name) {
   fileSize = size;
@@ -207,6 +218,7 @@ static void roleLoop() {
     const Header* h = reinterpret_cast<const Header*>(buf);
     if (h->type == DONE && h->fileId == fileId && !acknowledged && !alreadySeen(h)) {
       acknowledged = true;
+      ackAt = now();
       sending = false;
       printf("ONAY alici #%u dosyayi dogruladi (%u atlama, %.1f sn)\n", h->origin, h->hops,
              (now() - startedAt) / 1000.0);
@@ -245,6 +257,31 @@ static void roleLoop() {
     printf("VERICI tur=%lu parca=%u/%u gonderilen=%lu\n", (unsigned long)rounds + 1, cursor,
            chunkCount, (unsigned long)txPackets);
   }
+}
+
+static void drawScreen() {
+  char a[24], b[24];
+  screenTitle("VERICI");
+  if (!fileSize) {
+    displayText(0, 2, "DOSYA", 2);
+    displayText(0, 4, "BEKLENIYOR", 2);
+    displayText(0, 7, "Siteden USB ile gonder");
+  } else if (acknowledged) {
+    displayText(0, 2, fileName);
+    displayText(0, 4, "TESLIM", 2);
+    snprintf(a, sizeof(a), "EDILDI %.0f sn", (ackAt - startedAt) / 1000.0);
+    displayText(0, 6, a);
+  } else {
+    displayText(0, 2, fileName);
+    snprintf(a, sizeof(a), "%lu B, %u parca", (unsigned long)fileSize, chunkCount);
+    displayText(0, 3, a);
+    snprintf(b, sizeof(b), sending ? "Yayin: tur %lu" : "Durdu (onay yok)", (unsigned long)rounds + 1);
+    displayText(0, 4, b);
+    displayBar(0, 5, 128, chunkCount ? (float)cursor / chunkCount : 0);
+    snprintf(a, sizeof(a), "Gonderilen %lu", (unsigned long)txPackets);
+    displayText(0, 7, a);
+  }
+  displayShow();
 }
 
 // ================================================================ AKTARICI
@@ -297,6 +334,19 @@ static void roleLoop() {
            (unsigned long)rxPackets, (unsigned long)forwarded, (unsigned long)dropped, lastRssi,
            lastSnr);
   }
+}
+
+static void drawScreen() {
+  char a[24];
+  screenTitle("AKTARICI");
+  snprintf(a, sizeof(a), "%lu", (unsigned long)forwarded);
+  displayText(0, 2, "Aktarilan");
+  displayText(0, 3, a, 2);
+  snprintf(a, sizeof(a), "Alinan %lu  Dusen %lu", (unsigned long)rxPackets, (unsigned long)dropped);
+  displayText(0, 6, a);
+  snprintf(a, sizeof(a), "RSSI %.0f SNR %.1f", lastRssi, lastSnr);
+  displayText(0, 7, rxPackets ? a : "Paket bekleniyor");
+  displayShow();
 }
 
 // ================================================================ ALICI
@@ -448,6 +498,36 @@ static void roleLoop() {
   }
 }
 
+
+static void drawScreen() {
+  char a[24];
+  screenTitle("ALICI");
+  if (!haveManifest) {
+    displayText(0, 2, "DOSYA", 2);
+    displayText(0, 4, "BEKLENIYOR", 2);
+  } else {
+    displayText(0, 2, curName);
+    if (verified) {
+      displayText(0, 3, "DOGRULANDI", 2);
+      snprintf(a, sizeof(a), "%lu B, %.1f sn", (unsigned long)curSize, (doneAt - firstAt) / 1000.0);
+      displayText(0, 5, a);
+    } else {
+      snprintf(a, sizeof(a), "Parca %u/%u", gotCount, curCount);
+      displayText(0, 3, complete ? "PARMAK IZI HATALI" : a);
+      displayBar(0, 4, 128, curCount ? (float)gotCount / curCount : 0);
+      snprintf(a, sizeof(a), "%u atlama", lastHops);
+      displayText(0, 5, a);
+    }
+  }
+  if (CONFIG_ESITAI_FORCE_HOP) {
+    snprintf(a, sizeof(a), "Dogrudan (yok): %lu", (unsigned long)ignoredDirect);
+    displayText(0, 6, a);
+  }
+  snprintf(a, sizeof(a), "RSSI %.0f SNR %.1f", lastRssi, lastSnr);
+  displayText(0, 7, bleConnected() ? "Telefon bagli" : a);
+  displayShow();
+}
+
 #endif
 
 // ---------------------------------------------------------------- başlangıç
@@ -463,15 +543,31 @@ extern "C" void app_main() {
   const char* role = "ALICI";
 #endif
   printf("\nEsitAI LoRa %s #%u\n", role, NODE_ID);
+  if (displayBegin(OLED_SDA, OLED_SCL, OLED_RST)) {
+    screenTitle(role);
+    displayText(0, 3, "Radyo baslatiliyor...");
+    displayShow();
+  } else {
+    printf("Ekran bulunamadi, yalniz seri monitor kullanilacak\n");
+  }
   LoraConfig cfg = {(uint32_t)CONFIG_ESITAI_FREQ_KHZ * 1000, (uint32_t)CONFIG_ESITAI_BW_KHZ * 1000,
                     CONFIG_ESITAI_SF, CONFIG_ESITAI_POWER, 0x2B};
   if (!loraBegin(PINS, cfg)) {
     printf("RADYO HATASI: kart pinlerini menuconfig'ten kontrol edin\n");
+    screenTitle(role);
+    displayText(0, 3, "RADYO HATASI", 2);
+    displayText(0, 6, "Kart secimini kontrol et");
+    displayShow();
     while (true) vTaskDelay(pdMS_TO_TICKS(1000));
   }
   roleSetup();
+  uint32_t drawn = 0;
   while (true) {
     roleLoop();
+    if (displayReady() && now() - drawn > 500) {  // ekranı yarım saniyede bir tazele
+      drawn = now();
+      drawScreen();
+    }
     vTaskDelay(1);
   }
 }

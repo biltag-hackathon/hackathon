@@ -9,7 +9,7 @@
                         yayınlar               parmak izini doğrular
 ```
 
-Prototip. Saf ESP-IDF (v6.1) projesi; dış kütüphane yok (LoRa sürücüsü, SHA-256 ve Bluetooth ESP-IDF'nin kendi araçlarıyla yazıldı). Kart: TTGO / LilyGO LoRa32 V2.1 ya da Heltec V2 (SX1278, 433 MHz).
+Prototip. Saf ESP-IDF (v6.1) projesi; dış kütüphane yok (LoRa sürücüsü, OLED ekran, SHA-256 ve Bluetooth ESP-IDF'nin kendi araçlarıyla yazıldı). Kartın ekranında her rolün durumu görünür. Kart: TTGO / LilyGO LoRa32 V2.1 ya da Heltec V2 (SX1278, 433 MHz).
 
 ## Nasıl çalışır
 
