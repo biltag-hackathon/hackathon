@@ -1,10 +1,10 @@
 # Graph Report - .  (2026-12-19)
 
 ## Corpus Check
-- Corpus is ~5,192 words - fits in a single context window. You may not need a graph.
+- Corpus is ~5,917 words - fits in a single context window. You may not need a graph.
 
 ## Summary
-- 224 nodes · 458 edges · 13 communities
+- 238 nodes · 482 edges · 14 communities
 - Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 75 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
@@ -22,6 +22,7 @@
 - Graphify çalışma kuralları
 - Çevrimdışı kullanım ve SMS
 - Ekip sorumlulukları
+- Teknoloji kararları ve hizmet adayları
 
 ## God Nodes (most connected - your core abstractions)
 1. `TK` - 115 edges
@@ -33,25 +34,25 @@
 7. `EşitAI` - 14 edges
 8. `Uygulamada internetsiz SMS modu` - 14 edges
 9. `Aşama 2. Sistem mimarisi` - 13 edges
-10. `Aşama 1. Proje analizi ve planlama` - 12 edges
+10. `Teknoloji kararları ve paralel geliştirme` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Aşama 14. Sanal laboratuvar` --ilişkilidir--> `Sanal Laboratuvar`  [INFERRED]
   EsitAI-Ekip-Yol-Haritasi.md → EsitAI-Proje.md
 - `Ekip yol haritası` --adımlarında kullanılır--> `Graphify`  [INFERRED]
   EsitAI-Ekip-Yol-Haritasi.md → AGENTS.md
+- `1.6 Ücretsiz servisleri ve maliyetleri değerlendirme` --değerlendirir--> `Barındırma adayları · Cloud Run, Supabase`  [EXTRACTED]
+  EsitAI-Ekip-Yol-Haritasi.md → EsitAI-Proje.md
+- `1.6 Ücretsiz servisleri ve maliyetleri değerlendirme` --değerlendirir--> `Model sunucusu adayları · Runpod`  [EXTRACTED]
+  EsitAI-Ekip-Yol-Haritasi.md → EsitAI-Proje.md
 - `Aşama 6. Kişiselleştirilmiş Eğitim Asistanı` --ilişkilidir--> `Kişiselleştirilmiş Eğitim Asistanı`  [INFERRED]
   EsitAI-Ekip-Yol-Haritasi.md → EsitAI-Proje.md
-- `Aşama 8. Kendini değerlendiren yapay zekâ` --ilişkilidir--> `Kendini Değerlendiren Yapay Zekâ Öğretmeni`  [INFERRED]
-  EsitAI-Ekip-Yol-Haritasi.md → EsitAI-Proje.md
-- `Aşama 13. Öğretmen paneli ve Eşitsizlik Radarı` --ilişkilidir--> `Öğretmen Paneli ve Eğitim Eşitsizliği Radarı`  [INFERRED]
-  EsitAI-Ekip-Yol-Haritasi.md → EsitAI-Proje.md
 
-## Communities (13 total, 0 thin omitted)
+## Communities (14 total, 0 thin omitted)
 
 ### Community 0 - "Erişim ve altyapı"
 Cohesion: 0.09
-Nodes (27): Aşama 2. Sistem mimarisi, 2.1 Frontend ve backend mimarisi, 2.2 Veritabanı tasarımı, 2.3 Yapay zekâ mimarisi, 2.4 İki asistan arasındaki iletişim, 2.5 SMS geçidi ve telefon görüşmesi altyapısının kurulması, 2.6 Dosya depolama sistemi, 6.8 Öğrenme geçmişi (+19 more)
+Nodes (27): Aşama 2. Sistem mimarisi, 2.1 Frontend ve backend mimarisi, 2.2 Veritabanı tasarımı, 2.3 Yapay zekâ mimarisi, 2.4 İki asistan arasındaki iletişim, 2.5 Android SMS geçidini ve Twilio Voice deneme bağlantısını kurma, 2.6 Dosya depolama sistemi, 6.8 Öğrenme geçmişi (+19 more)
 
 ### Community 1 - "Bilgi haritası ve basılı eğitim"
 Cohesion: 0.11
@@ -101,23 +102,27 @@ Nodes (32): Uygulamada internetsiz SMS modu, Çevrimdışı öncelikli çalışm
 Cohesion: 0.00
 Nodes (4): TK, İzzet, Temel, Musa
 
+### Community 13 - "Teknoloji kararları ve hizmet adayları"
+Cohesion: 0.12
+Nodes (14): Teknoloji kararları ve paralel geliştirme, Mobil · React Native, Expo Development Build, TypeScript, NativeWind, Web · Next.js, TypeScript, Tailwind CSS, shadcn/ui, Ortak istemci mantığı · TypeScript, Zustand, Yerel veri · Mobilde SQLite, web’de IndexedDB, Sunucu · Python, FastAPI, Docker, Veri ve dosyalar · Supabase PostgreSQL, Auth ve Storage, Yapay zekâ · Python, PyTorch, Hugging Face (+6 more)
+
 ## Knowledge Gaps
-- **18 isolated node(s):** `Slogan`, `Eğitimde fırsat eşitsizliği`, `Grafik güncellik kontrolü`, `Sınırlı sorgu ve kaynak doğrulama`, `Artımlı güncelleme` (+13 more)
+- **26 isolated node(s):** `Slogan`, `Eğitimde fırsat eşitsizliği`, `Grafik güncellik kontrolü`, `Sınırlı sorgu ve kaynak doğrulama`, `Artımlı güncelleme` (+21 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `TK` connect `Ekip sorumlulukları` to `Erişim ve altyapı`, `Bilgi haritası ve basılı eğitim`, `Öğrenci profili ve öğretmen paneli`, `Materyal dönüştürme`, `Erişilebilir arayüz`, `Platform ve demo`, `Test ve optimizasyon`, `Kişisel öğretim ve değerlendirme`, `Proje planlama`, `Sanal laboratuvar`, `Çevrimdışı kullanım ve SMS`?**
-  _High betweenness centrality (0.618) - this node is a cross-community bridge._
+  _High betweenness centrality (0.635) - this node is a cross-community bridge._
 - **Why does `Ekip yol haritası` connect `Kişisel öğretim ve değerlendirme` to `Erişim ve altyapı`, `Bilgi haritası ve basılı eğitim`, `Öğrenci profili ve öğretmen paneli`, `Materyal dönüştürme`, `Erişilebilir arayüz`, `Platform ve demo`, `Test ve optimizasyon`, `Proje planlama`, `Sanal laboratuvar`, `Graphify çalışma kuralları`, `Ekip sorumlulukları`?**
-  _High betweenness centrality (0.272) - this node is a cross-community bridge._
+  _High betweenness centrality (0.258) - this node is a cross-community bridge._
 - **Why does `Çevrimdışı öncelikli çalışma planı` connect `Çevrimdışı kullanım ve SMS` to `Materyal dönüştürme`?**
-  _High betweenness centrality (0.110) - this node is a cross-community bridge._
+  _High betweenness centrality (0.103) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `Çevrimdışı öncelikli çalışma planı` (e.g. with `Uygulamada internetsiz SMS modu` and `2.8 Çevrimdışı öncelikli veri katmanı, şifreli profil ayrımı ve misafir modu`) actually correct?**
   _`Çevrimdışı öncelikli çalışma planı` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Slogan`, `Eğitimde fırsat eşitsizliği`, `Grafik güncellik kontrolü` to the rest of the system?**
-  _18 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _26 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Erişim ve altyapı` be split into smaller, more focused modules?**
   _Cohesion score 0.09401709401709402 - nodes in this community are weakly interconnected._
 - **Should `Bilgi haritası ve basılı eğitim` be split into smaller, more focused modules?**

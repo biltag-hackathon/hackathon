@@ -209,3 +209,45 @@ Uygulama önce cihazdaki veriyi açar ve değişiklikleri yerel olarak kaydeder.
 **Bağlantı kesilince** uygulama hazır açıklamaları göstermeye devam eder. Yeni bir sunucu yanıtı gerekiyorsa öğrenci SMS seçeneğini açıkça onaylar veya soruyu beklemeye alır. Ücretli SMS’e kendiliğinden geçilmez. Öğrenci mesajın cihazda kayıtlı, gönderim bekliyor veya teslim edildi durumunu görür.
 
 **Bağlantı geri gelince** önce bekleyen kayıtlar kimlikleriyle karşılaştırılır. SMS ile işlenmiş yanıtlar tekrar gönderilmez. Çakışan düzenlemeler sessizce silinmez. Büyük paketler için boyut ve yalnızca Wi-Fi ile indirme seçeneği gösterilir. Ortak cihazlarda yerel kayıtlar şifrelenir ve her profil ayrı tutulur.
+
+## 10. Teknoloji kararları ve paralel geliştirme
+
+Mobil uygulama ve web aynı özellik üzerinde aynı anda ilerler. TK önce ortak API isteğini, örnek yanıtı ve bağlantı kesildiğinde beklenen davranışı tanımlar. Her iki istemci aynı örneklerle geliştirilir. İzzet ve Temel modellerini teslim ettikçe TK örnek yanıtları gerçek servislerle değiştirir.
+
+| Katman | Seçilen teknolojiler | Kullanım |
+|---|---|---|
+| Mobil | React Native, Expo Development Build, TypeScript, NativeWind | Android ve iOS uygulaması. İzin verilen Android SMS işlemleri için Kotlin modülü |
+| Web | Next.js, TypeScript, Tailwind CSS, shadcn/ui | Öğrenci ekranları ve öğretmen paneli |
+| Ortak istemci mantığı | TypeScript, Zustand | Veri tipleri, çalışma oturumu, test puanlama ve eşitleme kuralları |
+| Yerel veri | Mobilde SQLite, web’de IndexedDB | İndirilen dersler, geçmiş ve bekleyen işlemler. Web uygulamasının ilk çevrimdışı açılışı için arayüz dosyaları da önceden önbelleğe alınır |
+| Sunucu | Python, FastAPI, Docker | Ortak API, yetki kontrolleri, eşitleme, SMS ve arama bağlantıları |
+| Veri ve dosyalar | Supabase PostgreSQL, Auth ve Storage | Kullanıcı hesapları, sınıflar, öğrenme kayıtları ve materyaller |
+| Yapay zekâ | Python, PyTorch, Hugging Face | Temel’in genel asistanı ve İzzet’in SMS ve telefon asistanı sunucuda çalışır |
+| Sanal laboratuvar | Three.js, React Three Fiber | İndirilebilir deneyler ve cihazda simülasyon |
+| Ekip çalışması | GitHub, Graphify | Sürüm kontrolü, görev ve kaynak ilişkileri |
+
+Uygulama ve web, modellere FastAPI üzerinden erişir. Tam bağlantısız kullanımda cihaz hazır içeriği ve yerel kuralları kullanır. SMS modunda yeni yanıtı sunucudaki erişim asistanı üretir. Model servislerine yalnızca görev için gerekli bilgiler iletilir.
+
+**İlk ortak test önerisi** — Öğrenci bir dersi indirir, bağlantıyı kapatır, testi çözer ve uygulamayı yeniden açar. Sonuç yerelde görünür. Bağlantı döndüğünde aynı sonuç diğer istemcide yalnızca bir kez görünür. Test hem mobilden web’e hem web’den mobile yapılır.
+
+### Henüz seçilmemiş hizmetler
+
+- **Barındırma** — İlk aday, Next.js ve FastAPI için Frankfurt’ta iki ayrı [Cloud Run](https://cloud.google.com/run/pricing) hizmeti ve aynı şehirde [Supabase](https://supabase.com/docs/guides/platform/regions). Önce örnek verilerle gecikme, ilk istek süresi ve maliyet ölçülür. Sürekli çalışan ses bağlantıları için sabit bir sunucu da karşılaştırılır.
+- **Model sunucusu** — Her ekip üyesi modeli için bellek ihtiyacını, ilk yanıt süresini ve eşzamanlı istek kapasitesini bildirir. CPU yeterliyse GPU kiralanmaz. GPU gerekiyorsa [Runpod](https://www.runpod.io/product/serverless) gibi kullandıkça ödenen bir hizmet denenebilir. Telefon için ilk çağrıda model yükleme gecikmesi ayrıca ölçülür.
+
+### SMS geçidi olarak Android telefon
+
+Pilot uygulamada ekibe ait, internete ve şarja bağlı bir Android telefon ile ayrı bir SIM kart kullanılacak. Öğrencinin telefonuna geçit yazılımı kurulmaz. Öğrenci tuşlu telefondan bile normal SMS ile katılabilir. Öğrenci uygulamasında otomatik SMS işleme için gereken izinler ayrı değerlendirilir.
+
+1. TK, geçit telefonuna [SMS Gateway for Android](https://docs.sms-gate.app/) kurar. İlk denemede Cloud Server modunu yalnızca test hattı ve örnek verilerle kullanır.
+2. Öğrencinin mesajı geçit hattına gelir. Telefon [sms:received olayını](https://docs.sms-gate.app/features/webhooks/) HTTPS üzerinden FastAPI’deki `/webhooks/sms` adresine iletir.
+3. Sunucu bildirimin kaynağını doğrular, yinelenen mesajları eler ve soruyu İzzet’in erişim asistanına yönlendirir. API kimlik bilgileri sunucuda tutulur.
+4. FastAPI yanıtı geçit API’sine gönderir. Android telefon aynı SIM üzerinden öğrenciye SMS yollar. Bağlantı kesilirse bekleyen mesajların teslim durumu kontrol edilerek çift gönderim önlenir.
+
+[Geçit yazılımı ücretsizdir](https://docs.sms-gate.app/pricing/). Öğrencinin ve geçit hattının SMS ücretleri tarifelerine bağlıdır. Pilot öncesi otomatik gönderim koşulları ve günlük sınırlar kontrol edilir.
+
+### Sesli aramalar için ilk aday Twilio Voice
+
+TK telefon altyapısını, İzzet Türkçe sesli diyaloğu ve konuşma bağlamını üstlenir. Önce izinli bir +90 test numarasına giden çağrı denenir. Ardından öğrencinin arayabileceği numaranın temini, Türkiye’den erişimi ve öğrenciye maliyeti ayrı doğrulanır. İki yönde de öğrencinin sesinin modele ulaştığı ve yanıtı duyabildiği sınanır.
+
+[Twilio deneme hesabında](https://www.twilio.com/docs/usage/trials) ülke, doğrulanmış alıcı ve sesli komut kısıtları vardır. [Türkiye arama tarifesi](https://www.twilio.com/en-us/voice/pricing/tr) ve gerçek zamanlı ses aktarımı doğrulanmadan canlı kullanım kararı verilmez.

@@ -61,8 +61,8 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 | 1.2 | Kullanıcı rollerini belirleme | TK | Bekliyor | — |
 | 1.3 | Kullanıcı senaryolarını hazırlama | TK | Bekliyor | — |
 | 1.4 | Hackathon MVP kapsamını belirleme | TK | Bekliyor | — |
-| 1.5 | Kullanılacak teknolojileri araştırma | TK | Bekliyor | — |
-| 1.6 | Ücretsiz servisleri ve maliyetleri değerlendirme | TK | Bekliyor | — |
+| 1.5 | Kullanılacak teknolojileri araştırma | TK | Tamamlandı | [Onaylanan teknoloji kararları](EsitAI-Proje.md#10-teknoloji-kararları-ve-paralel-geliştirme) |
+| 1.6 | Ücretsiz servisleri ve maliyetleri değerlendirme | TK | Devam ediyor | Cloud Run ve GPU maliyetini ölç. SIM tarifesini, otomatik SMS koşullarını ve Twilio deneme sınırlarını kontrol et. |
 | 1.7 | İki asistan için Türkçe veri kaynaklarını, lisansları ve kullanım izinlerini listeleme | Musa | Bekliyor | — |
 | 1.8 | Kısa SMS ve telefon konuşması örneklerini bulma, kişisel verileri ayıklama | Musa | Bekliyor | — |
 | 1.9 | Sınıf ve kazanıma göre ders, soru, çözüm ve yanlış cevap örnekleri toplama | Musa | Bekliyor | — |
@@ -74,11 +74,11 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 2.1 | Frontend ve backend mimarisi | TK | Bekliyor | — |
+| 2.1 | Frontend ve backend mimarisi | TK | Devam ediyor | TK mobil ve web uygulamalarını aynı anda, ortak FastAPI sözleşmesiyle geliştirecek. |
 | 2.2 | Veritabanı tasarımı | TK | Bekliyor | — |
-| 2.3 | Yapay zekâ mimarisi | TK | Bekliyor | — |
+| 2.3 | Yapay zekâ mimarisi | TK | Devam ediyor | İki model sunucuda çalışacak. İzzet ve Temel bellek ihtiyacını ve yanıt süresini ölçecek. |
 | 2.4 | İki asistan arasındaki iletişim | TK | Bekliyor | — |
-| 2.5 | SMS geçidi ve telefon görüşmesi altyapısının kurulması | TK | Bekliyor | — |
+| 2.5 | Android SMS geçidini ve Twilio Voice deneme bağlantısını kurma | TK | Bekliyor | Ayrı Android cihaz ve SIM, SMS Gateway for Android, HTTPS webhook ve sunucuda saklanan API bilgileri. |
 | 2.6 | Dosya depolama sistemi | TK | Bekliyor | — |
 | 2.7 | Güvenlik ve kişisel verilerin korunması | TK | Bekliyor | — |
 | 2.8 | Çevrimdışı öncelikli veri katmanı, şifreli profil ayrımı ve misafir modu | TK | Bekliyor | — |
@@ -194,12 +194,12 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 10.1 | SMS gönderme ve alma | TK | Bekliyor | — |
+| 10.1 | Android SMS geçidi ile çift yönlü mesajlaşma | TK | Bekliyor | sms:received → /webhooks/sms → erişim asistanı → aynı SIM üzerinden SMS. Kaynak doğrulaması ve tekrar kontrolü uygula. |
 | 10.2 | SMS üzerinden yapay zekâ ile iletişim | İzzet | Bekliyor | — |
 | 10.3 | Telefon görüşmesinde yapay zekânın sesli diyalog akışı ve bağlam takibi | İzzet | Bekliyor | — |
 | 10.4 | Konuşmayı metne dönüştürme | İzzet | Bekliyor | — |
 | 10.5 | Metni sese dönüştürme | İzzet | Bekliyor | — |
-| 10.6 | Planlı otomatik aramalar | TK | Bekliyor | — |
+| 10.6 | Twilio Voice ile izinli ve planlı arama prototipi | TK | Bekliyor | Önce doğrulanmış +90 test hattında Türkçe ses alışverişini dene. |
 | 10.7 | Otomatik soru gönderimi | TK | Bekliyor | — |
 | 10.8 | Ortak öğrenme geçmişi | TK | Bekliyor | — |
 | 10.9 | Çevrimdışı eğitim materyalleri | TK | Bekliyor | — |
@@ -288,10 +288,10 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 | 15.3 | Erişilebilirlik testleri | TK | Bekliyor | — |
 | 15.4 | Güvenlik testleri | TK | Bekliyor | — |
 | 15.5 | Düşük internet hızında çalışma testleri | TK | Bekliyor | — |
-| 15.6 | Gerçek SMS ve telefon testleri | TK | Bekliyor | — |
+| 15.6 | Gelen ve giden Twilio Voice çağrılarını ayrı test etme | TK | Bekliyor | Numara temini, iki yönlü ses, yanıt gecikmesi ve dakika maliyetini kaydet. |
 | 15.7 | Performans ve maliyet optimizasyonu | TK | Bekliyor | — |
 | 15.8 | Uçtan uca öğrenci ve öğretmen senaryoları | TK | Bekliyor | — |
-| 15.9 | Mobil veri ve Wi-Fi kapalıyken gerçek SMS ile soru, test kartı ve yanıt akışını doğrulama | TK | Bekliyor | — |
+| 15.9 | Öğrenci telefonunda internet kapalıyken Android SMS geçidini uçtan uca sınama | TK | Bekliyor | Tuşlu telefon ve uygulamada soru, yanıt ve test kartını doğrula. Geçit interneti kesilip geri geldiğinde çift yanıt oluşmadığını kontrol et. |
 | 15.10 | İzin reddi ve iOS senaryolarında elle gönderim ve içe aktarmayı deneme | TK | Bekliyor | — |
 | 15.11 | Eksik, sırasız, yinelenen ve sahte SMS ile Türkçe karakter ve ücret uyarısı testleri | TK | Bekliyor | — |
 | 15.12 | Bağlantısızken uygulamayı yeniden açma ve bağlantı döndüğünde tek kayıt, tek puan doğrulaması | TK | Bekliyor | — |
