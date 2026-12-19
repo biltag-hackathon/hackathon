@@ -47,6 +47,20 @@ def test_rag_sorusu_cevrilir():
     assert rag_sorusunu_cevir(gorselli) is None
 
 
+def test_uzun_soru_kisa_sms_metniyle_alinir_cok_uzun_atlanir():
+    from asistan import guvenlik
+    uzun = "Bir yazıcı 3 dakikada 9 sayfa, 8 dakikada 24 sayfa basıyor. Sayfa sayısı süre ile orantılı olduğuna göre yazıcı 1 dakikada kaç sayfa basar?"
+    meta = {**RAG_SORU["meta"], "soru": uzun, "secenekler": ["A) 6", "B) 2", "C) 3", "D) 3/9"], "dogru_secenek": "C",
+            "soru_sms": "3 dakikada 9, 8 dakikada 24 sayfa. 1 dakikada kac sayfa?", "yanlis_secenekler": []}
+    s = rag_sorusunu_cevir({**RAG_SORU, "meta": meta})
+    assert s is not None
+    sms = guvenlik.soru_metni(s)
+    assert sms.startswith("3 dakikada 9") and len(sms) <= 160
+    # kısa metni olmayan sınav tipi uzun soru SMS ve telefonda kullanılmaz (uygulamada kalır)
+    cok_uzun = {**meta, "soru": uzun + " " + uzun, "soru_sms": None}
+    assert rag_sorusunu_cevir({**RAG_SORU, "meta": cok_uzun}) is None
+
+
 def test_yanilgi_eslemesi():
     assert y_kodu("pay-payda-karisik") == "Y03" and y_kodu("parca-parca") == "Y04" and y_kodu("Y12") == "Y12"
     assert "Y03" in aciklama("pay-payda-karisik") and "Y03" in aciklama("Y03")

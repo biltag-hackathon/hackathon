@@ -126,8 +126,12 @@ def sms_metni(metin):
 # --- Modelsiz yedek cevaplar (model kapalıyken ya da süzgeçten geçemezse) ---
 
 def soru_metni(soru):
+    """SMS'teki soru: tam metin 160'a sığmazsa Musa'nın kısa `soru_sms` metni kullanılır."""
     sec = " ".join(f"{k}) {v}" for k, v in soru["secenekler"].items())
-    return kisalt(f"{soru['soru']} {sec}")
+    tam = f"{soru['soru']} {sec}"
+    if len(tam) > 160 and soru.get("soru_sms"):
+        return kisalt(f"{soru['soru_sms']} {sec}")
+    return kisalt(tam)
 
 
 def yedek(karar, soru, deneme=1, kanal="sms"):
