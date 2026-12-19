@@ -23,6 +23,27 @@ Her öğrenci internete, akıllı telefona, bilgisayara veya yeterli eğitim mat
 - Öğrencinin cevaplarını değerlendirerek gelişimini takip etme.
 - Öğrenme geçmişini ana eğitim platformuyla birleştirme.
 
+### Uygulamada internetsiz SMS modu
+
+Öğrenci mobil veri veya Wi-Fi olmadan da uygulamadaki sohbet ve test ekranlarını kullanabilir. Yeni bir yapay zekâ yanıtı almak için telefonun SMS alıp gönderebilmesi ve EşitAI sunucusunun SMS hizmetine bağlı olması gerekir.
+
+| Bağlantı | Uygulamanın davranışı |
+|---|---|
+| İnternet var | Sorular ve yanıtlar internet üzerinden iletilir. Bekleyen çalışmalar eşitlenir. |
+| Yalnızca SMS var | Öğrenci olası ücreti görüp SMS modunu açar. Kısa dersler, sorular ve yanıtlar SMS ile taşınır. |
+| İnternet ve SMS yok | Kayıtlı konuşmalar, indirilmiş dersler ve testler açılır. Yeni sorular ve cevaplar cihazda bekler. |
+
+Örneğin sunucu “12 şutun 3’ü gol oldu. Hangi kesir bunu gösterir?” sorusunu seçenekleriyle birlikte kısa bir SMS olarak gönderir. Otomatik alım destekleniyorsa uygulama gelen EşitAI mesajını doğrular, parçalarını birleştirir ve soruyu seçenekli bir test kartı olarak gösterir. Öğrenci bir seçenek işaretlediğinde uygulama soru kimliğini ve seçimi SMS ile sunucuya iletir. Sunucunun açıklaması aynı kartın altında görünür.
+
+**Platform desteği**
+
+- Android’de otomatik alma ve gönderme, gerekli izinlerin alınmasına ve [Google Play SMS politikasına](https://support.google.com/googleplay/android-developer/answer/10208820?hl=tr) uygunluğun doğrulanmasına bağlıdır. Bu özellik için önce gerçek cihazda fizibilite testi yapılır.
+- iOS’ta ve otomatik erişimin bulunmadığı Android cihazlarda öğrenci [sistem mesaj ekranında gönderimi onaylar](https://developer.apple.com/documentation/messageui/mfmessagecomposeviewcontroller) ve gelen yanıtı uygulamaya yapıştırır. Tuşlu telefonlarda doğrudan SMS ile eğitim devam eder.
+
+**Kayıt ve eşitleme**
+
+Uygulama yalnızca doğrulanmış EşitAI içeriğini işler. SMS metnine öğrenci adı, sağlık bilgisi veya profil ayrıntıları eklenmez. Gönderim öncesinde tahmini SMS parça sayısı gösterilir. Eksik mesajlar tamamlanana kadar bekler. İnternet geri geldiğinde uygulama yerel geçmişi sunucuyla otomatik eşitler. Benzersiz mesaj kimlikleri sayesinde aynı cevap iki kez puanlanmaz ve teslim edilmiş bir soru yeniden gönderilmez.
+
 ### Planlı telefon görüşmeleri
 
 Öğrenci ve velisi görüşmeyi kabul ettiğinde EşitAI, belirledikleri gün ve saatlerde öğrenciyi normal telefon hattından arar. Görüşme başında öğrencinin müsait olup olmadığını sorar. Öğrenci aramayı erteleyebilir veya otomatik aramaları kapatabilir.
@@ -163,3 +184,28 @@ Sistem sağlık sorunlarına yönelik tıbbi teşhis koymaz; öğrencilerin beli
 ## Slogan
 
 **Eğitim herkese ulaşmalı, herkes eğitime ulaşmak zorunda kalmamalı.**
+
+## 9. Çevrimdışı öncelikli çalışma planı
+
+Uygulama önce cihazdaki veriyi açar ve değişiklikleri yerel olarak kaydeder. Bağlantı beklemek öğrencinin çalışmasını kesmez. Aşağıdaki tablo planlanan davranışı gösterir. SMS ve telefon görüşmesi internet paketi gerektirmez ancak mobil şebeke ve sunucu gerektirir.
+
+İlk kurulumla birlikte örnek ders, test ve temel deney paketi gelir. Hesapsız öğrenci bunları hemen kullanabilir. Öğrenci okulda internete bağlandığında kendi ders paketini indirir. Paket, anlatımın yanı sıra alternatif örnekleri, ipuçlarını, yanıt anahtarlarını, konu ilişkilerini ve seçilen erişilebilir biçimleri içerir.
+
+| Özellik | Tamamen çevrimdışı | Yalnızca SMS veya arama | İnternet gereken işlem |
+|---|---|---|---|
+| Hesap ve sınıf | Misafir modu veya önceden doğrulanmış yerel profil | Mevcut eşleşmeyle kısa ders alma | Hesap açma, yeni cihazı bağlama, sınıfa katılma |
+| Öğrenci profili | İlgi alanı, hedef, süre ve erişim tercihlerini düzenleme | Kısa yanıtlarla çalışma süresi bildirme | Profili diğer cihazlarla eşitleme |
+| Ders ve sohbet | İndirilen dersler, geçmiş mesajlar, yerel arama ve hazır açıklamalar | Yeni kısa sorulara sunucudan yanıt alma | Uzun yapay zekâ görüşmeleri ve yeni büyük içerikler |
+| Kişiselleştirme ve telafi | Paket içinden seviyeye göre örnek seçme, çalışma süresine göre takvimi düzenleme | Kısa günlük plan ve hatırlatma | Yeni kişisel içerik üretimi ve güncel sınıf programını alma |
+| Test ve ödev | Test çözme, taslak saklama, cevap anahtarıyla anında kontrol | Kısa cevap gönderme ve geri bildirim | Dosyalı ödev teslimi ve kapsamlı açık uçlu değerlendirme |
+| Bilgi haritası | Paketli ön koşulları izleme, eksik becerileri işaretleme | Kısa tanılama soruları | Tüm cihaz ve sınıf verileriyle ayrıntılı analiz |
+| Öğretim yöntemini değerlendirme | Başarıyı karşılaştırma, alternatif örnek seçme, tekrar zamanlama | Takip sorusu ve kısa açıklama | Yeni anlatım üretme ve sınıf çapında karşılaştırma |
+| Erişilebilirlik | Yazı, kontrast, sade görünüm, altyazı, kayıtlı betimleme ve yüklü dil sesleri | Telefonla sesli anlatım veya yazılı SMS | Eksik ses ve dil paketleri, yeni görsel betimleme üretimi |
+| Materyal ve kitapçık | Belge açma, hazır sorulardan PDF hazırlama, cevap fotoğrafı kaydetme | Metin özeti ve kısa soru alma | Kaynağı paylaşma, yeni materyal üretimi, sunucuda el yazısı analizi |
+| Sanal laboratuvar | İndirilen simülasyonları çalıştırma, ölçüm, hazır ipucu ve sonuç kaydı | Deneyle ilgili kısa soru sorma | Yeni deney paketi indirme ve sonuç paylaşımı |
+| Öğretmen paneli ve radar | Son eşitleme tarihli sınıf özeti, yerel filtreler, not ve ödev taslakları | Kısa bildirimler | Güncel sınıf verisi, ödev yayımlama, yetki değişikliği ve toplu analiz |
+| Hatırlatmalar | Cihazda tekrar ve çalışma bildirimleri | İzinli otomatik aramalar ve SMS hatırlatmaları | Sunucudaki arama programını eşitleme |
+
+**Bağlantı kesilince** uygulama hazır açıklamaları göstermeye devam eder. Yeni bir sunucu yanıtı gerekiyorsa öğrenci SMS seçeneğini açıkça onaylar veya soruyu beklemeye alır. Ücretli SMS’e kendiliğinden geçilmez. Öğrenci mesajın cihazda kayıtlı, gönderim bekliyor veya teslim edildi durumunu görür.
+
+**Bağlantı geri gelince** önce bekleyen kayıtlar kimlikleriyle karşılaştırılır. SMS ile işlenmiş yanıtlar tekrar gönderilmez. Çakışan düzenlemeler sessizce silinmez. Büyük paketler için boyut ve yalnızca Wi-Fi ile indirme seçeneği gösterilir. Ortak cihazlarda yerel kayıtlar şifrelenir ve her profil ayrı tutulur.
