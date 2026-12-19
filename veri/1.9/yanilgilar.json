@@ -34,5 +34,7 @@
   "Y33": "1'i ya da tek bileşik sayıları asal sanar; asal çarpanlara ayırmada asal olmayan çarpan yazar.",
   "Y34": "Rasyonel ile irrasyoneli ayırırken yalnızca görünüşe bakar (kökün içindeki her sayıyı irrasyonel, uzun veya devirli ondalığı irrasyonel sanır).",
   "Y35": "İstenen olayın olasılığı yerine tümleyeninin olasılığını verir ya da tümleyeni hesaplarken 1'den çıkarmayı unutur.",
+  "Y36": "Yolu doğru kurar ama hesaplamada küçük bir hata yapar (bir eksik veya bir fazla sayar, basamak kaydırır).",
+  "Y37": "Bir çokluğun a/b kadarını bulurken yalnızca 1/b kadarını bulur (paydaya böler, payla çarpmayı unutur).",
   "Y00": "Bir strateji kullanmadan tahmin eder; belirli bir yanılgıya bağlanamaz."
 }

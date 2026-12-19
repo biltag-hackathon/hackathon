@@ -15,6 +15,7 @@ Kullanım (hackathon klasöründen):
 """
 
 import argparse
+import hashlib
 import json
 import math
 import random
@@ -24,13 +25,18 @@ import time
 import urllib.parse
 import urllib.request
 from fractions import Fraction
+from pathlib import Path as _P
+import sys as _sys
+
+_sys.path.insert(0, str(_P(__file__).resolve().parent))
+from cevap_kontrol import deger_oku, duzle, kesir_soz  # noqa: E402
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
 CIKTI = KOK / "1.9"
 HARITA = KOK / "7.1-7.2-kesirler-bilgi-haritasi.json"
 MAI = "zontroy/matematik-ai-qa-tr-meb-maarif"
-SURUM = "0.2"
+SURUM = "0.3"
 
 # Matematik.ai'de 6. sınıfın iki bölüm kodu programla yer değiştirmiş (19 Aralık 2026'da kontrol edildi):
 # mat-6-1-7 soruları uzunluk birimleri (programda MAT.6.1.8), mat-6-1-8 soruları kesir ve yüzde problemleri (MAT.6.1.7).
@@ -78,6 +84,8 @@ YANILGILAR = {
     "Y33": "1'i ya da tek bileşik sayıları asal sanar; asal çarpanlara ayırmada asal olmayan çarpan yazar.",
     "Y34": "Rasyonel ile irrasyoneli ayırırken yalnızca görünüşe bakar (kökün içindeki her sayıyı irrasyonel, uzun veya devirli ondalığı irrasyonel sanır).",
     "Y35": "İstenen olayın olasılığı yerine tümleyeninin olasılığını verir ya da tümleyeni hesaplarken 1'den çıkarmayı unutur.",
+    "Y36": "Yolu doğru kurar ama hesaplamada küçük bir hata yapar (bir eksik veya bir fazla sayar, basamak kaydırır).",
+    "Y37": "Bir çokluğun a/b kadarını bulurken yalnızca 1/b kadarını bulur (paydaya böler, payla çarpmayı unutur).",
     "Y00": "Bir strateji kullanmadan tahmin eder; belirli bir yanılgıya bağlanamaz.",
 }
 
@@ -189,6 +197,66 @@ def devirli(f: Fraction, kisa: bool = False) -> str:
     return f"{isaret}{tam},{sabit}{devir * (3 if len(devir) == 1 else 2)}..."
 
 
+def dolgu_secenek(dogru: str, mevcut, rnd: random.Random):
+    """Doğru cevaba yakın, küçük bir hesap hatasıyla elde edilen bir yanlış seçenek üretir (Y36).
+    Doğru cevapla ya da mevcut seçeneklerle aynı değerde olan aday kullanılmaz."""
+    adaylar = []
+    m = re.fullmatch(r"(-?)(\d+)/(\d+)", dogru)
+    m_tam = re.fullmatch(r"(\d+) tam (\d+)/(\d+)", dogru)
+    m_ara = re.fullmatch(r"(-?\d+) ile (-?\d+)", dogru)
+    m_yuzde = re.fullmatch(r"%(\d+)", dogru)
+    m_ond = re.fullmatch(r"(-?\d+),(\d+)", dogru)
+    m_liste = re.fullmatch(r"\d+(, \d+)+", dogru)
+    m_islem = re.fullmatch(r"(\d+) ([×÷+]) (\d+/\d+)", dogru)
+    if m:
+        i, a, b = m.group(1), int(m.group(2)), int(m.group(3))
+        adaylar = [f"{i}{a + 1}/{b}", f"{i}{a}/{b + 1}", f"{i}{a - 1}/{b}" if a > 1 else None, f"{i}{a}/{b - 1}" if b > 2 else None]
+    elif m_tam:
+        w, a, b = map(int, m_tam.groups())
+        adaylar = [f"{w + 1} tam {a}/{b}", f"{w - 1} tam {a}/{b}" if w > 1 else None, f"{w} tam {a + 1}/{b}" if a + 1 < b else None]
+    elif m_ara:
+        x, y = map(int, m_ara.groups())
+        adaylar = [f"{x + d} ile {y + d}" for d in (1, -1, 2, -2)]
+    elif m_yuzde:
+        p = int(m_yuzde.group(1))
+        adaylar = [f"%{p + 5}", f"%{p - 5}" if p > 5 else None, f"%{p * 10}" if p * 10 <= 100 else None]
+    elif m_ond:
+        ond = m_ond.group(2)
+        v = Fraction(int(m_ond.group(1)) * 10 ** len(ond) + (-1 if m_ond.group(1).startswith("-") else 1) * int(ond), 10 ** len(ond))
+        adim = Fraction(1, 10 ** len(ond))
+        adaylar = [ondalik(v + adim, len(ond)), ondalik(v - adim, len(ond)), ondalik(v * 10, len(ond))]
+    elif m_liste:
+        L = [int(t) for t in dogru.split(", ")]
+        adaylar = [", ".join(map(str, L[:-1])), ", ".join(map(str, sorted(set(L + [L[-1] * 2]))))]
+    elif m_islem:
+        n, op, f = m_islem.groups()
+        adaylar = [f"{n} {o} {f}" for o in "×÷+" if o != op] + [f"{n} - {f}"]
+    elif re.fullmatch(r"-?\d+", dogru):
+        n = int(dogru)
+        adaylar = [str(n + 1), str(n - 1), str(n + 10), str(n * 2)]
+    elif re.fullmatch(r"\d+,\d+\.\.\.", dogru):
+        tam, d = dogru[:-3].split(",")
+        adaylar = [f"{tam},{d[-1] * 4}...", f"{tam},{d[:-1]}{(int(d[-1]) + 1) % 10}...", f"{int(tam) + 1},{d}..."]
+    elif dogru.startswith("√"):
+        n = int(dogru[1:])
+        adaylar = [f"√{k * k}" for k in range(2, 11)]
+    elif " < " in dogru:
+        L = dogru.split(" < ")
+        adaylar = [" < ".join([L[0], L[2], L[1]]), " < ".join([L[2], L[0], L[1]])]
+    elif dogru.startswith("(") and " ve " in dogru:
+        adaylar = []
+    rnd.shuffle(adaylar)
+    dv = deger(dogru)
+    for c in adaylar:
+        if not c or c == dogru or c in mevcut:
+            continue
+        cv = deger(c)
+        if dv is not None and cv is not None and (cv == dv or cv < 0 <= dv or any(deger(x) == cv for x in mevcut)):
+            continue
+        return c
+    return None
+
+
 def sonlu_mu(q: int) -> bool:
     while q % 2 == 0:
         q //= 2
@@ -207,7 +275,7 @@ class Uretici:
         self.sayac = 0
         self.gorulen = set()
 
-    def kayit(self, kazanim, soru, sms, dogru, yanlislar, cozum, ipucu, zorluk, sablon):
+    def kayit(self, kazanim, soru, sms, dogru, yanlislar, cozum, ipucu, zorluk, sablon, dolgu=True):
         """yanlislar: [(cevap, yanılgı_kodu)]. Tekrar ve çakışma varsa None döner."""
         temiz = []
         dv = deger(dogru)
@@ -221,6 +289,14 @@ class Uretici:
         sms = ascii_sms(sms)
         secenekler = [dogru] + [c for c, _ in temiz]
         self.rnd.shuffle(secenekler)
+        if len(temiz) == 2 and dolgu:
+            # 0.3: dördüncü şık. Ana rastgelelik dizisini bozmamak için sorudan türetilen ayrı bir tohum kullanılır,
+            # böylece 0.1 ve 0.2 sorularının kendisi değişmez.
+            ek_rnd = random.Random(int(hashlib.sha256(soru.encode()).hexdigest()[:12], 16))
+            dolgu = dolgu_secenek(dogru, [c for c, _ in temiz], ek_rnd)
+            if dolgu:
+                temiz.append((dolgu, "Y36"))
+                secenekler.insert(ek_rnd.randint(0, 3), dolgu)
         harfler = "ABCD"
         self.sayac += 1
         d = self.dugum[kazanim]
@@ -632,9 +708,10 @@ class Uretici:
             cozum = f"{k} ile bölünebilmek için rakamlar toplamına bakılır. {dogru_n} sayısının rakamları toplamı {rt} ve {rt} sayısı {k} ile tam bölünür."
             ipucu = "3 ve 9 ile bölünebilmede sayının son rakamına değil, rakamlarının toplamına bakılır."
         diger = next(n for n in range(dogru_n + 1, dogru_n + 50) if n % k and n != tuzak)
-        govde = self._liste(map(str, [dogru_n, tuzak, diger]))
+        diger2 = next(n for n in range(dogru_n - 1, dogru_n - 50, -1) if n % k and n not in (tuzak, diger))
+        govde = self._liste(map(str, [dogru_n, tuzak, diger, diger2]))
         return self.kayit("MAT.6.1.2", f"{govde} sayılarından hangisi {k} ile tam bölünür?", f"{govde}: hangisi {k} ile tam bolunur?", str(dogru_n),
-                          [(str(tuzak), "Y32"), (str(diger), "Y00")], cozum, ipucu, 2, "bolunebilme")
+                          [(str(tuzak), "Y32"), (str(diger), "Y00"), (str(diger2), "Y00")], cozum, ipucu, 2, "bolunebilme", dolgu=False)
 
     def s_asal(self):
         asal = self.rnd.choice([11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97])
@@ -908,6 +985,133 @@ class Uretici:
                           f"{n} bir tam kare olmadığı için √{n} iki tam sayının oranı olarak yazılamaz; irrasyoneldir. √{kare} = {int(kare ** 0.5)}, devirli ondalıklar ve kesirler ise rasyoneldir.",
                           "Kökün içindeki sayı tam kare mi? Devirli ondalık kesre çevrilebilir mi?", 3, "irrasyonel")
 
+    # ------------------------------------------------------------ 0.3: kolay (zorluk 1) şablonlar
+
+    def k_yarim(self):
+        n = self.rnd.choice([2, 4, 6, 8, 10, 12, 14, 16, 18, 20])
+        nesne, ek1, ek2 = self.rnd.choice([("elma", "nın", "dır"), ("ceviz", "in", "dir"), ("bilye", "nin", "dir"), ("kalem", "in", "dir"), ("yumurta", "nın", "dır")])
+        return self.kayit("MAT.2.1.7", f"{n} {nesne}{ek1} yarısı kaç {nesne}{ek2}?",
+                          f"{n} {ascii_sms(nesne)} yarisi kac?", str(n // 2), [(str(n * 2), "Y20"), (str(n - 2), "Y12")],
+                          f"Yarısı, iki eş parçadan biridir: {n} ÷ 2 = {n // 2}.", "İki eş gruba ayırıp bir grubu say.", 1, "kolay_yarim")
+
+    def k_pay_payda(self):
+        b = self.rnd.randint(2, 12)
+        a = self.rnd.randint(1, b - 1)
+        sor_pay = self.rnd.random() < 0.5
+        ne = "payı" if sor_pay else "paydası"
+        dogru, ters = (a, b) if sor_pay else (b, a)
+        return self.kayit("MAT.3.1.11", f"{a}/{b} kesrinin {ne} kaçtır?", f"{a}/{b} kesrinin {ascii_sms(ne)} kac?", str(dogru),
+                          [(str(ters), "Y03"), (str(a + b), "Y00")],
+                          f"Kesir çizgisinin üstündeki sayı pay, altındaki sayı paydadır. {a}/{b} kesrinin {ne} {dogru}.",
+                          "Pay üstte, payda altta yazılır.", 1, "kolay_pay_payda")
+
+    def k_esit_payda(self):
+        b = self.rnd.randint(3, 9)
+        a, c = self.rnd.randint(1, b - 2), 1
+        if a + c >= b:
+            return None
+        return self.kayit("MAT.4.1.11", f"{a}/{b} + {c}/{b} kaçtır?", f"{a}/{b} + {c}/{b} = ?", ham(a + c, b),
+                          [(ham(a + c, 2 * b), "Y02"), (ham(a * c, b), "Y00")],
+                          f"Paydalar eşit, paylar toplanır: {a} + {c} = {a + c}. Sonuç {a + c}/{b}.",
+                          "Payda aynı kalır, yalnızca payları topla.", 1, "kolay_esit_payda")
+
+    def k_cokluk(self):
+        q = self.rnd.choice([2, 3, 4, 5])
+        n = q * self.rnd.randint(2, 6)
+        return self.kayit("MAT.4.1.10", f"{n} sayısının 1/{q}'i kaçtır?".replace("1/2'i", "1/2'si").replace("1/3'i", "1/3'ü").replace("1/4'i", "1/4'ü"),
+                          f"{n} sayisinin 1/{q} kadari kac?", str(n // q), [(str(n * q), "Y20"), (str(n - q), "Y12")],
+                          f"1/{q} kadarını bulmak için {q} eş parçaya böleriz: {n} ÷ {q} = {n // q}.",
+                          f"{n} tane nesneyi {q} eş gruba ayırdığını düşün.", 1, "kolay_cokluk")
+
+    def k_onda(self):
+        a = self.rnd.randint(1, 9)
+        return self.kayit("MAT.5.1.3", f"{a}/10 kesrinin ondalık gösterimi nedir?", f"{a}/10 ondalik olarak?", f"0,{a}",
+                          [(f"0,0{a}", "Y21"), (f"{a},10", "Y08")],
+                          f"Paydası 10 olan kesirde pay onda birler basamağına yazılır: {a}/10 = 0,{a}.",
+                          "Paydası 10 ise virgülden sonra bir basamak olur.", 1, "kolay_onda")
+
+    def k_yuzde_kesir(self):
+        p, f = self.rnd.choice([(50, "1/2"), (25, "1/4"), (75, "3/4"), (10, "1/10"), (20, "1/5"), (100, "1")])
+        return self.kayit("MAT.5.1.3", f"%{p} hangi kesre eşittir?", f"%{p} hangi kesre esit?", f,
+                          [(ham(1, p) if p != 100 else "1/100", "Y09"), (ham(p, 10), "Y21")],
+                          f"%{p} = {p}/100. Sadeleştirince {f} olur.",
+                          "Yüzde, paydası 100 olan bir kesirdir.", 1, "kolay_yuzde_kesir")
+
+    def k_bolunebilme(self):
+        k = self.rnd.choice([2, 5, 10])
+        n = self.rnd.randint(10, 99) * 10 + (self.rnd.choice([0, 2, 4, 6, 8]) if k == 2 else (self.rnd.choice([0, 5]) if k == 5 else 0))
+        yanlis = []
+        for son in [1, 3, 7, 9]:
+            m = n - n % 10 + son
+            yanlis.append(str(m))
+        yanlis = yanlis[:3]
+        govde = self._liste([str(n)] + yanlis)
+        return self.kayit("MAT.6.1.2", f"{govde} sayılarından hangisi {k} ile tam bölünür?", f"{govde}: hangisi {k} ile bolunur?", str(n),
+                          [(y, "Y32") for y in yanlis],
+                          f"{k} ile bölünebilme için son basamağa bakılır. {n} sayısının son basamağı {n % 10}.",
+                          f"{k} ile bölünen sayıların son basamağı ne olabilir?", 1, "kolay_bolunebilme", dolgu=False)
+
+    def k_islem_onceligi(self):
+        a, b, c = self.rnd.randint(1, 9), self.rnd.randint(2, 5), self.rnd.randint(2, 5)
+        return self.kayit("MAT.5.2.2", f"{a} + {b} × {c} kaçtır?", f"{a} + {b} x {c} = ?", str(a + b * c),
+                          [(str((a + b) * c), "Y31"), (str(a * b + c), "Y31")],
+                          f"Önce çarpma: {b} × {c} = {b * c}. Sonra {a} + {b * c} = {a + b * c}.",
+                          "Önce çarpmayı yap.", 1, "kolay_islem_onceligi")
+
+    def k_olasilik(self):
+        n = self.rnd.randint(2, 9)
+        renk = self.rnd.choice(["mavi", "kırmızı", "sarı"])
+        kesin = self.rnd.random() < 0.5
+        istenen = renk if kesin else "yeşil"
+        return self.kayit("MAT.5.6.1", f"Torbada yalnızca {n} {renk} top var. Torbadan {istenen} top çekme olasılığı kaçtır?",
+                          f"Torbada sadece {n} {ascii_sms(renk)} top var. {ascii_sms(istenen).capitalize()} cekme olasiligi?", "1" if kesin else "0",
+                          [("0" if kesin else "1", "Y35"), ("1/2", "Y00"), (ham(1, n), "Y04")],
+                          "Bütün toplar aynı renkte olduğu için bu olay kesindir: olasılık 1." if kesin else "Torbada yeşil top yok, bu olay imkânsızdır: olasılık 0.",
+                          "Olay kesin mi, imkânsız mı, yoksa ikisinin arasında mı?", 1, "kolay_olasilik")
+
+    def k_ondalik_toplama(self):
+        a, b = self.rnd.randint(1, 8), self.rnd.randint(1, 8)
+        if a + b >= 10:
+            return None
+        return self.kayit("MAT.6.1.7", f"0,{a} + 0,{b} kaçtır?", f"0,{a} + 0,{b} = ?", f"0,{a + b}",
+                          [(f"0,{a}{b}", "Y21"), (f"0,0{a + b}", "Y21")],
+                          f"Onda birler toplanır: {a} + {b} = {a + b}. Sonuç 0,{a + b}.",
+                          "Virgülleri alt alta yaz ve topla.", 1, "kolay_ondalik_toplama")
+
+    def k_dogal_kesir_carpma(self):
+        b = self.rnd.randint(3, 9)
+        n = self.rnd.randint(2, b - 1)
+        return self.kayit("MAT.6.1.7", f"{n} × 1/{b} kaçtır?", f"{n} x 1/{b} = ?", ham(n, b),
+                          [(ham(1, n * b), "Y23"), (ham(n, n * b), "Y23")],
+                          f"{n} tane 1/{b} toplanır: 1/{b} + ... + 1/{b} = {n}/{b}.",
+                          "Doğal sayıyla çarpınca payı çarparsın, payda aynı kalır.", 1, "kolay_dogal_kesir_carpma")
+
+    def k_negatif(self):
+        a, b = self.rnd.sample(range(1, 10), 2)
+        return self.kayit("MAT.7.1.3", f"-{a} ile -{b} sayılarından hangisi daha büyüktür?", f"-{a} mi buyuk -{b} mi?", f"-{min(a, b)}",
+                          [(f"-{max(a, b)}", "Y26"), ("İkisi eşittir", "Y00")],
+                          f"Negatif sayılarda sıfıra yakın olan büyüktür: -{min(a, b)} > -{max(a, b)}.",
+                          "Sıcaklığı düşün: -2 derece mi daha soğuk, -8 derece mi?", 1, "kolay_negatif")
+
+    def k_mutlak(self):
+        a = self.rnd.randint(1, 20)
+        return self.kayit("MAT.7.1.1", f"|-{a}| kaçtır?", f"|-{a}| = ?", str(a), [(f"-{a}", "Y27"), ("0", "Y00")],
+                          f"Mutlak değer sıfıra uzaklıktır: -{a} sıfırdan {a} birim uzaktadır.", "Uzaklık negatif olmaz.", 1, "kolay_mutlak")
+
+    def k_oran(self):
+        a, b = self.rnd.sample(range(1, 10), 2)
+        if math.gcd(a, b) != 1 or b == 1:
+            return None
+        return self.kayit("MAT.7.1.5", f"Bir kutuda {a} kırmızı ve {b} mavi kalem var. Kırmızı kalemlerin mavi kalemlere oranı kaçtır?",
+                          f"{a} kirmizi, {b} mavi kalem. Kirmizi/mavi orani?", ham(a, b), [(ham(b, a), "Y29"), (ham(a, a + b), "Y04")],
+                          f"Oran, önce söylenenin sonra söylenene bölümüdür: {a}/{b}.", "Kırmızı paya, mavi paydaya yazılır.", 1, "kolay_oran")
+
+    def k_birim_fiyat(self):
+        u, n = self.rnd.randint(2, 15), self.rnd.randint(2, 5)
+        return self.kayit("MAT.7.1.7", f"1 defter {u} TL ise {n} defter kaç TL'dir?", f"1 defter {u} TL. {n} defter kac TL?", str(u * n),
+                          [(str(u + n), "Y28"), (str(u * (n - 1)), "Y20")],
+                          f"Her defter {u} TL: {n} × {u} = {u * n} TL.", "Defter sayısı kaç katına çıktı?", 1, "kolay_birim_fiyat")
+
     def hepsi(self, adet: int):
         sablonlar = [
             self.s_yarim_ceyrek, self.s_birim_kesir, self.s_boyali_kesir, self.s_birim_karsilastir,
@@ -925,6 +1129,10 @@ class Uretici:
             self.s_rasyonel_siralama, self.s_rasyonel_toplama, self.s_rasyonel_carpma, self.s_sicaklik, self.s_rasyonel_oncelik,
             self.s_oran, self.s_birim_oran, self.s_denk_oran, self.s_oranti_sabiti, self.s_orantili_mi,
             self.s_dogru_oranti, self.s_tarif, self.s_olasilik, self.s_tumleyen, self.s_irrasyonel,
+            # 0.3: kolay (zorluk 1) şablonlar
+            self.k_yarim, self.k_pay_payda, self.k_esit_payda, self.k_cokluk, self.k_onda, self.k_yuzde_kesir,
+            self.k_bolunebilme, self.k_islem_onceligi, self.k_olasilik, self.k_ondalik_toplama, self.k_dogal_kesir_carpma,
+            self.k_negatif, self.k_mutlak, self.k_oran, self.k_birim_fiyat,
         ]
         out = []
         for s in sablonlar:
@@ -1079,12 +1287,194 @@ def dogrula_02(k) -> int:
     return 0
 
 
+# ---------------------------------------------------------------- Matematik.ai ipuçları
+
+# Matematik.ai sorularında ipucu yok. Öğrenci takıldığında verilecek, cevabı söylemeyen kazanım düzeyinde yönlendirme.
+KAZANIM_IPUCU = {
+    "MAT.2.1.7": "Bir bütün iki yarım, dört çeyrek eder. Bütünü önce ikiye, sonra dörde böldüğünü düşün.",
+    "MAT.3.1.9": "Alttaki sayı bütünün kaç eş parçaya bölündüğünü, üstteki sayı kaç parça alındığını gösterir.",
+    "MAT.3.1.10": "Birim kesirde pay 1'dir; payda bütünün kaç eş parçaya bölündüğünü söyler.",
+    "MAT.3.1.11": "Pay alınan parça sayısı, payda bütündeki eş parça sayısıdır. Parçalar eş mi, kontrol et.",
+    "MAT.4.1.6": "Pay paydadan büyükse kesir bir bütünden büyüktür. Payı paydaya bölünce bölüm tam kısım, kalan yeni paydır.",
+    "MAT.4.1.7": "Denk kesir için pay ve paydayı aynı sayıyla çarp ya da aynı sayıya böl; sayı eklemek denk kesir vermez.",
+    "MAT.4.1.8": "Birim kesirlerde payda büyüdükçe parçalar küçülür.",
+    "MAT.4.1.9": "Paydalar eşitse parçalar aynı büyüklüktedir; payı büyük olan kesir büyüktür.",
+    "MAT.4.1.10": "Bir çokluğun 1/b kadarı için b eş gruba böl; a/b kadarı için bir grubu a ile çarp.",
+    "MAT.4.1.11": "Paydalar eşitse payda aynı kalır, yalnızca paylar toplanır ya da çıkarılır.",
+    "MAT.4.1.12": "Önce bütünün ne olduğunu belirle. Paydası eşit kesirleri toplarken payda değişmez.",
+    "MAT.5.1.2": "Problemde verilenleri ve isteneni ayrı ayrı yaz. Hangi işlemin gerektiğine karar verip adım adım ilerle.",
+    "MAT.5.1.3": "Kesri paydası 10 ya da 100 olacak biçimde genişlet; böylece ondalık ve yüzde gösterimine geçebilirsin.",
+    "MAT.5.1.4": "Karşılaştırmak için hepsini aynı gösterime çevir: hepsini ondalık ya da hepsini paydası eşit kesir yap.",
+    "MAT.5.2.2": "Önce parantez, sonra çarpma ve bölme, en son toplama ve çıkarma yapılır.",
+    "MAT.5.6.1": "Olasılık 0 ile 1 arasındadır. İstenen durum sayısını tüm durum sayısına böl.",
+    "MAT.6.1.1": "Bir sayının çarpanları onu tam böler; katları ise o sayının doğal sayılarla çarpımıdır.",
+    "MAT.6.1.2": "2, 5 ve 10 için son basamağa, 4 için son iki basamağa, 3 ve 9 için rakamlar toplamına bak.",
+    "MAT.6.1.3": "Asal sayı yalnızca 1'e ve kendisine bölünür. Sayıyı en küçük asaldan başlayarak bölmeye devam et.",
+    "MAT.6.1.4": "Ortak bölen iki sayıyı da böler; ortak kat iki sayının da katıdır. Hangisinin sorulduğuna dikkat et.",
+    "MAT.6.1.5": "Virgülden sonraki ilk basamak onda birler, ikinci basamak yüzde birler basamağıdır.",
+    "MAT.6.1.6": "Kesir çizgisi bölme demektir: a/b = a ÷ b.",
+    "MAT.6.1.7": "Toplama ve çıkarmada paydaları eşitle; çarpmada pay ve paydaları çarp; bölmede ikinci kesri ters çevirip çarp.",
+    "MAT.7.1.1": "Rasyonel sayılar a/b biçiminde yazılabilir. Sayı doğrusunda negatifler sıfırın solundadır.",
+    "MAT.7.1.2": "Payı paydaya böl. Kalanlar tekrar ediyorsa basamaklar da tekrar eder; bu devirli ondalıktır.",
+    "MAT.7.1.3": "Sayı doğrusunda sağdaki sayı büyüktür. Negatiflerde sıfıra yakın olan daha büyüktür.",
+    "MAT.7.1.4": "İşaret kurallarını ve işlem önceliğini birlikte uygula. Farklı işaretlileri toplarken büyük mutlak değerin işaretini al.",
+    "MAT.7.1.5": "Oran çarpımsal bir karşılaştırmadır. Hangi niceliğin paya yazılacağına dikkat et; farka bakma.",
+    "MAT.7.1.6": "İki nicelik orantılıysa bölümleri her durumda aynıdır. Bu sabiti bul.",
+    "MAT.7.1.7": "Önce birim değeri (1 tanesini) bul, sonra istenen miktarla çarp.",
+    "MAT.7.7.1": "Bir olayın olma ve olmama olasılıklarının toplamı 1'dir.",
+    "MAT.8.1.3": "a/b biçiminde yazılabilen sayılar rasyoneldir. Kökün içindeki sayı tam kare değilse kök irrasyoneldir.",
+}
+
+
+# ---------------------------------------------------------------- Matematik.ai yanlış şık etiketleme
+
+def _sayilar(metin: str):
+    """Metindeki kesir, ondalık ve tam sayıları Fraction olarak döner."""
+    out = []
+    for m in re.finditer(r"(?<![\d,/])(-?\d+)\s*/\s*(\d+)|(-?\d+,\d+)|(?<![\d,/])(-?\d+)(?![\d,/])", metin.replace("−", "-")):
+        try:
+            if m.group(1):
+                out.append(Fraction(int(m.group(1)), int(m.group(2))))
+            elif m.group(3):
+                out.append(Fraction(m.group(3).replace(",", ".")))
+            else:
+                out.append(Fraction(int(m.group(4))))
+        except (ValueError, ZeroDivisionError):
+            pass
+    return out
+
+
+def mai_yanilgi(kazanim: str, soru: str, dogru: str, yanlis: str):
+    """Matematik.ai yanlış şıkkı için kurala dayalı yanılgı kodu. (kod, yöntem) döner; bulunamazsa (None, neden)."""
+    dv, yv = deger_oku(dogru)[0], deger_oku(yanlis)[0]
+    if dv is None or yv is None:
+        return None, "kavramsal_ifade" if len(yanlis) > 25 else "sayisal_olmayan"
+    if yv == dv:
+        return None, "esit_deger"
+    olasilik = kazanim in ("MAT.5.6.1", "MAT.7.7.1")
+    if dv != 0 and yv == 1 / dv:
+        return "Y03", "kural:ters"
+    if yv == -dv:
+        return "Y27", "kural:isaret"
+    if 0 < dv < 1 and yv == 1 - dv:
+        return ("Y35" if olasilik else "Y16"), "kural:tumleyen"
+    if dv != 0 and yv / dv in (10, 100, 1000, Fraction(1, 10), Fraction(1, 100), Fraction(1, 1000)):
+        return "Y21", "kural:basamak"
+    sayilar = _sayilar(soru)
+    kesirler = [x for x in sayilar if x.denominator != 1 and x > 0]
+    tamlar = [x for x in sayilar if x.denominator == 1 and x > 1]
+    for i, x in enumerate(kesirler):
+        for z in kesirler[i + 1:]:
+            if yv == Fraction(x.numerator + z.numerator, x.denominator + z.denominator):
+                return "Y02", "kural:pay_payda_toplama"
+    # "n sayısının a/b'si" kalıbı
+    for f in kesirler:
+        for n in tamlar:
+            if dv == n * f:
+                if f.numerator != 1 and yv == n / f.denominator:
+                    return "Y37", "kural:yalniz_birim_kesir"
+                if yv == n * f.denominator / f.numerator:
+                    return "Y03", "kural:kesri_ters_kullanma"
+                if yv in (n * f.denominator, n * f.numerator, n - f.numerator, n + f.numerator):
+                    return "Y12", "kural:bolme_yerine_carpma"
+    # yüzde kalıbı
+    yuzdeler = [Fraction(int(m), 100) for m in re.findall(r"%\s*(\d+)", soru)]
+    for p in yuzdeler:
+        for n in tamlar:
+            if dv == n * p and yv in (n * p * 100, n / (p * 100), n - p * 100, n * (1 - p)):
+                return "Y15", "kural:yuzde_hesap"
+    if dv.denominator == 1 and yv.denominator == 1 and dv >= 3 and abs(yv - dv) == 1 and not olasilik:
+        return "Y36", "kural:bir_eksik_fazla"
+    return None, "kodlanmadi_sayisal"
+
+
+# ---------------------------------------------------------------- açık uçlu
+
+# Seçeneksiz sorulunca anlamı değişen şablonlar: cevap bir işlem (carpma_buyutur) ya da
+# birden çok doğru cevap var (denk_oran: 1/2'ye denk her oran doğru olur).
+ACIK_DISI_SABLON = {"carpma_buyutur", "denk_oran"}
+
+
+def cevap_bicimi(soru: str, dogru: str) -> str:
+    """Açık uçlu sorulduğunda hangi cevap biçiminin kabul edileceği (cevap_kontrol.esdeger_mi'nin bicim değeri)."""
+    s = soru.lower()
+    if deger_oku(dogru)[0] is None:
+        return "metin"
+    if ("paydası" in s and "denk" in s) or "genişlet" in s:
+        return "metin"  # belirli bir paydayla yazılması isteniyor
+    if "bileşik kesir olarak" in s:
+        return "bilesik"
+    if "en sade" in s or "sadeleştir" in s:
+        return "sade"
+    if "tam sayılı kesir" in s:
+        return "tamli"
+    if re.search(r"ondalık (gösterim|olarak|sayı)", s) or "devirli" in s and "kesir gösterimi" not in s:
+        return "ondalik"
+    if re.search(r"yüzde kaç|yüzde olarak|yüzdesi", s):
+        return "yuzde"
+    if re.search(r"kesir gösterimi|hangi kesre|kesirle (nasıl|ifade|yaz)|kesir olarak|bileşik kesir olarak", s):
+        return "kesir"
+    return "serbest"
+
+
+def kabul_listesi(dogru: str, bicim: str):
+    v, _ = deger_oku(dogru)
+    L = [dogru]
+    if v is None or bicim == "metin":
+        return L
+    sade = f"{v.numerator}/{v.denominator}" if v.denominator != 1 else str(v.numerator)
+    ond = None
+    q = v.denominator
+    while q % 2 == 0:
+        q //= 2
+    while q % 5 == 0:
+        q //= 5
+    if q == 1:
+        ond = ondalik(v, 6)
+    else:
+        ond = devirli(v)
+    if bicim in ("serbest", "kesir", "sade"):
+        L.append(sade)
+    ondalik_cevap = bool(re.fullmatch(r"-?\d+,\d+", dogru))
+    if bicim in ("serbest", "ondalik") and ond:
+        L += [ond, ond.replace(",", ".")]
+    if bicim in ("serbest", "tamli") and abs(v) > 1 and v.denominator != 1 and not ondalik_cevap:
+        L.append(tamli(v.numerator, v.denominator) if v > 0 else "-" + tamli(-v.numerator, v.denominator))
+    if bicim == "yuzde":
+        L.append(f"yüzde {ondalik(v * 100, 2)}")
+    if bicim in ("serbest", "kesir", "sade", "tamli") and v.denominator != 1 and not ondalik_cevap:
+        L.append(kesir_soz(v))
+    out = []
+    for x in L:
+        if x and x not in out:
+            out.append(x)
+    return out
+
+
+def acik_uclu_ekle(k):
+    """Kayda açık uçlu kullanım alanlarını ekler (seçenekler gösterilmeden sorulduğunda)."""
+    soru, dogru = k["soru"], k["dogru_cevap"]
+    v, _ = deger_oku(dogru)
+    if k["id"].startswith("mai"):
+        uygun = v is not None and not k.get("gorsel_gerekli") and not re.search(r"hangi|aşağıdaki|seçenek|ifadelerden", soru.lower())
+    else:
+        uygun = k.get("sablon") not in ACIK_DISI_SABLON and "aşağıdaki" not in soru.lower()
+    bicim = cevap_bicimi(soru, dogru)
+    k["acik_uclu_uygun"] = uygun
+    k["cevap_bicimi"] = bicim if uygun else None
+    k["cevap_degeri"] = (f"{v.numerator}/{v.denominator}" if v is not None and v.denominator != 1 else (str(v.numerator) if v is not None else None))
+    k["kabul_edilen_cevaplar"] = kabul_listesi(dogru, bicim) if uygun else []
+    k["metin_kanali_uygun"] = not k.get("gorsel_gerekli")  # görselli sorular SMS ve telefonda sorulamaz
+    return k
+
+
 # ---------------------------------------------------------------- Matematik.ai
 
 
 def latex_duz(s: str) -> str:
     if not s:
         return s
+    s = s.replace("{,}", ",").replace("\\;", " ").replace("\\,", " ").replace("\\!", "").replace("\\ ", " ")
     s = re.sub(r"\\(?:text|mathbf|mathrm)\{([^{}]*)\}", r"\1", s)
     s = re.sub(r"\\overline\{([^{}]+)\}", lambda m: "".join(ch + "\u0305" for ch in m.group(1)), s)  # devirli: 0,3̅
     s = re.sub(r"\\d?frac\{([^{}]+)\}\{([^{}]+)\}", r"\1/\2", s)
@@ -1124,6 +1514,12 @@ def mai_cek(kodlar, onbellek: Path):
     return satirlar
 
 
+# Kaynakta yazılı çözümü olmayan (checks: no_written_solution) 138 Matematik.ai sorusu için ekip çözümleri.
+# Her biri yazılırken soru yeniden çözüldü; kaynaktaki doğru şıkla çelişen olmadı.
+EK_COZUM_DOSYA = Path(__file__).resolve().parents[1] / "1.9" / "mai-ek-cozumler.json"
+EK_COZUM = json.loads(EK_COZUM_DOSYA.read_text(encoding="utf-8")) if EK_COZUM_DOSYA.exists() else {}
+
+
 def mai_donustur(satirlar, uretici: Uretici):
     out = []
     for r in satirlar:
@@ -1142,11 +1538,13 @@ def mai_donustur(satirlar, uretici: Uretici):
             "secenekler": [latex_duz(c) for c in r["choices"]],
             "dogru_secenek": "ABCDE"[dogru],
             "dogru_cevap": latex_duz(re.sub(r"^[A-E]\)\s*", "", r["choices"][dogru])),
-            "cozum": latex_duz(r["solution"]) or None,
+            "cozum": latex_duz(r["solution"]) or EK_COZUM.get(r["id"]),
+            "cozum_kaynagi": "Matematik.ai" if latex_duz(r["solution"]) else ("EşitAI ekip yazımı, yapay zekâ destekli" if r["id"] in EK_COZUM else None),
             "yanlis_secenekler": [{"secenek": "ABCDE"[i], "cevap": latex_duz(re.sub(r"^[A-E]\)\s*", "", c)),
                                    "yanilgi_kodu": None, "yanilgi": None}
                                   for i, c in enumerate(r["choices"]) if i != dogru],
-            "ipucu": None,
+            "ipucu": KAZANIM_IPUCU.get(kod),
+            "ipucu_turu": "kazanim_duzeyi",
             "on_kosul": uretici.on_kosul.get(kod, []),
             "zorluk": r["difficulty"],
             "gorsel_gerekli": bool(r["media_urls"]),
@@ -1176,7 +1574,16 @@ def main():
     mai = [] if a.cevrimdisi else mai_donustur(mai_cek(u.dugum.keys(), Path(a.onbellek)), u)
     mai = [k for k in mai if k["soru"] not in u.gorulen and not u.gorulen.add(k["soru"])]
 
+    for k in mai:
+        for y in k["yanlis_secenekler"]:
+            kod, yontem = mai_yanilgi(k["kazanim"], k["soru"], k["dogru_cevap"], y["cevap"])
+            y["yanilgi_kodu"], y["yanilgi"] = kod, (YANILGILAR[kod] if kod else None)
+            y["etiket_yontemi"] = yontem
+    for k in sablon + mai:
+        acik_uclu_ekle(k)
     CIKTI.mkdir(exist_ok=True)
+    import tanilama_ve_ayrim  # tanılama testlerini yazar ve her kayda `ayrim` ekler
+    tanilama_ve_ayrim.uygula(sablon + mai, harita, SURUM)
     with (CIKTI / "kesirler-sorular.jsonl").open("w", encoding="utf-8") as f:
         for k in sablon + mai:
             f.write(json.dumps(k, ensure_ascii=False) + "\n")

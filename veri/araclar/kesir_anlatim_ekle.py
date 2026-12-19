@@ -10,13 +10,17 @@ cevapları aşağıdaki KONTROL bloğunda bağımsız olarak hesaplanır.
 Kullanım:  python3 veri/araclar/kesir_anlatim_ekle.py
 """
 import json
+import sys
 from fractions import Fraction as F
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from anlatim_ek_metinler import BICIMLER, EK_METINLER  # noqa: E402
 
 KOK = Path(__file__).resolve().parents[1]
 HARITA = KOK / "7.1-7.2-kesirler-bilgi-haritasi.json"
 DOSYA = KOK / "1.9" / "kesirler-anlatimlar.jsonl"
-SURUM = "0.2"
+SURUM = "0.3"
 KAYNAK = "EşitAI ekip yazımı, yapay zekâ destekli (Maarif programı öğrenme çıktıları ve temel kabulleri esas alındı)"
 
 # kazanım: (standart, futbol, sms, sms_cevap, telefon, telefon_cevap)
@@ -170,7 +174,10 @@ def main():
     for e in harita["kenarlar"]:
         on.setdefault(e["konu"], []).append(e["on_kosul"])
     eski = [json.loads(l) for l in DOSYA.open(encoding="utf-8")]
-    kalan = [k for k in eski if k["kazanim"] not in METINLER]
+    ek_bicim = {b for b, _, _ in BICIMLER}
+    kalan = [k for k in eski if k["kazanim"] not in METINLER and k["bicim"] not in ek_bicim]
+    for k in kalan:
+        k.setdefault("seviye", "temel")
     assert not {k["kazanim"] for k in kalan} & set(METINLER)
     no = max(int(k["id"].rsplit("-", 1)[1]) for k in kalan)
     yeni = []
@@ -183,9 +190,21 @@ def main():
             no += 1
             yeni.append({
                 "id": f"esitai-anlatim-{no:03d}", "kazanim": kod, "sinif": dugum[kod]["sinif"], "tur": "anlatim", "bicim": bicim,
-                "kanal": kanal, "ilgi_alani": ilgi, "metin": metin, "kontrol_sorusu_cevabi": cevap, "on_kosul": on.get(kod, []),
+                "kanal": kanal, "ilgi_alani": ilgi, "seviye": "temel", "metin": metin, "kontrol_sorusu_cevabi": cevap, "on_kosul": on.get(kod, []),
                 "kapsam": dugum[kod]["kapsam"], "kaynak": KAYNAK, "uretim": "yz-destekli",
                 "kontrol": "Kontrol sorusu cevapları araçta bağımsız hesaplandı; sayısal ifadeler elle kontrol edildi.", "surum": SURUM,
+            })
+    temel_kazanimlar = {k["kazanim"] for k in kalan + yeni}
+    assert set(EK_METINLER) == temel_kazanimlar, set(EK_METINLER) ^ temel_kazanimlar
+    for kod in sorted(EK_METINLER, key=lambda x: [int(p) for p in x.split(".")[1:]]):
+        for (bicim, ilgi, seviye), metin in zip(BICIMLER, EK_METINLER[kod]):
+            assert 80 <= len(metin) <= 330, (kod, bicim, len(metin))
+            no += 1
+            yeni.append({
+                "id": f"esitai-anlatim-{no:03d}", "kazanim": kod, "sinif": dugum[kod]["sinif"], "tur": "anlatim", "bicim": bicim,
+                "kanal": "uygulama", "ilgi_alani": ilgi, "seviye": seviye, "metin": metin, "kontrol_sorusu_cevabi": None,
+                "on_kosul": on.get(kod, []), "kapsam": dugum[kod]["kapsam"], "kaynak": KAYNAK, "uretim": "yz-destekli",
+                "kontrol": "Sayısal ifadeler elle kontrol edildi.", "surum": SURUM,
             })
     with DOSYA.open("w", encoding="utf-8") as f:
         for k in kalan + yeni:
