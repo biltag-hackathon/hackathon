@@ -38,6 +38,7 @@ import type { Preferences } from "@esitai/shared/src/learning";
 import type { Reader } from "@esitai/shared/src/reader";
 import { studyLesson } from "@esitai/shared/src/reader";
 import { labs } from "@esitai/shared/src/lab";
+import { grades } from "@esitai/shared/src/curriculum";
 const Canvas = lazy(() => import("./game-canvas"));
 const img = (svg: string) => "data:image/svg+xml," + encodeURIComponent(svg);
 type Shelf = ReturnType<typeof useLibrary>;
@@ -57,7 +58,14 @@ export function Overview({
   onlyStats?: boolean;
 }) {
   const { nextIndex, done } = view(s);
-  const o = learningOverview(s.practice, s.scores, nextIndex, prefs);
+  const o = learningOverview(
+    s.practice,
+    s.scores,
+    nextIndex,
+    prefs,
+    shelf.grade,
+  );
+  const scoped = shelf.grade !== undefined && o.gradeTotal > 0;
   const start = () => {
     if (o.next) {
       s.go("library");
@@ -75,16 +83,28 @@ export function Overview({
           className="meterCircle"
           style={{
             background:
-              "conic-gradient(#078979 " + o.percentage + "%,#e1f0ec 0%)",
+              "conic-gradient(#078979 " +
+              (scoped ? o.gradePercentage : o.percentage) +
+              "%,#e1f0ec 0%)",
           }}
         >
-          <b>%{o.percentage}</b>
+          <b>%{scoped ? o.gradePercentage : o.percentage}</b>
         </span>
         <div>
           <strong>
-            {o.count} / {catalogue.length} konu
+            {scoped
+              ? o.inGrade + " / " + o.gradeTotal + " konu"
+              : o.count + " / " + catalogue.length + " konu"}
           </strong>
-          <p>{o.count ? "Tamamlandı" : "İlk konunu seç"}</p>
+          <p>
+            {scoped
+              ? shelf.grade +
+                ". sınıf · " +
+                (o.inGrade ? "Tamamlandı" : "İlk konunu seç")
+              : o.count
+                ? "Tamamlandı"
+                : "İlk konunu seç"}
+          </p>
         </div>
       </div>
       <div className="statsLine">
@@ -115,8 +135,11 @@ export function Overview({
         {stats}
         <section className="overviewStats">
           <h2>Konu sonuçları</h2>
-          {subjects.map((name, i) => {
-            const list = catalogue.filter((t) => t.subject === i);
+          {shelf.courses.map(({ subject: i }) => {
+            const name = subjects[i];
+            const list = catalogue.filter(
+              (t) => t.subject === i && t.level === shelf.viewing,
+            );
             return (
               <div className="statsLine" key={name}>
                 {name}
@@ -151,6 +174,7 @@ export function Overview({
             <h1>{name}</h1>
             <p>
               {o.next ? subjects[o.next.subject] : "Matematik"} ·{" "}
+              {o.next ? o.next.level + ". sınıf · " : ""}
               {o.next?.minutes ?? l.minutes} dk ·{" "}
               {o.next?.questions.length ?? l.questions.length} soru
             </p>
@@ -178,7 +202,10 @@ export function Overview({
             [
               "library",
               "Kütüphane",
-              subjects.length + " alan · " + catalogue.length + " konu",
+              (shelf.grade ?? shelf.viewing) +
+                ". sınıf · " +
+                shelf.courses.length +
+                " ders",
               covers.books,
             ],
             [
@@ -318,7 +345,8 @@ export function Library({ s, m }: { s: App; m: Shelf }) {
         <div>
           <h1>Kütüphane</h1>
           <p>
-            {catalogue.length} konu · {subjects.length} alan
+            {m.viewing}. sınıf · {m.courses.length} ders ·{" "}
+            {m.courses.reduce((a, c) => a + c.units.length, 0)} ünite
           </p>
         </div>
         <label>
@@ -332,14 +360,26 @@ export function Library({ s, m }: { s: App; m: Shelf }) {
           />
         </label>
       </div>
-      <div className="filters">
-        {["Tümü", ...subjects].map((name, i) => (
+      <div className="filters gradeFilters" role="group" aria-label="Sınıf">
+        {grades.map((g) => (
           <button
-            key={name}
-            aria-pressed={m.filter === i - 1}
-            onClick={() => m.setFilter(i - 1)}
+            key={g}
+            aria-pressed={m.viewing === g}
+            onClick={() => m.browse(g)}
           >
-            {name}
+            {g}. sınıf
+            {m.grade === g ? " · Benim" : ""}
+          </button>
+        ))}
+      </div>
+      <div className="filters" role="group" aria-label="Ders">
+        {[-1, ...m.gradeSubjects].map((i) => (
+          <button
+            key={i}
+            aria-pressed={m.filter === i}
+            onClick={() => m.setFilter(i)}
+          >
+            {i < 0 ? "Tüm dersler" : subjects[i]}
           </button>
         ))}
         <button aria-pressed={m.saved} onClick={() => m.toggle(!m.saved)}>
@@ -347,55 +387,87 @@ export function Library({ s, m }: { s: App; m: Shelf }) {
           Kaydettiklerim
         </button>
       </div>
-      <div className="libraryGrid">
-        {m.matches.map((item) => {
-          const pinned = s.practice.bookmarks.includes(item.id),
-            score = m.finished[item.id];
-          const length = item.length;
-          return (
-            <article
-              key={item.id}
-              style={
-                {
-                  "--tone": swatches[item.subject][1],
-                  "--soft": swatches[item.subject][0],
-                } as React.CSSProperties
-              }
-            >
-              <button className="topicCard" onClick={() => m.open(item.id)}>
-                <small>
-                  <GraduationCap />
-                  {subjects[item.subject]}
-                </small>
-                <strong>
-                  {item.core >= 0
-                    ? studyLesson(item.core, s.reader).title
-                    : item.title}
-                </strong>
-                <span>
-                  <Clock3 />
-                  {item.minutes} dk ·{" "}
-                  {score === undefined
-                    ? (s.practice.drafts[item.id] ?? s.answers[item.id])?.length
-                      ? "Devam et"
-                      : length + " soru"
-                    : score + "/" + length + " doğru"}
-                  <ArrowRight />
-                </span>
-              </button>
-              <button
-                className="bookmark"
-                aria-label={item.title + " kaydet"}
-                aria-pressed={pinned}
-                onClick={() => m.bookmark(item.id)}
-              >
-                <Bookmark fill={pinned ? "currentColor" : "none"} />
-              </button>
-            </article>
-          );
-        })}
-      </div>
-      {!m.matches.length && (
+      {m.sections.map((course) => (
+        <section className="courseBlock" key={course.subject}>
+          <h2
+            style={
+              {
+                "--tone": swatches[course.subject][1],
+                "--soft": swatches[course.subject][0],
+              } as React.CSSProperties
+            }
+          >
+            <GraduationCap />
+            {subjects[course.subject]}
+          </h2>
+          {course.units.map((unit, n) => (
+            <div className="unitBlock" key={unit.id}>
+              <h3>
+                <span>Ünite {n + 1}</span>
+                {unit.title}
+                {!unit.items.length && <em>Yakında</em>}
+              </h3>
+              {unit.items.length > 0 && (
+                <div className="libraryGrid">
+                  {unit.items.map((item) => {
+                    const pinned = s.practice.bookmarks.includes(item.id),
+                      score = m.finished[item.id];
+                    const length = item.length;
+                    return (
+                      <article
+                        key={item.id}
+                        style={
+                          {
+                            "--tone": swatches[item.subject][1],
+                            "--soft": swatches[item.subject][0],
+                          } as React.CSSProperties
+                        }
+                      >
+                        <button
+                          className="topicCard"
+                          onClick={() => m.open(item.id)}
+                        >
+                          <small>
+                            <GraduationCap />
+                            {subjects[item.subject]}
+                          </small>
+                          <strong>
+                            {item.core >= 0
+                              ? studyLesson(item.core, s.reader).title
+                              : item.title}
+                          </strong>
+                          <span>
+                            <Clock3 />
+                            {item.minutes} dk ·{" "}
+                            {score === undefined
+                              ? (
+                                  s.practice.drafts[item.id] ??
+                                  s.answers[item.id]
+                                )?.length
+                                ? "Devam et"
+                                : length + " soru"
+                              : score + "/" + length + " doğru"}
+                            <ArrowRight />
+                          </span>
+                        </button>
+                        <button
+                          className="bookmark"
+                          aria-label={item.title + " kaydet"}
+                          aria-pressed={pinned}
+                          onClick={() => m.bookmark(item.id)}
+                        >
+                          <Bookmark fill={pinned ? "currentColor" : "none"} />
+                        </button>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ))}
+        </section>
+      ))}
+      {!m.sections.length && (
         <div className="overviewStats">
           <h2>{m.saved ? "Bu seçimde kayıtlı konu yok" : "Konu bulunamadı"}</h2>
           <button onClick={m.reset}>Tüm konuları göster</button>
@@ -403,9 +475,90 @@ export function Library({ s, m }: { s: App; m: Shelf }) {
       )}
       <p className="storageNote">
         Yer imiyle konuları kaydedebilirsin. Ek konuların sonuçları bu cihazda
-        tutulur.
+        tutulur. “Yakında” yazan ünitelerin içerikleri hazırlanıyor.
       </p>
     </section>
+  );
+}
+export function GradePicker({
+  current,
+  choose,
+  cancel,
+}: {
+  current?: number;
+  choose: (n: number) => void;
+  cancel?: () => void;
+}) {
+  return (
+    <section className="gradePicker" aria-labelledby="grade-title">
+      <h2 id="grade-title">Kaçıncı sınıftasın?</h2>
+      <p>Derslerini ve konularını sınıfına göre gösterelim.</p>
+      <div className="filters">
+        {grades.map((g) => (
+          <button
+            key={g}
+            aria-pressed={current === g}
+            onClick={() => choose(g)}
+          >
+            {g}. sınıf
+          </button>
+        ))}
+        {cancel && <button onClick={cancel}>Vazgeç</button>}
+      </div>
+    </section>
+  );
+}
+export function CourseCards({
+  s,
+  shelf,
+  change,
+}: {
+  s: App;
+  shelf: Shelf;
+  change: () => void;
+}) {
+  return (
+    <>
+      <div className="pickHeading">
+        <h2>{shelf.viewing}. sınıf derslerim</h2>
+        <button onClick={change}>
+          {shelf.fromProfile ? "Profilde değiştir" : "Sınıfı değiştir"}
+          <ArrowRight />
+        </button>
+      </div>
+      <div className="pickGrid courseGrid">
+        {shelf.courses.map((c) => {
+          const items = c.units.flatMap((u) => u.items);
+          const done = items.filter(
+            (t) => shelf.finished[t.id] !== undefined,
+          ).length;
+          return (
+            <button
+              key={c.subject}
+              onClick={() => {
+                shelf.openCourse(c.subject);
+                s.go("library");
+              }}
+            >
+              <span
+                style={{
+                  background: swatches[c.subject][0],
+                  color: swatches[c.subject][1],
+                }}
+              >
+                {subjects[c.subject]}
+              </span>
+              <strong>{c.units.length} ünite</strong>
+              <small>
+                {items.length
+                  ? done + " / " + items.length + " konu tamamlandı"
+                  : "İçerikler yakında"}
+              </small>
+            </button>
+          );
+        })}
+      </div>
+    </>
   );
 }
 function Stage({

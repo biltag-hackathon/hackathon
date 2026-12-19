@@ -36,6 +36,7 @@ import { games, palette, puzzle, rounds } from "@esitai/shared/src/games";
 import { useGames } from "@esitai/shared/src/use-games";
 import { LabBoundary } from "@esitai/shared/src/lab-boundary";
 import { BannerFill } from "./surface";
+import { grades } from "@esitai/shared/src/curriculum";
 
 const gl = !!requireOptionalNativeModule("ExpoGL");
 type Shelf = ReturnType<typeof useLibrary>;
@@ -118,7 +119,11 @@ export function Overview({
   const { font, title, button } = style(r);
   const { width, fontScale } = useWindowDimensions();
   const { nextIndex, done } = view(s),
-    o = learningOverview(s.practice, s.scores, nextIndex, prefs);
+    o = learningOverview(s.practice, s.scores, nextIndex, prefs, shelf.grade);
+  const scoped = shelf.grade !== undefined && o.gradeTotal > 0;
+  const tally = scoped
+    ? o.inGrade + " / " + o.gradeTotal + " konu"
+    : o.count + " / " + catalogue.length + " konu";
   const isNew = !o.next && !done && !s.practice.recent;
   const l = studyLesson(Math.max(0, nextIndex), r, prefs);
   const illustration = !r.lite && !r.focus && !r.large && fontScale <= 1.15;
@@ -128,10 +133,13 @@ export function Overview({
       <View style={c.box}>
         {title(teacher ? "Önizleme özeti" : "Çalışma özeti")}
         <Text style={font(16, true, pine)}>
-          {o.count} / {catalogue.length} konu · %{o.percentage}
+          {tally} · %{scoped ? o.gradePercentage : o.percentage}
         </Text>
-        {subjects.map((name, i) => {
-          const list = catalogue.filter((t) => t.subject === i);
+        {shelf.courses.map(({ subject: i }) => {
+          const name = subjects[i];
+          const list = catalogue.filter(
+            (t) => t.subject === i && t.level === shelf.viewing,
+          );
           return (
             <View key={name} style={c.row}>
               <Text style={[font(15), { flex: 1 }]}>{name}</Text>
@@ -185,6 +193,7 @@ export function Overview({
           ]}
         >
           {o.next ? subjects[o.next.subject] : "Matematik"} ·{" "}
+          {o.next ? o.next.level + ". sınıf · " : ""}
           {o.next?.minutes ?? l.minutes} dk ·{" "}
           {o.next?.questions.length ?? l.questions.length} soru
         </Text>
@@ -236,9 +245,7 @@ export function Overview({
         <Text style={font(19, true)}>
           {teacher ? "Öğretim araçları" : "Keşfet"}
         </Text>
-        <Text style={font(13, true, pine)}>
-          {o.count} / {catalogue.length} konu
-        </Text>
+        <Text style={font(13, true, pine)}>{tally}</Text>
       </View>
       <View
         style={[
@@ -397,13 +404,27 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
           placeholder="Konu ara"
         />
       </View>
+      <Text style={font(14, true, pine)}>
+        {m.viewing}. sınıf · {m.courses.length} ders ·{" "}
+        {m.courses.reduce((a, c) => a + c.units.length, 0)} ünite
+      </Text>
       <View style={[c.row, { flexWrap: "wrap" }]}>
-        {["Tümü", ...subjects].map((name, i) =>
+        {grades.map((g) =>
           button(
-            name,
-            () => m.setFilter(i - 1),
-            "filter-" + i,
-            m.filter === i - 1,
+            g + ". sınıf" + (m.grade === g ? " · Benim" : ""),
+            () => m.browse(g),
+            "grade-" + g,
+            m.viewing === g,
+          ),
+        )}
+      </View>
+      <View style={[c.row, { flexWrap: "wrap" }]}>
+        {[-1, ...m.gradeSubjects].map((i) =>
+          button(
+            i < 0 ? "Tüm dersler" : subjects[i],
+            () => m.setFilter(i),
+            "filter-" + (i + 1),
+            m.filter === i,
           ),
         )}
         {button(
@@ -413,28 +434,176 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
           m.saved,
         )}
       </View>
-      <Text style={font(14, true, pine)}>
-        {m.matches.length} konu · Ek sonuçlar bu cihazda tutulur
-      </Text>
-      {!m.matches.length &&
+      {!m.sections.length &&
         button("Tüm konuları göster", m.reset, "reset-search")}
-      {m.matches.map((item) => {
-        const pinned = s.practice.bookmarks.includes(item.id),
-          score = m.finished[item.id],
-          name = item.core >= 0 ? studyLesson(item.core, r).title : item.title;
+      {m.sections.map((course) => (
+        <View key={course.subject} style={{ gap: 10 }}>
+          <Text
+            accessibilityRole="header"
+            style={[
+              font(18, true, swatches[course.subject][1]),
+              {
+                backgroundColor: swatches[course.subject][0],
+                alignSelf: "flex-start",
+                paddingVertical: 5,
+                paddingHorizontal: 12,
+                borderRadius: 11,
+                overflow: "hidden",
+              },
+            ]}
+          >
+            {subjects[course.subject]}
+          </Text>
+          {course.units.map((unit, n) => (
+            <View key={unit.id} style={{ gap: 8 }}>
+              <Text accessibilityRole="header" style={font(16, true)}>
+                <Text style={font(12, true, "#52697a")}>
+                  {"ÜNİTE " + (n + 1) + "  "}
+                </Text>
+                {unit.title}
+                {!unit.items.length && (
+                  <Text style={font(13, true, "#52697a")}>{"  · Yakında"}</Text>
+                )}
+              </Text>
+              {unit.items.map((item) => {
+                const pinned = s.practice.bookmarks.includes(item.id),
+                  score = m.finished[item.id],
+                  name =
+                    item.core >= 0
+                      ? studyLesson(item.core, r).title
+                      : item.title;
+                return (
+                  <View key={item.id} style={[c.row, c.box, { padding: 12 }]}>
+                    <Pressable
+                      style={{ flex: 1, gap: 4 }}
+                      accessibilityRole="button"
+                      testID={"topic-" + item.id}
+                      onPress={() => m.open(item.id)}
+                    >
+                      <Text style={font(17, true)}>{name}</Text>
+                      <Text style={font(14)}>
+                        {item.minutes} dk ·{" "}
+                        {score === undefined
+                          ? (s.practice.drafts[item.id] ?? s.answers[item.id])
+                              ?.length
+                            ? "Devam et"
+                            : item.length + " soru"
+                          : score + "/" + item.length + " doğru"}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      style={{
+                        width: 46,
+                        height: 46,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: pinned }}
+                      accessibilityLabel={name + " kaydet"}
+                      onPress={() => m.bookmark(item.id)}
+                    >
+                      <Bookmark color={pine} fill={pinned ? pine : "none"} />
+                    </Pressable>
+                  </View>
+                );
+              })}
+            </View>
+          ))}
+        </View>
+      ))}
+      <Text style={font(13)}>
+        Ek konuların sonuçları bu cihazda tutulur. “Yakında” yazan ünitelerin
+        içerikleri hazırlanıyor.
+      </Text>
+    </>
+  );
+}
+export function GradePicker({
+  r,
+  current,
+  choose,
+  cancel,
+}: {
+  r: Reader;
+  current?: number;
+  choose: (n: number) => void;
+  cancel?: () => void;
+}) {
+  const { font, title, button } = style(r);
+  return (
+    <View style={[c.box, { backgroundColor: "#f1faf7" }]}>
+      {title("Kaçıncı sınıftasın?")}
+      <Text style={font(15)}>
+        Derslerini ve konularını sınıfına göre gösterelim.
+      </Text>
+      <View style={[c.row, { flexWrap: "wrap" }]}>
+        {grades.map((g) =>
+          button(
+            g + ". sınıf",
+            () => choose(g),
+            "pick-grade-" + g,
+            current === g,
+          ),
+        )}
+        {cancel && button("Vazgeç", cancel, "pick-grade-cancel")}
+      </View>
+    </View>
+  );
+}
+export function CourseCards({
+  s,
+  r,
+  shelf,
+  change,
+}: Props & { shelf: Shelf; change: () => void }) {
+  const { font } = style(r);
+  return (
+    <>
+      <View
+        style={[c.row, { flexWrap: "wrap", justifyContent: "space-between" }]}
+      >
+        <Text accessibilityRole="header" style={font(19, true)}>
+          {shelf.viewing}. sınıf derslerim
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          testID="change-grade"
+          style={[c.row, { minHeight: 44 }]}
+          onPress={change}
+        >
+          <Text style={font(14, true, pine)}>
+            {shelf.fromProfile ? "Profilde değiştir" : "Sınıfı değiştir"}
+          </Text>
+          <ArrowRight size={17} color={pine} />
+        </Pressable>
+      </View>
+      {shelf.courses.map((course) => {
+        const items = course.units.flatMap((u) => u.items);
+        const done = items.filter(
+          (t) => shelf.finished[t.id] !== undefined,
+        ).length;
         return (
-          <View key={item.id} style={[c.row, c.box, { padding: 12 }]}>
-            <Pressable
-              style={{ flex: 1, gap: 4 }}
-              accessibilityRole="button"
-              testID={"topic-" + item.id}
-              onPress={() => m.open(item.id)}
-            >
+          <Pressable
+            key={course.subject}
+            accessibilityRole="button"
+            testID={"course-" + course.subject}
+            style={({ pressed }) => [
+              c.box,
+              c.row,
+              { padding: 14, opacity: pressed ? 0.75 : 1 },
+            ]}
+            onPress={() => {
+              shelf.openCourse(course.subject);
+              s.go("library");
+            }}
+          >
+            <View style={{ flex: 1, gap: 4 }}>
               <Text
                 style={[
-                  font(12, true, swatches[item.subject][1]),
+                  font(13, true, swatches[course.subject][1]),
                   {
-                    backgroundColor: swatches[item.subject][0],
+                    backgroundColor: swatches[course.subject][0],
                     alignSelf: "flex-start",
                     paddingVertical: 4,
                     paddingHorizontal: 9,
@@ -443,33 +612,17 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
                   },
                 ]}
               >
-                {subjects[item.subject]}
+                {subjects[course.subject]}
               </Text>
-              <Text style={font(17, true)}>{name}</Text>
-              <Text style={font(14)}>
-                {item.minutes} dk ·{" "}
-                {score === undefined
-                  ? (s.practice.drafts[item.id] ?? s.answers[item.id])?.length
-                    ? "Devam et"
-                    : item.length + " soru"
-                  : score + "/" + item.length + " doğru"}
+              <Text style={font(16, true)}>{course.units.length} ünite</Text>
+              <Text style={font(13)}>
+                {items.length
+                  ? done + " / " + items.length + " konu tamamlandı"
+                  : "İçerikler yakında"}
               </Text>
-            </Pressable>
-            <Pressable
-              style={{
-                width: 46,
-                height: 46,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-              accessibilityRole="button"
-              accessibilityState={{ selected: pinned }}
-              accessibilityLabel={name + " kaydet"}
-              onPress={() => m.bookmark(item.id)}
-            >
-              <Bookmark color={pine} fill={pinned ? pine : "none"} />
-            </Pressable>
-          </View>
+            </View>
+            <ArrowRight size={18} color={pine} />
+          </Pressable>
         );
       })}
     </>

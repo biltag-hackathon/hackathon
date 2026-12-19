@@ -7,6 +7,11 @@ değişkenleriyle verilir:
     ESITAI_LLM_URL    örn. http://localhost:11434/v1
     ESITAI_LLM_MODEL  örn. gemma4:e4b
     ESITAI_LLM_KEY    gerekiyorsa API anahtarı
+
+Gemini (varsayılan): ESITAI_LLM_URL verilmemişse GEMINI_API_KEY ile Gemini'nin OpenAI
+uyumlu ucuna bağlanır. GEMINI_MODEL (varsayılan gemini-3.5-flash-lite) ve
+GEMINI_REASONING (varsayılan "minimal"; Gemini 3+ düşünmeyi kapatamaz) kullanılabilir.
+Ayarlar depo kökündeki .env dosyasından da okunur.
 """
 
 from __future__ import annotations
@@ -15,6 +20,30 @@ import os
 from typing import Protocol
 
 import httpx
+
+
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+
+def _env_dosyasi():
+    """Depo kökündeki .env'den GEMINI_* ayarlarını okur (gerçek ortam değişkenleri önceliklidir).
+    pytest altında okunmaz; testler ağa çıkmaz."""
+    import sys
+    from pathlib import Path
+    if "pytest" in sys.modules:
+        return
+    yol = Path(__file__).resolve().parents[3] / ".env"
+    if not yol.exists():
+        return
+    for satir in yol.read_text(encoding="utf-8").splitlines():
+        satir = satir.strip()
+        if satir and not satir.startswith("#") and "=" in satir:
+            a, d = satir.split("=", 1)
+            os.environ.setdefault(a.strip(), d.strip().strip('"').strip("'"))
+
+
+_env_dosyasi()
 
 
 class LLM(Protocol):
@@ -58,6 +87,14 @@ def ortamdan_llm() -> OpenAIUyumluLLM | None:
     """
     url = os.environ.get("ESITAI_LLM_URL")
     model = os.environ.get("ESITAI_LLM_MODEL")
+    if not url and os.environ.get("GEMINI_API_KEY"):
+        return OpenAIUyumluLLM(
+            GEMINI_URL,
+            os.environ.get("GEMINI_MODEL") or GEMINI_MODEL,
+            os.environ["GEMINI_API_KEY"],
+            zaman_asimi=float(os.environ.get("ESITAI_LLM_TIMEOUT", "60")),
+            dusunme=os.environ.get("GEMINI_REASONING", "minimal") or None,
+        )
     if not url or not model:
         return None
     return OpenAIUyumluLLM(

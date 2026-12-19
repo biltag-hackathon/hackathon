@@ -9,6 +9,8 @@ export const subjects = [
   "İngilizce",
   "Sosyal bilgiler",
   "Kodlama",
+  "Hayat bilgisi",
+  "İnkılap tarihi",
 ] as const;
 export const swatches = [
   ["#ffead1", "#944607"],
@@ -17,6 +19,8 @@ export const swatches = [
   ["#e3e8ff", "#384b9f"],
   ["#d6effe", "#205478"],
   ["#ece2ff", "#61398f"],
+  ["#fff1c2", "#765400"],
+  ["#ffe1dc", "#9b2c1f"],
 ];
 export type Challenge = {
   prompt: string;
@@ -583,6 +587,586 @@ export const topics: Topic[] = [
       "Sağdan dördüncü basamağın değeri 8.",
     ],
   ),
+  // 2. sınıf
+  lesson(
+    "g2-abc",
+    2,
+    "Alfabetik sıralama",
+    2,
+    "Alfabemizde 29 harf vardır. Sözcükleri sözlükteki gibi sıralarken ilk harflerine bakarız. İlk harfler aynıysa ikinci harfe geçeriz.",
+    "elma, armut, kiraz sözcüklerini sıralayalım: armut, elma, kiraz. A harfi E’den, E harfi de K’den önce gelir.",
+    [
+      "Alfabede B harfinden hemen sonra hangi harf gelir?",
+      "C",
+      "Ç",
+      "D",
+      "Alfabe A, B, C, Ç, D diye başlar. B’den sonra C gelir.",
+    ],
+    [
+      "Hangi sözcük alfabetik sırada en önce gelir?",
+      "ayva",
+      "kalem",
+      "top",
+      "A harfi, K ve T harflerinden önce gelir.",
+    ],
+    [
+      "‘masa’ ve ‘mavi’ sözcüklerinin ilk iki harfi aynı. Hangisi önce gelir?",
+      "masa",
+      "mavi",
+      "İkisi aynı sırada",
+      "Üçüncü harflere bakarız: s ve v. Alfabede S, V’den önce gelir.",
+    ],
+  ),
+  lesson(
+    "g2-synonym",
+    2,
+    "Eş ve zıt anlamlı sözcükler",
+    2,
+    "Yazılışı farklı, anlamı aynı sözcüklere eş anlamlı denir: okul ve mektep. Anlamca birbirinin karşıtı olan sözcüklere zıt anlamlı denir: uzun ve kısa.",
+    "‘Ece bugün çok sevinçliydi.’ cümlesindeki ‘sevinçli’ sözcüğünün zıt anlamlısı ‘üzgün’dür.",
+    [
+      "‘Cevap’ sözcüğünün eş anlamlısı hangisidir?",
+      "yanıt",
+      "soru",
+      "sözcük",
+      "Cevap ve yanıt aynı anlama gelir.",
+    ],
+    [
+      "‘Sıcak’ sözcüğünün zıt anlamlısı hangisidir?",
+      "soğuk",
+      "ılık",
+      "yakın",
+      "Sıcak ve soğuk birbirinin karşıtıdır. Ilık ikisinin arasıdır.",
+    ],
+    [
+      "Hangi ikili eş anlamlıdır?",
+      "kırmızı – al",
+      "büyük – küçük",
+      "gece – gündüz",
+      "Al, kırmızı demektir. Diğer ikililer zıt anlamlıdır.",
+    ],
+  ),
+  lesson(
+    "g2-punct",
+    2,
+    "Nokta, soru ve ünlem",
+    2,
+    "Cümleler büyük harfle başlar. Bilgi veren cümlenin sonuna nokta (.), soru soran cümlenin sonuna soru işareti (?), sevinç, korku ya da şaşkınlık anlatan cümlenin sonuna ünlem (!) koyarız.",
+    "Bugün hava güneşli. Parka gidelim mi? Ne güzel bir gün!",
+    [
+      "‘Okula ne zaman gideceğiz’ cümlesinin sonuna hangi işaret gelir?",
+      "?",
+      ".",
+      "!",
+      "Bu cümle bir soru soruyor. Sonuna soru işareti koyarız.",
+    ],
+    [
+      "‘Eyvah, sütüm döküldü’ cümlesinin sonuna hangi işaret gelir?",
+      "!",
+      "?",
+      ".",
+      "Cümle şaşkınlık ve üzüntü anlatıyor. Sonuna ünlem koyarız.",
+    ],
+    [
+      "Hangi cümle doğru yazılmıştır?",
+      "Kedim bahçede uyuyor.",
+      "kedim bahçede uyuyor.",
+      "Kedim bahçede uyuyor?",
+      "Cümle büyük harfle başlar. Bilgi veren cümle noktayla biter.",
+    ],
+  ),
+  lesson(
+    "g2-reading",
+    2,
+    "Okuduğunu anlama",
+    2,
+    "Bir metni anlamak için ‘Kim? Ne yaptı? Nerede? Ne zaman? Neden?’ sorularını sorarız. Yanıtları metnin içinde ararız.",
+    "‘Ece sabah erken bahçeye çıktı. Hava çok sıcak olduğu için kuşlara su koydu.’ Kim? Ece. Ne yaptı? Kuşlara su koydu. Neden? Hava sıcaktı.",
+    [
+      "‘Ali cumartesi günü dedesiyle balık tutmaya gitti.’ Ali kiminle gitti?",
+      "Dedesiyle",
+      "Babasıyla",
+      "Arkadaşıyla",
+      "Metinde ‘dedesiyle’ yazıyor.",
+    ],
+    [
+      "‘Zeynep yağmur yağdığı için şemsiyesini aldı.’ Zeynep şemsiyesini neden aldı?",
+      "Yağmur yağdığı için",
+      "Hava güneşli olduğu için",
+      "Okul kapalı olduğu için",
+      "Neden sorusunun yanıtı ‘için’ sözcüğünden önce yazıyor.",
+    ],
+    [
+      "‘Akşam olunca kuşlar yuvalarına döndü.’ Kuşlar ne zaman yuvalarına döndü?",
+      "Akşam olunca",
+      "Sabah erkenden",
+      "Öğle vakti",
+      "Ne zaman sorusunun yanıtı ‘akşam olunca’dır.",
+    ],
+  ),
+  lesson(
+    "g2-hundred",
+    0,
+    "100’e kadar sayılar",
+    2,
+    "İki basamaklı sayılarda soldaki basamak onlar, sağdaki basamak birler basamağıdır. 47 sayısında 4 onluk ve 7 birlik vardır.",
+    "4 deste kalem ve 7 tek kalem: 40 + 7 = 47 kalem.",
+    [
+      "63 sayısında kaç onluk vardır?",
+      "6",
+      "3",
+      "9",
+      "Onlar basamağındaki rakam 6’dır. Yani 6 onluk vardır.",
+    ],
+    [
+      "5 onluk ve 8 birlik hangi sayıyı oluşturur?",
+      "58",
+      "85",
+      "13",
+      "50 + 8 = 58.",
+    ],
+    [
+      "Hangi sayı 70’ten büyük, 80’den küçüktür?",
+      "74",
+      "68",
+      "81",
+      "74, 70 ile 80 arasındadır.",
+    ],
+  ),
+  lesson(
+    "g2-skip",
+    0,
+    "Ritmik sayma",
+    2,
+    "Ritmik saymada sayılar eşit adımlarla artar ya da azalır. İkişer, beşer, onar sayabiliriz.",
+    "Beşer ileri sayalım: 5, 10, 15, 20, 25…",
+    [
+      "2, 4, 6, 8, … Sıradaki sayı hangisidir?",
+      "10",
+      "9",
+      "12",
+      "Sayılar ikişer artıyor. 8 + 2 = 10.",
+    ],
+    [
+      "Onar sayarken 30’dan sonra hangi sayı gelir?",
+      "40",
+      "31",
+      "50",
+      "30 + 10 = 40.",
+    ],
+    [
+      "50, 45, 40, … Beşer geri sayıyoruz. Sıradaki sayı hangisidir?",
+      "35",
+      "30",
+      "39",
+      "40 − 5 = 35.",
+    ],
+  ),
+  lesson(
+    "g2-add",
+    0,
+    "Eldeli toplama",
+    2,
+    "Toplarken önce birlikleri toplarız. Birliklerin toplamı 10 ya da daha fazlaysa 1 onluğu onlar basamağına elde olarak aktarırız.",
+    "38 + 25: 8 + 5 = 13. 3’ü yazarız, 1 onluğu aktarırız. 3 + 2 + 1 = 6. Sonuç 63.",
+    [
+      "27 + 15 kaçtır?",
+      "42",
+      "32",
+      "312",
+      "7 + 5 = 12. 2’yi yaz, 1 elde. 2 + 1 + 1 = 4. Sonuç 42.",
+    ],
+    [
+      "Elif’in 34 bilyesi vardı. 18 bilye daha aldı. Kaç bilyesi oldu?",
+      "52",
+      "42",
+      "16",
+      "4 + 8 = 12. 2’yi yaz, 1 elde. 3 + 1 + 1 = 5. Sonuç 52.",
+    ],
+    [
+      "46 + 46 kaçtır?",
+      "92",
+      "82",
+      "812",
+      "6 + 6 = 12. 2’yi yaz, 1 elde. 4 + 4 + 1 = 9. Sonuç 92.",
+    ],
+  ),
+  lesson(
+    "g2-sub",
+    0,
+    "Onluk bozarak çıkarma",
+    2,
+    "Birler basamağındaki sayı yetmiyorsa onlar basamağından 1 onluğu bozar, 10 birlik olarak birler basamağına ekleriz.",
+    "52 − 17: 2’den 7 çıkmaz. 1 onluğu bozarız: 12 − 7 = 5. Kalan 4 onluktan 1 onluk çıkarırız: 3. Sonuç 35.",
+    [
+      "41 − 16 kaçtır?",
+      "25",
+      "35",
+      "27",
+      "11 − 6 = 5. Kalan 3 onluktan 1 onluk çıkar: 2. Sonuç 25.",
+    ],
+    [
+      "Sınıfta 30 öğrenci var. 12’si teneffüse çıktı. Sınıfta kaç öğrenci kaldı?",
+      "18",
+      "22",
+      "42",
+      "30 − 12 = 18.",
+    ],
+    [
+      "Hangi işlemde onluk bozmak gerekir?",
+      "63 − 28",
+      "65 − 23",
+      "48 − 16",
+      "3’ten 8 çıkmaz. Diğer işlemlerde birlikler yeterlidir.",
+    ],
+  ),
+  lesson(
+    "g2-times",
+    0,
+    "Çarpma: tekrarlı toplama",
+    2,
+    "Aynı sayıyı tekrar tekrar topladığımızda çarpma işlemini kullanabiliriz. 3 + 3 + 3 + 3 = 4 × 3 = 12.",
+    "Her tabakta 2 elma var. 5 tabakta 2 + 2 + 2 + 2 + 2 = 5 × 2 = 10 elma olur.",
+    [
+      "4 + 4 + 4 toplamı hangi çarpma işlemine eşittir?",
+      "3 × 4",
+      "4 × 4",
+      "3 + 4",
+      "4 sayısı 3 kez toplanmış. Bu 3 × 4 demektir.",
+    ],
+    [
+      "Bir bisikletin 2 tekerleği var. 4 bisikletin kaç tekerleği vardır?",
+      "8",
+      "6",
+      "42",
+      "2 + 2 + 2 + 2 = 4 × 2 = 8.",
+    ],
+    ["5 × 3 kaçtır?", "15", "8", "53", "5 kez 3: 3 + 3 + 3 + 3 + 3 = 15."],
+  ),
+  lesson(
+    "g2-shapes",
+    0,
+    "Geometrik şekiller",
+    2,
+    "Üçgenin 3 kenarı ve 3 köşesi vardır. Karenin ve dikdörtgenin 4 kenarı ve 4 köşesi vardır. Karenin bütün kenarları eşittir. Çemberin köşesi yoktur.",
+    "Pencereler çoğunlukla dikdörtgen, duvar saatinin çevresi çember biçimindedir.",
+    [
+      "Hangi şeklin 3 kenarı vardır?",
+      "Üçgen",
+      "Kare",
+      "Çember",
+      "Üçgen adını üç kenarından alır.",
+    ],
+    [
+      "Bir karenin kaç köşesi vardır?",
+      "4",
+      "3",
+      "5",
+      "Karenin 4 kenarı ve 4 köşesi vardır.",
+    ],
+    [
+      "Hangi şeklin köşesi yoktur?",
+      "Çember",
+      "Dikdörtgen",
+      "Üçgen",
+      "Çember kapalı ve eğri bir çizgidir. Köşesi yoktur.",
+    ],
+  ),
+  lesson(
+    "g2-money",
+    0,
+    "Paralarımız",
+    2,
+    "Paramızın birimi Türk lirasıdır. 1 lira 100 kuruştur. Para üstünü bulmak için verdiğimiz paradan ürünün fiyatını çıkarırız.",
+    "15 liralık kitap için 20 lira verirsek 20 − 15 = 5 lira para üstü alırız.",
+    ["1 lira kaç kuruştur?", "100", "10", "50", "1 Türk lirası 100 kuruştur."],
+    [
+      "10 liralık defter için 50 lira verdin. Ne kadar para üstü alırsın?",
+      "40 lira",
+      "60 lira",
+      "50 lira",
+      "50 − 10 = 40.",
+    ],
+    [
+      "İki tane 5 lira kaç lira eder?",
+      "10 lira",
+      "55 lira",
+      "25 lira",
+      "5 + 5 = 10.",
+    ],
+  ),
+  lesson(
+    "g2-clock",
+    0,
+    "Saati okuyalım",
+    2,
+    "Saatteki kısa ok akreptir ve saati gösterir. Uzun ok yelkovandır ve dakikayı gösterir. Yelkovan 12’deyse saat tamdır, 6’daysa buçuktur.",
+    "Akrep 3’te, yelkovan 12’de ise saat üçtür. Akrep 3 ile 4 arasında, yelkovan 6’da ise saat üç buçuktur.",
+    [
+      "Yelkovan 12’de, akrep 8’de. Saat kaçtır?",
+      "Sekiz",
+      "On iki",
+      "Sekiz buçuk",
+      "Yelkovan 12’deyse saat tamdır. Akrep 8’i gösteriyor.",
+    ],
+    [
+      "Yelkovan 6’yı gösteriyorsa saat…",
+      "buçuktur",
+      "tamdır",
+      "çeyrek geçiyordur",
+      "Yelkovan 6’dayken yarım saat geçmiştir.",
+    ],
+    ["1 saat kaç dakikadır?", "60", "100", "30", "1 saat 60 dakikadır."],
+  ),
+  lesson(
+    "g2-school",
+    6,
+    "Okulda kurallar",
+    2,
+    "Okulda herkesin rahat ve güvende olması için kurallar vardır. Söz almak için parmak kaldırır, sırayla konuşur, okul eşyalarını özenle kullanırız.",
+    "Kütüphanede sessiz oluruz. Böylece arkadaşlarımız dikkatle okuyabilir.",
+    [
+      "Derste söz almak istiyorsan ne yaparsın?",
+      "Parmak kaldırırım",
+      "Yüksek sesle bağırırım",
+      "Arkadaşımın sözünü keserim",
+      "Parmak kaldırıp sıramızı bekleriz.",
+    ],
+    [
+      "Koridorda nasıl yürümeliyiz?",
+      "Sakin ve sağdan",
+      "Koşarak",
+      "Arkadaşlarımızı iterek",
+      "Sakin yürümek kazaları önler.",
+    ],
+    [
+      "Kütüphaneden aldığın kitabı ne yaparsın?",
+      "Zamanında ve temiz geri veririm",
+      "Sayfalarını keserim",
+      "Hiç geri getirmem",
+      "Kitabı başka arkadaşlarımız da okuyacak.",
+    ],
+  ),
+  lesson(
+    "g2-food",
+    6,
+    "Sağlıklı beslenme",
+    2,
+    "Sağlıklı büyümek için farklı besinlerden yeterince yemeliyiz. Kahvaltı günün önemli öğünüdür. Bol su içer, şekerli yiyecekleri az tüketiriz.",
+    "Peynir, yumurta, domates ve tam buğday ekmeğiyle yapılan kahvaltı bizi öğlene kadar enerjik tutar.",
+    [
+      "Hangisi daha sağlıklı bir ara öğündür?",
+      "Elma ve ceviz",
+      "Gazlı içecek",
+      "Şekerleme",
+      "Meyve ve kuruyemiş vücudumuza gereken besinleri verir.",
+    ],
+    [
+      "Yemekten önce ne yapmalıyız?",
+      "Ellerimizi sabunla yıkarız",
+      "Oyun oynarız",
+      "Televizyonu açarız",
+      "Sabunla yıkamak ellerimizdeki mikropları temizler.",
+    ],
+    [
+      "Susadığımızda en iyi içecek hangisidir?",
+      "Su",
+      "Kola",
+      "Şekerli şerbet",
+      "Su vücudumuz için en sağlıklı içecektir.",
+    ],
+  ),
+  lesson(
+    "g2-traffic",
+    6,
+    "Trafikte güvenlik",
+    2,
+    "Karşıdan karşıya yaya geçidinden ve yayalar için yeşil ışık yanınca geçeriz. Önce sola, sonra sağa, sonra yeniden sola bakarız. Araçta emniyet kemerimizi takarız.",
+    "Trafik ışığında kırmızı ‘dur’, sarı ‘hazırlan’, yeşil ‘geç’ demektir.",
+    [
+      "Yayalar için kırmızı ışık ne demektir?",
+      "Dur",
+      "Geç",
+      "Koş",
+      "Kırmızı ışıkta beklemeliyiz.",
+    ],
+    [
+      "Karşıdan karşıya nereden geçmeliyiz?",
+      "Yaya geçidinden",
+      "İki araç arasından",
+      "Virajdan",
+      "Yaya geçidi yayalar için ayrılmış güvenli yerdir.",
+    ],
+    [
+      "Otomobile bindiğimizde ilk ne yaparız?",
+      "Emniyet kemerini takarız",
+      "Camdan sarkarız",
+      "Sürücüyle şakalaşırız",
+      "Emniyet kemeri bizi kazalarda korur.",
+    ],
+  ),
+  lesson(
+    "g2-holidays",
+    6,
+    "Millî bayramlarımız",
+    2,
+    "Millî bayramlarda ülkemizin önemli günlerini kutlarız. 23 Nisan Ulusal Egemenlik ve Çocuk Bayramı, 19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı, 30 Ağustos Zafer Bayramı, 29 Ekim Cumhuriyet Bayramı’dır.",
+    "23 Nisan 1920’de Türkiye Büyük Millet Meclisi açıldı. Atatürk bu bayramı çocuklara armağan etti.",
+    [
+      "Atatürk’ün çocuklara armağan ettiği bayram hangisidir?",
+      "23 Nisan",
+      "30 Ağustos",
+      "29 Ekim",
+      "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı’dır.",
+    ],
+    [
+      "Cumhuriyet Bayramı hangi gün kutlanır?",
+      "29 Ekim",
+      "19 Mayıs",
+      "23 Nisan",
+      "Cumhuriyet 29 Ekim 1923’te ilan edildi.",
+    ],
+    [
+      "19 Mayıs hangi bayramdır?",
+      "Atatürk’ü Anma, Gençlik ve Spor Bayramı",
+      "Zafer Bayramı",
+      "Cumhuriyet Bayramı",
+      "19 Mayıs gençlere armağan edilen bayramdır.",
+    ],
+  ),
+  lesson(
+    "g2-nature",
+    6,
+    "Doğayı koruyalım",
+    2,
+    "Doğayı korumak için suyu ve elektriği tasarruflu kullanır, atıkları ayırırız. Kâğıt, plastik, cam ve metal geri dönüştürülerek yeniden kullanılabilir.",
+    "Boş su şişesini plastik atık kutusuna atarsak yeni bir ürüne dönüşebilir.",
+    [
+      "Dişlerimizi fırçalarken musluğu ne yaparız?",
+      "Kapatırız",
+      "Açık bırakırız",
+      "Sonuna kadar açarız",
+      "Musluğu kapatmak suyu boşa harcamamızı önler.",
+    ],
+    [
+      "Eski gazeteyi hangi kutuya atarız?",
+      "Kâğıt atık kutusuna",
+      "Cam atık kutusuna",
+      "Pil toplama kutusuna",
+      "Gazete kâğıttır. Kâğıt geri dönüştürülebilir.",
+    ],
+    [
+      "Odadan çıkarken ne yapmalıyız?",
+      "Işığı kapatırız",
+      "Işığı açık bırakırız",
+      "Televizyonu açarız",
+      "Boşa yanan lamba elektrik harcar.",
+    ],
+  ),
+  lesson(
+    "g2-hello",
+    3,
+    "Selamlaşma",
+    2,
+    "İngilizcede selam vermek için ‘Hello!’ ya da ‘Hi!’ deriz. Vedalaşırken ‘Goodbye!’ ya da ‘Bye!’ deriz. Adımızı söylerken ‘I am Ayşe.’ deriz.",
+    "— Hello! I am Can. — Hi, Can! I am Elif.",
+    [
+      "‘Goodbye!’ ne anlama gelir?",
+      "Hoşça kal!",
+      "Merhaba!",
+      "Teşekkürler!",
+      "Goodbye vedalaşırken söylenir.",
+    ],
+    [
+      "Tanışırken adını nasıl söylersin?",
+      "I am Deniz.",
+      "Goodbye, Deniz.",
+      "Thank you, Deniz.",
+      "‘I am’ ‘ben …’ demektir.",
+    ],
+    [
+      "‘Merhaba!’ demek için hangisini kullanırız?",
+      "Hello!",
+      "Bye!",
+      "Sorry!",
+      "Hello, merhaba demektir.",
+    ],
+  ),
+  lesson(
+    "g2-numbers",
+    3,
+    "Sayılar (1–10)",
+    2,
+    "one 1, two 2, three 3, four 4, five 5, six 6, seven 7, eight 8, nine 9, ten 10.",
+    "I have two hands and ten fingers. (İki elim ve on parmağım var.)",
+    ["‘Three’ hangi sayıdır?", "3", "2", "8", "Three üç demektir."],
+    [
+      "7 sayısı İngilizcede nasıl söylenir?",
+      "seven",
+      "six",
+      "nine",
+      "Seven yedi demektir.",
+    ],
+    [
+      "two + three = ?",
+      "five",
+      "four",
+      "ten",
+      "2 + 3 = 5. Beş İngilizcede five’dır.",
+    ],
+  ),
+  lesson(
+    "g2-colours",
+    3,
+    "Renkler",
+    2,
+    "red kırmızı, blue mavi, yellow sarı, green yeşil, orange turuncu, pink pembe, white beyaz, black siyah.",
+    "The sun is yellow. The sky is blue. (Güneş sarı. Gökyüzü mavi.)",
+    [
+      "‘Green’ hangi renktir?",
+      "Yeşil",
+      "Kırmızı",
+      "Mor",
+      "Green yeşil demektir.",
+    ],
+    [
+      "Olgun domates genellikle hangi renktir?",
+      "red",
+      "blue",
+      "black",
+      "Olgun domates kırmızıdır. Kırmızı İngilizcede red’dir.",
+    ],
+    [
+      "‘Beyaz’ İngilizcede nasıl söylenir?",
+      "white",
+      "yellow",
+      "pink",
+      "White beyaz demektir.",
+    ],
+  ),
+  lesson(
+    "g2-animals",
+    3,
+    "Hayvanlar",
+    2,
+    "cat kedi, dog köpek, bird kuş, fish balık, rabbit tavşan, cow inek, duck ördek.",
+    "A fish can swim. A bird can fly. (Balık yüzebilir. Kuş uçabilir.)",
+    ["‘Cat’ hangi hayvandır?", "Kedi", "Köpek", "Kuş", "Cat kedi demektir."],
+    [
+      "Hangi hayvan uçabilir?",
+      "bird",
+      "fish",
+      "cow",
+      "Bird kuş demektir. Kuşlar uçabilir.",
+    ],
+    [
+      "‘Tavşan’ İngilizcede nasıl söylenir?",
+      "rabbit",
+      "duck",
+      "dog",
+      "Rabbit tavşan demektir.",
+    ],
+  ),
 ];
 export const catalogue = [
   ...lessons.map((l, i) => ({
@@ -596,11 +1180,11 @@ export const catalogue = [
   })),
   ...topics.map((l) => ({ ...l, length: l.questions.length, core: -1 })),
 ];
-export function suggestions(prefs?: Preferences | null) {
-  const grade = prefs?.grade ?? 5;
+export function suggestions(prefs?: Preferences | null, level?: number) {
+  const grade = level ?? prefs?.grade ?? 5;
   const interests = prefs?.interests ?? [];
   const weight = (t: Topic) =>
-    Math.abs(t.level - grade) -
+    Math.abs(t.level - Math.min(grade, 8)) * 3 -
     (interests.some((i) =>
       [
         ["sports"],
@@ -609,7 +1193,9 @@ export function suggestions(prefs?: Preferences | null) {
         ["music"],
         ["nature"],
         ["tech", "games"],
-      ][t.subject].includes(i),
+        ["nature"],
+        [],
+      ][t.subject]?.includes(i),
     )
       ? 2
       : 0);
@@ -622,6 +1208,8 @@ export type Practice = {
   bookmarks: string[];
   games: Record<string, number>;
   recent?: string;
+  // Grade chosen on this device when no learning profile provides one.
+  grade?: number;
 };
 export const blankPractice = (): Practice => ({
   best: {},
@@ -656,6 +1244,14 @@ export function restorePractice(value?: Practice): Practice {
     if (Array.isArray(value?.bookmarks) && value.bookmarks.includes(t.id))
       data.bookmarks.push(t.id);
   }
+  const grade = value?.grade;
+  if (
+    grade !== undefined &&
+    Number.isInteger(grade) &&
+    grade >= 1 &&
+    grade <= 12
+  )
+    data.grade = grade;
   for (const key of ["orbit", "robot", "cubes"]) {
     const n = value?.games?.[key];
     if (n !== undefined && Number.isInteger(n) && n >= 0 && n <= 5)
@@ -684,7 +1280,9 @@ export function learningOverview(
   scores: Record<string, number>,
   nextIndex: number,
   prefs?: Preferences | null,
+  level?: number,
 ) {
+  const grade = level ?? prefs?.grade;
   const finished = { ...p.best, ...scores };
   const count = Object.keys(finished).length;
   const pending =
@@ -695,12 +1293,14 @@ export function learningOverview(
     topics.find(
       (t) => p.drafts[t.id] && p.drafts[t.id].length < t.questions.length,
     );
-  const recommendations = suggestions(prefs).filter(
+  const recommendations = suggestions(prefs, grade).filter(
     (t) => finished[t.id] === undefined,
   );
   const next =
     pending ??
-    (nextIndex < 0 || (prefs && !p.recent && count === 0)
+    (nextIndex < 0 ||
+    (grade !== undefined && Math.min(grade, 8) !== 5) ||
+    (prefs && !p.recent && count === 0)
       ? recommendations[0]
       : undefined);
   const earned = Object.values(finished).reduce((a, b) => a + b, 0);
@@ -722,6 +1322,20 @@ export function learningOverview(
     earned,
     questions,
     percentage: Math.round((100 * count) / catalogue.length),
+    // Progress within the learner's own grade.
+    ...(() => {
+      const scope = catalogue.filter(
+        (t) => grade !== undefined && t.level === Math.min(grade, 8),
+      );
+      const done = scope.filter((t) => finished[t.id] !== undefined).length;
+      return {
+        inGrade: done,
+        gradeTotal: scope.length,
+        gradePercentage: scope.length
+          ? Math.round((100 * done) / scope.length)
+          : 0,
+      };
+    })(),
     games: Object.keys(p.games).length,
   };
 }

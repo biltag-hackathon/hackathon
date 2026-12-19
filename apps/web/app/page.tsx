@@ -28,7 +28,7 @@ import { createLearningApp, lessons, view, art, mark } from "@esitai/shared";
 
 import { subjects, swatches } from "@esitai/shared/src/library";
 import { useLibrary } from "@esitai/shared/src/use-library";
-import { Overview, Library, Games } from "./studio";
+import { Overview, Library, Games, GradePicker, CourseCards } from "./studio";
 import { useBookHistory } from "@esitai/shared/src/use-books";
 
 import { Access, useStudentAccess } from "./access";
@@ -166,6 +166,9 @@ function Student({
     if (q && choice !== undefined) feedback.current?.focus();
   }, [q, choice]);
   const shelf = useLibrary(s, prefs, () => window.scrollTo(0, 0));
+  const [picking, setPicking] = useState(false);
+  // The fraction pilot belongs to 5th grade; other grades see their courses.
+  const fractions = teacher || shelf.grade === undefined || shelf.grade === 5;
   const active = screen === "access" ? "assistant" : m.active ? "home" : screen;
   const name = profile?.display_name.split(/\s+/)[0];
   const heading = home
@@ -250,11 +253,10 @@ function Student({
           <div className="studioBarTitle">
             <small>
               {teacher ? "Öğretmen" : "Öğrenci"}
-              {!teacher && prefs
-                ? " · " + prefs.grade + ". sınıf"
-                : !profile
-                  ? " · Misafir"
-                  : ""}
+              {!teacher && shelf.grade !== undefined
+                ? " · " + (prefs?.grade ?? shelf.grade) + ". sınıf"
+                : ""}
+              {!profile ? " · Misafir" : ""}
             </small>
             <strong>
               {home ? heading : (profile?.display_name ?? "Öğrenme alanım")}
@@ -372,6 +374,16 @@ function Student({
                       : "Bu cihazda"}
                 </span>
               </div>
+              {home && !teacher && (shelf.grade === undefined || picking) && (
+                <GradePicker
+                  current={shelf.grade}
+                  choose={(n) => {
+                    shelf.setGrade(n);
+                    setPicking(false);
+                  }}
+                  cancel={picking ? () => setPicking(false) : undefined}
+                />
+              )}
               {(home || progress) && (
                 <Overview
                   s={s}
@@ -384,7 +396,7 @@ function Student({
               )}
               {home || progress ? (
                 <section>
-                  {progress && (
+                  {progress && fractions && (
                     <div className="summary">
                       <div
                         className="progressDial"
@@ -446,72 +458,90 @@ function Student({
                       study={open}
                     />
                   )}
-                  <div className="heading flex justify-between items-center">
-                    <h2>
-                      {home
-                        ? teacher
-                          ? "Ders materyalleri"
-                          : "Kesirlerin dünyası"
-                        : "Ders sonuçları"}
-                    </h2>
-                    <div className="count">
-                      <span>
-                        {done} / {lessons.length} tamamlandı
-                      </span>
-                      <progress
-                        value={done}
-                        max={lessons.length}
-                        aria-label="Ders ilerlemesi"
-                      />
-                    </div>
-                  </div>
-                  <div className="cards">
-                    {lessons.map((l, i) => {
-                      const best = s.scores[l.id],
-                        answered = s.answers[l.id]?.length ?? 0;
-                      return (
-                        <button
-                          className={
-                            "card color" +
-                            i +
-                            (best !== undefined ? " finished" : "")
-                          }
-                          key={l.id}
-                          onClick={() => open(i)}
-                        >
-                          <div className="thumb">
-                            {!r.lite && !r.focus && (
-                              <img src={img(art[i])} alt="" />
-                            )}
-                            <span className="tag">DERS 0{i + 1}</span>
-                            {best !== undefined && <Check className="check" />}
-                          </div>
-                          <div className="cardbody">
-                            <h3 lang={r.language}>
-                              {studyLesson(i, r, prefs).title}
-                            </h3>
-                            <div className="flex items-center justify-between">
-                              <span className="meta">
-                                <Clock3 />
-                                {l.minutes} dk <b>·</b>{" "}
-                                {best !== undefined
-                                  ? best + "/" + l.questions.length + " doğru"
-                                  : answered
-                                    ? answered +
-                                      "/" +
-                                      l.questions.length +
-                                      " yanıtlandı"
-                                    : l.questions.length + " soru"}
-                              </span>
-                              <span className="arrow">
-                                <ArrowRight />
-                              </span>
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {home && !teacher && shelf.grade !== undefined && (
+                    <CourseCards
+                      s={s}
+                      shelf={shelf}
+                      change={() =>
+                        shelf.fromProfile ? go("profile") : setPicking(true)
+                      }
+                    />
+                  )}
+                  {fractions && (
+                    <>
+                      <div className="heading flex justify-between items-center">
+                        <h2>
+                          {home
+                            ? teacher
+                              ? "Ders materyalleri"
+                              : "Kesirlerin dünyası"
+                            : "Ders sonuçları"}
+                        </h2>
+                        <div className="count">
+                          <span>
+                            {done} / {lessons.length} tamamlandı
+                          </span>
+                          <progress
+                            value={done}
+                            max={lessons.length}
+                            aria-label="Ders ilerlemesi"
+                          />
+                        </div>
+                      </div>
+                      <div className="cards">
+                        {lessons.map((l, i) => {
+                          const best = s.scores[l.id],
+                            answered = s.answers[l.id]?.length ?? 0;
+                          return (
+                            <button
+                              className={
+                                "card color" +
+                                i +
+                                (best !== undefined ? " finished" : "")
+                              }
+                              key={l.id}
+                              onClick={() => open(i)}
+                            >
+                              <div className="thumb">
+                                {!r.lite && !r.focus && (
+                                  <img src={img(art[i])} alt="" />
+                                )}
+                                <span className="tag">DERS 0{i + 1}</span>
+                                {best !== undefined && (
+                                  <Check className="check" />
+                                )}
+                              </div>
+                              <div className="cardbody">
+                                <h3 lang={r.language}>
+                                  {studyLesson(i, r, prefs).title}
+                                </h3>
+                                <div className="flex items-center justify-between">
+                                  <span className="meta">
+                                    <Clock3 />
+                                    {l.minutes} dk <b>·</b>{" "}
+                                    {best !== undefined
+                                      ? best +
+                                        "/" +
+                                        l.questions.length +
+                                        " doğru"
+                                      : answered
+                                        ? answered +
+                                          "/" +
+                                          l.questions.length +
+                                          " yanıtlandı"
+                                        : l.questions.length + " soru"}
+                                  </span>
+                                  <span className="arrow">
+                                    <ArrowRight />
+                                  </span>
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
                   {home && !teacher && shelf.picks.length > 0 && (
                     <>
                       <div className="pickHeading">
