@@ -43,7 +43,9 @@ npm run mobile -- --localhost --port 8086
 
 ### Yapay zekâ: Gemini API
 
-Şimdilik bütün asistanlar Gemini API’yi kullanır. Gemma ince ayarı ileride geri gelebilir. `.env.example` dosyasını depo kökünde `.env` adıyla kopyalayın ve `GEMINI_API_KEY` değerini girin. `.env` Git dışındadır. Varsayılan model `gemini-3.5-flash-lite`, düşünme seviyesi `minimal`. İkisi de `GEMINI_MODEL` ve `GEMINI_REASONING` ile değiştirilebilir. Anahtarı ekledikten sonra servisleri yeniden başlatın.
+Yetişkin geliştiriciler genel asistanı, SMS ve telefon diyaloglarını sabit örneklerle sınamak için `.env.example` dosyasını `backend/.env.gemini` olarak kopyalayıp `GEMINI_API_KEY` alanını doldurabilir. Dosyayı yalnızca kullanıcı okuyabilmeli (`chmod 600 backend/.env.gemini`). `npm run gemini:demo` bu ayarları yalnızca test sürecine yükler. Üç Gemini isteği yapar ve modelin yanıtı kullanıldığında bunu her kanal için bildirir. Gerçek arama başlatmaz, SMS göndermez ve pilot listesini okumaz. Varsayılan model `gemini-3.5-flash-lite`, düşünme seviyesi `minimal`.
+
+[Google’ın kullanım şartları](https://ai.google.dev/gemini-api/terms) 18 yaş altına yönelik veya bu yaş grubunun erişmesi muhtemel uygulamalarda Gemini API kullanımına izin vermiyor. Ücretsiz hizmete kişisel veya gizli veri göndermeyin. Kök `.env` dosyasındaki veya ortak ortam değişkenlerindeki anahtarı servisler otomatik okur. Öğrencilere açık servislerde bu anahtarı tanımlamayın.
 
 | Servis | Gemini’nin yaptığı | Anahtar yoksa veya Gemini hata verirse |
 |---|---|---|
@@ -52,7 +54,7 @@ npm run mobile -- --localhost --port 8086
 | `sms-telefon-asistani` | SMS ve telefon geri bildirimleri | Yedek cevaplar |
 | `ai/rag` | Ödev soruları, özetler ve cevaplar | LLM’siz mod |
 
-Gemini’ye öğrencinin yazdığı mesaj gider. Ad, telefon numarası ve hesap kimliği gönderilmez. Testler `.env` dosyasını okumaz ve ağa çıkmaz. Gemma’ya dönmek için `ESITAI_MODEL_URL` veya `ESITAI_LLM_URL` verin.
+Model etkinse mesaj içeriği sağlayıcıya iletilir. `pytest` ile çalışan birim testleri `.env` dosyasını okumaz. Gemma’ya dönmek için `ESITAI_MODEL_URL` veya `ESITAI_LLM_URL` verin.
 
 ## Ortak ders ve kayıt modeli
 
@@ -238,7 +240,7 @@ TXT, MD, yazılan notlar, önizleme ve testler cihazda işlenir. PDF, PPTX ve DO
 
 ## Eğitim erişim asistanı
 
-Öğrenci hesabında **Asistan → SMS ve telefon** ekranını açın. İlk çevrimiçi eşitleme, hesaba ait geçmişi ve SMS kartlarını doğrulamak için gereken açık anahtarı indirir. **SMS provası → SMS’i doğrula** ile imzalı bir kartı açın. **Telefon provası** ile müsaitlik, soru, ipucu ve yanıt adımlarını deneyin. Provalar sunucuyu kullanır. Operatöre mesaj veya çağrı gitmez. İzzet’in modeli bağlanana kadar [access_reply](backend/access.py) kesirler için hazırlanmış üç konudan seviyeye göre içerik seçer.
+Öğrenci hesabında **Asistan → SMS ve telefon** ekranını açın. İlk çevrimiçi eşitleme, hesaba ait geçmişi ve SMS kartlarını doğrulamak için gereken açık anahtarı indirir. **SMS provası → SMS’i doğrula** ile imzalı bir kartı açın. **Telefon provası** ile müsaitlik, soru, ipucu ve yanıt adımlarını deneyin. Provalar sunucuyu kullanır. Operatöre mesaj veya çağrı gitmez. Model kapalıyken [access_reply](backend/access.py) kesirler için hazırlanmış üç konudan seviyeye göre içerik seçer.
 
 | Mod | Öğrencinin kullanabildikleri |
 |---|---|
@@ -437,8 +439,8 @@ Yerel Supabase, API ve web önizlemesi gerekir. Testler örnek öğrenci ve öğ
 | Kapsam | Nasıl çalıştırılır | Son yerel sonuç |
 |---|---|---|
 | Mobil ve web tip denetimi | `npm run check` | Geçti |
-| Ortak hesaplamalar ve eşitleme | `npm test` | 55 geçti |
-| FastAPI, içerik, SMS ve arama benzetimleri | `npm run test:api` | 22 geçti |
+| Ortak hesaplamalar ve eşitleme | `npm test` | 58 geçti |
+| FastAPI, içerik, SMS ve arama benzetimleri | `npm run test:api` | 34 geçti |
 | Yetki ve veri akışları | Aşağıdaki ilk döngü | 9 komut geçti |
 | Chrome, öğrenci ve öğretmen | Aşağıdaki ikinci döngü | 19 komut geçti |
 
@@ -503,3 +505,16 @@ Yerel önizleme ve Supabase açıkken [oyun ve kütüphane testi](tests/web-stud
 - [Mobil](apps/mobile/src/screens/optical.tsx) kamera, galeri ve QR yayını için yerel cihaz özelliklerini kullanır. Expo Go’da video orijinal haliyle gönderilir. Video sıkıştırma ve Android’de eş zamanlı çoklu okuma için [yerel modülü](apps/mobile/modules/esit-video) içeren EşitAI derlemesi gerekir. Expo Go’nun geliştirme sunucusuna bağlı olduğu kurulum yerine kalıcı çevrimdışı kullanım için bağımsız paket kurun.
 - EşitAI gönderici ve alıcısı EA1 biçimini kullanır. Her pakette CRC32, dosyanın tamamında SHA-256 kontrolü vardır. Bu kontroller dosya bütünlüğünü sınar. Yayın şifrelenmez. 24 kaynak paketlik gruplarda sistematik Fountain kodlaması ve ikili denklem çözümü kullanılır. [Ortak testler](packages/shared/optical.test.ts) kayıp, tekrar, sıra değişikliği ve bozuk veriyi kapsar.
 - [Çevrimdışı kamera testi](tests/web-optical.mjs) için web önizlemesi açıkken `npm run test:web-optical` çalıştırın. İki sanal kamera aynı ekrandaki pikselleri okur. Sesli bir videoyu da sınamak için `VIDEO=/dosya/video.mp4 ORIGINAL=1 npm run test:web-optical` kullanın. Fiziksel tahta ve farklı telefonlarda mesafe, parlaklık ve hız ayrıca ölçülmelidir.
+
+## Twilio ve Android SMS pilotu
+
+Telefon aramalarını Twilio Voice, SMS gönderimini ayrı Android telefonun SIM kartı üstlenir. Öğrenci normal telefon hattını kullanır. Geçit telefonu ve sunucu için internet gerekir. İlk denemede öğrenci bilgisi içermeyen bir deneme hesabı kullanın.
+
+1. Proje kökünde `npm run channels:init` çalıştırın. `backend/.env.channels` ayarları ve `~/.config/esitai/pilots.json` izin listesi yalnızca dosya sahibinin erişimine açık oluşturulur. Komut mevcut dosyaların üzerine yazmaz. Anahtarları sohbete, Git’e veya istemciye koymayın.
+2. `npm run channels:listen` yalnızca iki sağlayıcı girişini 127.0.0.1 üzerinde 8101 portunda dinler. HTTPS adresini bu porta yönlendirin. `PUBLIC_BASE_URL` alanına yol eklemeden HTTPS kök adresini yazın. Geçici adres değişirse her iki sağlayıcıyı ve bu alanı güncelleyin. Kalıcı kullanımda alt alan adıyla birlikte sürekli çalışan bir sunucu gerekir.
+3. [Twilio deneme hesabında](https://www.twilio.com/docs/usage/trials/try-out-voice) telefonunuzu doğrulayın. Sesli aramayı destekleyen Twilio numarasının gelen çağrı ayarında `POST /webhooks/voice` seçin. Yukarıdaki [Twilio alanlarını](#twilio-voice-ve-gönderim-kuyruğu) doldurun. `TWILIO_TRIAL=1` gelen aramaya izin verir, EşitAI’den dış arama ve geri arama planlamasını kapatır. Denemede her yanıtın beş saniye içinde dönmesi ve görüşmenin en fazla on yönlendirmede tamamlanması gerekir.
+4. Ayrı SIM kartlı cihaza [SMS Gateway for Android’in standart sürümünü](https://docs.sms-gate.app/installation/) kurun. [Cloud Server](https://docs.sms-gate.app/getting-started/public-cloud-server/) seçeneğini açıp **Start Service** ve **Sign Up** ile kayıt olun. [Android SMS geçidi](#android-sms-geçidi) bölümündeki alanları ve `POST /webhooks/sms` bildirimlerini ayarlayın. Gelen SMS bildirimleri bu hatta ulaşan özel mesajları da içerebilir. Kişisel hattı kullanmayın.
+5. `npm run channels:pilot` ile hat doğrulaması ve gerekli izinleri tamamlanan öğrenciyi ekleyin. Telefon görüşmesinin dört haneli PIN’i yalnızca tuzlu özet olarak saklanır. `npm run channels:check` eksikleri ve onaylı öğrenci sayılarını sağlayıcılara bağlanmadan gösterir. `npm run channels:test` imzalı istekleri, izinleri ve asistan diyaloglarını yerelde sınar.
+6. Kurulumda `ACCESS_LIVE=0` kalır. Gerçek kullanım ve ücretler onaylandığında `ACCESS_LIVE=1` yapın. Ayarları değiştirdikten sonra geçidi yeniden başlatın. Öğrenci uygulaması için 8100 portunda `npm run channels:api` kullanın. SMS yanıtı ve zamanlanmış gönderimler için ayrı süreçte `npm run channels:worker` gerekir. Durdurmak için gönderim sürecini kapatın, canlı ayarı sıfırlayın ve servisleri yeniden başlatın.
+
+`ACCESS_ASSISTANT=izzet` ayarında serbest SMS ve PIN sonrasındaki Türkçe konuşma İzzet’in diyalog kodunu kullanır. Telefon tuşlarından 1–3 seçenek, 4 ipucu, 5 tekrar içindir. İmzalı uygulama kartları kendi biçimini korur. Model ve bilgi servisi bağlanana kadar yerel soru bankası ve hazır yanıtlar kullanılır. Görüşme belleği tek geçit sürecindedir. Geçidi yeniden başlatmak devam eden dersi sonlandırır.

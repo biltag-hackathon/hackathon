@@ -67,3 +67,40 @@ for (const table of ["courses", "course_assignments", "course_topics"])
 console.log(
   "OK: ordered topics, atomic assignment, unassigned courses, late membership, roles and privacy",
 );
+
+const homework = {
+  room: classroom,
+  recipient: a.id,
+  title: "Su döngüsü",
+  body: "Bir örnek yaz.",
+};
+const personal = (who, fields = {}) =>
+  who.call("assign_student_homework", { ...homework, ...fields });
+assert.ok((await personal(other)).error);
+assert.ok((await personal(a)).error);
+assert.ok((await personal(t, { recipient: b.id })).error);
+assert.ok((await personal(t, { recipient: null })).error);
+await ok(b.join(room.code));
+const first = await ok(personal(t));
+const secondTask = await ok(personal(t, { recipient: b.id, title: "Yağmur" }));
+const [studentA, studentB, teacher] = await Promise.all([
+  list(a),
+  list(b),
+  list(t),
+]);
+for (const [user, own, hidden] of [
+  [studentA, first, secondTask],
+  [studentB, secondTask, first],
+]) {
+  assert.ok(user.courses.some((c) => c.id === lesson_id));
+  assert.equal(
+    user.courses.find((c) => c.id === own).topics[0].body,
+    homework.body,
+  );
+  assert.ok(!user.courses.some((c) => c.id === hidden));
+}
+assert.equal(
+  teacher.courses.filter((c) => [first, secondTask].includes(c.id)).length,
+  2,
+);
+console.log("OK: individual homework is scoped to each class member");

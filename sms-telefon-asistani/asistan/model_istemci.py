@@ -1,7 +1,7 @@
 """OpenAI uyumlu sohbet uç noktası istemcisi (vLLM, llama.cpp llama-server, Ollama).
 
 Ortam değişkenleri:
-  ESITAI_MODEL_URL   ör. http://localhost:8080/v1  (boşsa model kapalı: yalnızca yedek cevaplar)
+    ESITAI_MODEL_URL   ör. http://localhost:8080/v1 (boşsa Gemini anahtarı kontrol edilir)
   ESITAI_MODEL_ADI   ör. esitai-sms-ses-e4b-lora-v1
   ESITAI_MODEL_ZAMAN_ASIMI  saniye (varsayılan 15)
   ESITAI_MODEL_DUSUNME  reasoning_effort değeri (varsayılan "none"; boş bırakılırsa gönderilmez).
@@ -102,10 +102,13 @@ class OpenAIIstemci:
                 veri = json.load(y)
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
             raise ModelHatasi(str(e)) from e
-        metin = (veri["choices"][0]["message"].get("content") or "").strip()
-        if not metin:
+        try:
+            metin = veri["choices"][0]["message"]["content"]
+        except (KeyError, TypeError, IndexError) as e:
+            raise ModelHatasi("model geçerli bir cevap döndürmedi") from e
+        if not isinstance(metin, str) or not metin.strip():
             raise ModelHatasi("model boş cevap döndürdü")
-        return metin, time.time() - t0
+        return metin.strip(), time.time() - t0
 
 
 class YerelGGUF:
