@@ -1,9 +1,9 @@
 # Graph Report - hackathon  (2026-12-19)
 
 ## Corpus Check
-- 294 files · ~250,537 words
+- 294 files · ~250,579 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 27 file(s) not represented in the graph (top: .jsonl 8, (none) 7, .xml 3)
+- Unclassified: 34 file(s) not represented in the graph (top: .jsonl 15, (none) 7, .xml 3)
 
 ## Summary
 - 2654 nodes · 6310 edges · 125 communities (100 shown, 25 thin omitted)
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e7c8c761`
+- Built from commit: `5fbab5fa`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -566,7 +566,7 @@ Cohesion: 0.50
 Nodes (3): HF_HUB_DISABLE_XET, NO_PROXY, calistir.sh script
 
 ## Knowledge Gaps
-- **58 isolated node(s):** `HF_HUB_DISABLE_XET`, `NO_PROXY`, `RAG servis bağımlılıkları`, `expo/tsconfig.base`, `iOS sınıf oluşturma ve kodla katılım` (+53 more)
+- **58 isolated node(s):** `RAG servis bağımlılıkları`, `expo/tsconfig.base`, `iOS sınıf oluşturma ve kodla katılım`, `iOS ders oluşturma ve atanan konu testi`, `iOS öğrenci profili eşitleme testi` (+53 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 984 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -574,16 +574,16 @@ Nodes (3): HF_HUB_DISABLE_XET, NO_PROXY, calistir.sh script
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `bookletPDF()` connect `screens/booklets.tsx` to `KnowledgeMap`, `EsitAI-Ekip-Yol-Haritasi.md`, `materials.ts`?**
-  _High betweenness centrality (0.433) - this node is a cross-community bridge._
+  _High betweenness centrality (0.427) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `Depo` (e.g. with `varsayilan_servis()` and `ara()`) actually correct?**
   _`Depo` has 8 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `HF_HUB_DISABLE_XET`, `NO_PROXY`, `RAG servis bağımlılıkları` to the rest of the system?**
+- **What connects `RAG servis bağımlılıkları`, `expo/tsconfig.base`, `iOS sınıf oluşturma ve kodla katılım` to the rest of the system?**
   _58 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `api.py` be split into smaller, more focused modules?**
   _Cohesion score 0.10984848484848485 - nodes in this community are weakly interconnected._
 - **Why does `Manrope yazı tipi lisansı` connect `EsitAI-Ekip-Yol-Haritasi.md` to `screens/booklets.tsx`?**
-  _High betweenness centrality (0.427) - this node is a cross-community bridge._
+  _High betweenness centrality (0.426) - this node is a cross-community bridge._
 - **Should `EşitAI | Ekip yol haritası` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
 - **Why does `1.9 | Kesirler ders, soru, çözüm ve yanlış cevap örnekleri (1–8. sınıf)` connect `1.9 | Kesirler ders, soru, çözüm ve yanlış cevap örnekleri (1–8. sınıf)` to `kesir_veri_uret.py`, `EsitAI-Ekip-Yol-Haritasi.md`, `cevap_kontrol.py`?**
-  _High betweenness centrality (0.237) - this node is a cross-community bridge._
+  _High betweenness centrality (0.227) - this node is a cross-community bridge._
