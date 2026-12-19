@@ -115,19 +115,20 @@ def team_homework(owner):
                 # End only this lookup's session, leaving the app and web sessions alone.
                 with suppress(httpx.HTTPError):
                     client.post("/auth/v1/logout?scope=local")
-        titles = [
-            c["title"].removeprefix("Ödev · ").strip()
-            for c in courses
-            if c["title"].startswith("Ödev · ")
-        ]
-        if not titles:
+        tasks = [c for c in courses if c["title"].startswith("Ödev · ")]
+        if not tasks:
             return "Sınıflarında yayımlanmış bir ödev görünmüyor."
-        return (
+        titles = [c["title"].removeprefix("Ödev · ").strip() for c in tasks]
+        summary = (
             f"Sana atanmış {len(titles)} ödev görünüyor. "
             + ". ".join(titles[:3])
             + "."
             + (" Kalanları uygulamada görebilirsin." if len(titles) > 3 else "")
         )
+        topics = tasks[0].get("topics") or []
+        if topics:
+            summary += " " + topics[0]["body"].strip()
+        return summary
     except (
         HTTPException,
         httpx.HTTPError,

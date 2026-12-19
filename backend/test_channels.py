@@ -573,3 +573,36 @@ def test_origin_proof_and_voice_only_routes(tmp_path):
     assert app.post("/webhooks/voice").status_code == 403
     for path in ("/webhooks/sms", "/v1/access/sync", "/docs", "/openapi.json"):
         assert app.post(path).status_code == 404
+
+
+def test_spoken_controls_keep_quiz_and_tutor_context(monkeypatch):
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    call("pin", 2, "1234")
+    assert "şut" in call("talk", 3, speech="Bana soru sor.").text
+    assert "Tüm şut" in call("talk", 4, speech="Bir ipucu verir misin?").text
+    assert "şut" in call("talk", 5, speech="Tekrar et.").text
+    assert "dinliyorum" in call("talk", 6, speech="Soru sor!").text
+    answer = call("talk", 7, speech="Pay ve paydayı adım adım anlat.").text
+    assert "Payda" in answer
+    continuation = call("talk", 8, speech="Açıklamanın devamını anlatır mısın?").text
+    assert "Bir kesirde" in continuation
+    assert "Bir kesirde" in call("talk", 9, speech="Tekrar").text
+    assert "şut" in call("talk", 10, speech="Teste dön").text
+
+
+@pytest.mark.parametrize(
+    ("spoken", "key"),
+    [
+        ("İp ucu", "4"),
+        ("İpucu ver", "4"),
+        ("Tekrar", "5"),
+        ("Soruyu tekrar eder misin?", "5"),
+        ("Soru sor", "6"),
+        ("Soru sormak istiyorum", "6"),
+        ("Devam et", "7"),
+        ("Açıklamanın devamı", "7"),
+        ("Devamını oku", "7"),
+    ],
+)
+def test_spoken_command_aliases(spoken, key):
+    assert channels.assistant.voice_command(spoken) == key

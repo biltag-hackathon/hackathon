@@ -177,10 +177,28 @@ class Tutor:
         self.code = None
         self.last = ""
         self.rest = []
+        self.homework = []
+        self.homework_hint = ""
         self.asking = True
         self.future = None
         self.fallback = ""
         self.waits = 0
+
+    def read_homework(self, text):
+        # Keep classroom content out of the model's conversational memory.
+        assignment, _, hint = text.partition("\nİpucu\n")
+        self.homework = chunks(" ".join(assignment.split()))
+        self.homework_hint = hint.strip()
+        self.rest.clear()
+        return self.homework_page()
+
+    def homework_page(self):
+        suffix = (
+            " Devamı için devam et diyebilirsin."
+            if len(self.homework) > 1
+            else (" İstersen ipucu iste." if self.homework_hint else "")
+        )
+        return Reply(self.homework[0] + suffix)
 
     def explain(self, model, value, current, *, adult_demo=False):
         query = normalize(value)
@@ -261,5 +279,9 @@ class Tutor:
         self.last = self.rest.pop(0)
         return Reply(
             self.last
-            + (" Devamı için yediye bas." if self.rest else " Başka sorun var mı?")
+            + (
+                " Devamı için devam et diyebilirsin."
+                if self.rest
+                else " Başka sorun var mı?"
+            )
         )

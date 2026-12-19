@@ -60,6 +60,33 @@ def call_lock(sid):
     return _call_locks[hash(sid) % len(_call_locks)]
 
 
+def voice_command(value):
+    # Only map whole utterances, so a question containing a keyword stays a question.
+    command = " ".join(re.sub(r"[,;:!?.]", " ", normalize(value)).split())
+    command = re.sub(r"^(?:lutfen |rica etsem )| lutfen$", "", command)
+    if re.fullmatch(
+        r"(?:bana )?(?:bir )?ip ?ucu(?: ver| istiyorum| iste| verir misin| verebilir misin)?",
+        command,
+    ):
+        return "4"
+    if re.fullmatch(
+        r"(?:(?:soruyu|odevi|aciklamayi) )?(?:tekrar(?:la| et| eder misin|lar misin| soyle| oku| anlat)?|bir daha (?:oku|soyle|anlat|soyler misin))",
+        command,
+    ):
+        return "5"
+    if re.fullmatch(
+        r"(?:bir )?(?:soru sor(?:acagim|mak istiyorum|abilir miyim)?|sorum var|soru sorma)",
+        command,
+    ):
+        return "6"
+    if re.fullmatch(
+        r"(?:(?:aciklama|anlatim|cevap|cevab|soru)(?:nin|in|nun|un)? )?devam(?:i|ini)?(?: et| oku| anlat| dinle| dinlemek istiyorum| eder misin| anlatir misin)?",
+        command,
+    ):
+        return "7"
+    return command
+
+
 def voice_reply(pilot, sid, turn, *, adult_demo=False, homework_lookup=None):
     _, phone = engines()
     for key, session in list(phone.aramalar.items()):
@@ -75,41 +102,50 @@ def voice_reply(pilot, sid, turn, *, adult_demo=False, homework_lookup=None):
     tutor = session.tutor
     if turn.waiting:
         return tutor.resolve() if tutor.future else Reply(LISTEN)
-    command = normalize(turn.answer)
+    command = voice_command(turn.answer)
+    if command in ("7", "yedi"):
+        if tutor.homework:
+            if len(tutor.homework) == 1:
+                return Reply("Ödevin sonuna geldik. Başka neyi merak ediyorsun?")
+            tutor.homework.pop(0)
+            return tutor.homework_page()
+        return tutor.more()
+    if command in ("5", "bes") and tutor.homework:
+        return tutor.homework_page()
+    if command in ("4", "dort") and tutor.homework:
+        return Reply(tutor.homework_hint or "Bu ödev için bir ipucu eklenmemiş.")
     # Account-specific requests never enter a model prompt or the SMS queue.
     if re.search(r"\b(odev\w*|verilen gorev\w*|atanan calisma\w*)\b", command):
         if homework_lookup is not None:
-            return Reply(homework_lookup(pilot["owner"]))
-        return Reply(
+            return tutor.read_homework(homework_lookup(pilot["owner"]))
+        return tutor.read_homework(
             " ".join(session.odevler) or "Ödev kayıtlarına şu an erişemiyorum."
         )
-    if command in (
-        "6",
-        "alti",
-        "soru soracagim",
-        "sorum var",
-        "soru sormak istiyorum",
-        "bir sorum var",
-    ):
+    tutor.homework.clear()
+    tutor.homework_hint = ""
+    if command in ("6", "alti"):
         tutor.asking = True
         return Reply(LISTEN)
-    if command in ("7", "yedi", "devam", "devamini oku", "devamini anlat"):
-        return tutor.more()
-    if tutor.asking and command in ("5", "bes", "tekrar", "tekrar et", "tekrarla"):
+    if tutor.asking and command in ("5", "bes"):
         return Reply(tutor.last or LISTEN)
+    if command in ("4", "dort"):
+        if not session.soru:
+            return Reply("İpucu almak için önce ödevini sor veya teste geç.")
+        tutor.asking = False
     quiz = command in (
         "test",
         "test coz",
         "test cozelim",
         "teste don",
         "teste gec",
-        "soru sor",
         "bana soru sor",
+        "bana bir soru sor",
         "soru cozmek istiyorum",
     ) or (tutor.asking and command in ("1", "bir"))
     if quiz:
         tutor.asking = False
         tutor.code = None
+        tutor.last = ""
         tutor.rest.clear()
         answer = "tekrar et" if session.soru else "evet"
     elif tutor.asking or re.search(
@@ -150,5 +186,5 @@ def voice_reply(pilot, sid, turn, *, adult_demo=False, homework_lookup=None):
             digits = " veya ".join(filter(None, [", ".join(choices[:-1]), choices[-1]]))
             text += f" Yanıtını söyle ya da {digits} tuşla."
             if reply.karar == "basla":
-                text += " İpucu dört, tekrar beş. Soru sormak için altı."
+                text += " İpucu, tekrar veya soru sor diyebilirsin."
     return Reply(text)

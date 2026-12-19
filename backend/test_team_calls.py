@@ -318,13 +318,18 @@ def test_private_tutor_direct_question_and_delayed_answer(panel, monkeypatch):
 
     def lookup(owner):
         owners.append(owner)
-        return "Bir ödevin var."
+        return "Bir ödevin var. Paydaları karşılaştır.\n\nİpucu\nDilimlerin boyutunu düşün."
 
     monkeypatch.setattr(team_calls, "team_homework", lookup)
     result = proxy(next_url(private), SpeechResult="Bugün ödevim var mı?")
     assert (
         "Bir ödevin var" in result.text and owners == ["test"] and len(submitted) == 1
     )
+    assert "Dilimlerin" not in result.text
+    hint = proxy(next_url(result), SpeechResult="İpucu ver.")
+    assert "Dilimlerin" in hint.text
+    repeat = proxy(next_url(hint), SpeechResult="Ödevi tekrar oku.")
+    assert "Paydaları karşılaştır" in repeat.text and len(submitted) == 1
 
 
 @pytest.mark.parametrize(

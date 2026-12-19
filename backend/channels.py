@@ -542,7 +542,7 @@ def voice_turn(p, sid, step, turn, value, *, adult_demo=False, homework_lookup=N
                 text += (
                     " Ayrıntıları SMS sırasına ekledim."
                     if queued
-                    else " Devamını dinlemek için yediye bas."
+                    else " Devamını dinlemek için devam et de veya yediye bas."
                 )
             if result.waiting:
                 response = VoiceResponse()
