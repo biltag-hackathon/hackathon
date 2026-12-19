@@ -5,7 +5,10 @@
 #   ./calistir.sh deneme     # aynısı + SMS ve telefon senaryolarını uçtan uca çalıştırıp süreleri yazar
 #
 # Ayarlar (ortam değişkeni):
-#   ESITAI_MOTOR=llamacpp | vllm   llamacpp: CPU'da GGUF (varsayılan). vllm: GPU (önerilen, ~10 kat hızlı)
+#   ESITAI_MOTOR=gemini | llamacpp | vllm
+#                                  gemini: GEMINI_API_KEY (ortamda ya da kökteki .env) varsa varsayılan;
+#                                  model sunucusu açılmaz, Gemini API kullanılır.
+#                                  llamacpp: CPU'da GGUF (anahtar yoksa varsayılan). vllm: GPU (~10 kat hızlı)
 #   ESITAI_GGUF=yol.gguf           ince ayarlı GGUF (Colab çıktısı). Yoksa temel E4B Q4_K_M indirilir.
 #   ESITAI_LORA=klasor             vllm ile LoRA adaptörü (Colab'ın lora/ klasörü)
 #   ESITAI_RAG_URL=http://...      Temel'in RAG servisi (yoksa yerel soru bankası)
@@ -16,7 +19,11 @@ cd "$(dirname "$0")"
 MODELLER=${MODELLER:-./modeller}
 MODEL_PORT=${MODEL_PORT:-8080}
 PORT=${PORT:-8000}
-MOTOR=${ESITAI_MOTOR:-llamacpp}
+# Şimdilik ekip Gemini API kullanıyor; Gemma yolu ESITAI_MOTOR ile seçilebilir.
+ANAHTAR=${GEMINI_API_KEY:-}
+[ -z "$ANAHTAR" ] && [ -f ../.env ] && ANAHTAR=$(sed -n 's/^GEMINI_API_KEY=//p' ../.env | tr -d "\"' \r")
+if [ -n "$ANAHTAR" ]; then MOTOR=${ESITAI_MOTOR:-gemini}; else MOTOR=${ESITAI_MOTOR:-llamacpp}; fi
+unset ANAHTAR
 export HF_HUB_DISABLE_XET=1 NO_PROXY="${NO_PROXY:-},127.0.0.1,localhost"
 mkdir -p "$MODELLER" ciktilar
 
@@ -30,6 +37,11 @@ if [ -z "${ESITAI_WHISPER:-}" ]; then
 fi
 export ESITAI_WHISPER
 
+if [ "$MOTOR" = gemini ]; then
+  # model_istemci.py adres verilmeyince GEMINI_API_KEY ile Gemini'nin OpenAI uyumlu ucuna bağlanır.
+  unset ESITAI_MODEL_URL ESITAI_LLM_URL ESITAI_GGUF
+  echo "model: Gemini API (${GEMINI_MODEL:-gemini-3.5-flash-lite})"
+else
 # Model sunucusu (OpenAI uyumlu)
 if ! curl -s -m 2 "http://127.0.0.1:$MODEL_PORT/v1/models" >/dev/null; then
   if [ "$MOTOR" = vllm ]; then
@@ -49,6 +61,7 @@ fi
 unset ESITAI_GGUF  # asistan modeli süreç içinde değil, sunucudan kullansın
 export ESITAI_MODEL_URL="http://127.0.0.1:$MODEL_PORT/v1" ESITAI_MODEL_ADI=${ADI:-esitai} ESITAI_MODEL_ZAMAN_ASIMI=${ESITAI_MODEL_ZAMAN_ASIMI:-60}
 echo "model: $ESITAI_MODEL_URL ($ESITAI_MODEL_ADI)"
+fi
 
 if [ "${1:-}" = deneme ]; then
   python3 -m asistan.uctan_uca sms | tee ciktilar/sms_deneme.txt
