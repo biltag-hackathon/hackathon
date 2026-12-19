@@ -78,7 +78,7 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 | 2.2 | Veritabanı tasarımı | TK | Devam ediyor | Profil, puan, sınıf, üyelik, ders, konu ve atama tabloları yerel Supabase üzerinde çalışıyor. |
 | 2.3 | Yapay zekâ mimarisi | TK | Devam ediyor | İki model sunucuda çalışacak. İzzet ve Temel bellek ihtiyacını ve yanıt süresini ölçecek. |
 | 2.4 | İki asistan arasındaki iletişim | TK | Bekliyor | — |
-| 2.5 | Android SMS geçidini ve Twilio Voice deneme bağlantısını kurma | TK | Bekliyor | Ayrı Android cihaz ve SIM, SMS Gateway for Android, HTTPS webhook ve sunucuda saklanan API bilgileri. |
+| 2.5 | Android SMS geçidini ve Twilio Voice deneme bağlantısını kurma | TK | Devam ediyor | [Yerel pilot ve ayar kontrolü](README.md#twilio-ve-android-sms-pilotu) hazır. Android cihaz, SIM, Twilio hesabı ve HTTPS bağlantısının saha denemesi kaldı. |
 | 2.6 | Dosya depolama sistemi | TK | Bekliyor | — |
 | 2.7 | Güvenlik ve kişisel verilerin korunması | TK | Devam ediyor | Hesap bazlı RLS, kullanıcı kimliği doğrulamalı puan eşitleme ve rol değişikliği kontrolleri var. Canlı ortam ve ağ güvenliği açık. |
 | 2.8 | Çevrimdışı öncelikli veri katmanı, şifreli profil ayrımı ve misafir modu | TK | Devam ediyor | Misafir ve kullanıcı kayıtları IndexedDB ve SQLite içinde ayrıldı. Mobil oturum SecureStore’da. Ders verisi şifrelemesi açık. |
@@ -195,8 +195,8 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
 | 10.1 | Android SMS geçidi ile çift yönlü mesajlaşma | TK | Devam ediyor | [Geçit kurulumu](README.md#android-sms-geçidi). İmza, tekrar kontrolü, aynı SIM ve teslim bildirimi test edildi. Fiziksel SIM denemesi kaldı. |
-| 10.2 | SMS üzerinden yapay zekâ ile iletişim | İzzet | Devam ediyor | Kesirler için kısa yanıt ve test akışı çalışıyor. İzzet’in modeli bekleniyor. |
-| 10.3 | Telefon görüşmesinde yapay zekânın sesli diyalog akışı ve bağlam takibi | İzzet | Devam ediyor | Görüşme bağlamı, ipucu, tekrar ve erteleme çalışıyor. İzzet’in modeli bekleniyor. |
+| 10.2 | SMS üzerinden yapay zekâ ile iletişim | İzzet | Devam ediyor | Serbest SMS İzzet’in diyalog koduna bağlı. İmzalı kartlar ve izin iptali yerelde sınandı. Eğitimli model ve gerçek SMS denemesi bekleniyor. |
+| 10.3 | Telefon görüşmesinde yapay zekânın sesli diyalog akışı ve bağlam takibi | İzzet | Devam ediyor | PIN sonrasında İzzet’in diyalog kodu soru bankası, ipucu ve tekrarla sınandı. Deneme hesabında geri arama kapalı. Model ve canlı ses testi bekleniyor. |
 | 10.4 | Konuşmayı metne dönüştürme | İzzet | Devam ediyor | Twilio Gather ile Türkçe konuşma ve tuş girdileri bağlı. Gerçek hat testi kaldı. |
 | 10.5 | Metni sese dönüştürme | İzzet | Devam ediyor | Twilio Say ve uygulamada sesli okuma var. Telefon ses kalitesi henüz ölçülmedi. |
 | 10.6 | Twilio Voice ile izinli ve planlı arama prototipi | TK | Devam ediyor | İzinli numara, PIN ve planlı arama adaptörü yerel testten geçti. Doğrulanmış +90 hatla canlı deneme kaldı. |
@@ -284,7 +284,7 @@ EşitAI, öğrencinin erişim imkânlarına ve öğrenme ihtiyaçlarına göre d
 
 | No | Görev | Sorumlu | Durum | Çıktı veya not |
 |---|---|---|---|---|
-| 15.1 | Fonksiyonel testler | TK | Tamamlandı | 55 ortak kod testi, 22 API testi, 9 yerel Supabase ve 19 web senaryosu geçti. [Tekrar çalıştırma](README.md#test-ve-optimizasyon). |
+| 15.1 | Fonksiyonel testler | TK | Tamamlandı | 55 ortak kod testi, 28 API testi, 9 yerel Supabase ve 19 web senaryosu geçti. [Tekrar çalıştırma](README.md#test-ve-optimizasyon). |
 | 15.2 | Yapay zekâ doğruluk testleri | TK | Devam ediyor | Hazır yanıtların konu, seviye ve yöntem seçimi doğrulandı. Model doğruluğu için iki eğitilmiş sürüm ve cevap anahtarı bekleniyor. |
 | 15.3 | Erişilebilirlik testleri | TK | Devam ediyor | [61 görünüm](tests/web-screens.mjs) için axe, 16 genişlikte yerleşim ve düğme kontrolleri, web klavye ve iOS iki dil testi geçti. Android ve iOS’ta büyük yazı kontrol edildi. Kullanıcı ve fiziksel cihaz testleri kaldı. |
 | 15.4 | Güvenlik testleri | TK | Devam ediyor | Yerel rol, üyelik, paylaşım, geri çekme, imzalı kart ve webhook kontrolleri geçti. Canlı ortam yapılandırması ayrıca sınanacak. |

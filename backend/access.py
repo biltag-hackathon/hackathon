@@ -225,6 +225,10 @@ def enabled(kind):
     return os.getenv("ACCESS_LIVE") == "1" and all(os.getenv(k) for k in keys)
 
 
+def outbound_enabled(kind):
+    return enabled(kind) and not (kind == "call" and os.getenv("TWILIO_TRIAL") == "1")
+
+
 def blocked(db, owner, kind):
     return bool(
         db.execute(
@@ -236,7 +240,7 @@ def blocked(db, owner, kind):
 def stop(db, owner, kind):
     db.execute("insert or ignore into blocked values(?,?)", (owner, kind))
     db.execute(
-        "update jobs set state='cancelled' where owner=? and kind=? and state='pending'",
+        "update jobs set state='cancelled' where owner=? and kind=? and state in ('pending','preparing')",
         (owner, kind),
     )
 
@@ -395,7 +399,7 @@ def schedule(data: Schedule, owner: str = Depends(student)):
         data.studentConsent
         and data.guardianConsent
         and consent(p, data.kind)
-        and enabled(data.kind)
+        and outbound_enabled(data.kind)
     ):
         raise HTTPException(403, "Doğrulanmış hat ve iki onay gerekli.")
     if not time.time() < data.due <= time.time() + 30 * 86400:
@@ -464,6 +468,6 @@ def sync(items: list[Input], owner: str = Depends(student)):
             "allowed": [
                 k
                 for k in ("sms", "call")
-                if enabled(k) and consent(p, k) and not blocked(db, owner, k)
+                if outbound_enabled(k) and consent(p, k) and not blocked(db, owner, k)
             ],
         }
