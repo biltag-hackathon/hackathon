@@ -454,14 +454,22 @@ async def voice(request: Request, step: str = "start", turn: int = 0):
     ):
         raise HTTPException(403)
     outbound = params.get("Direction", "").startswith("outbound")
-    if outbound and env("TWILIO_TRIAL") == "1":
-        raise HTTPException(403)
     if params.get("From" if outbound else "To") != env("TWILIO_FROM"):
         raise HTTPException(403)
     p = pilot(number=params.get("To" if outbound else "From", ""))
     sid = params.get("CallSid")
     if not sid or not consent(p, "call"):
         return Response(end("Bu hat kayıtlı değil."), media_type="application/xml")
+    if outbound and env("TWILIO_TRIAL") == "1":
+        # Only accept callbacks for a call created by the protected team panel.
+        with transaction() as db:
+            authorized = db.execute(
+                "select 1 from jobs where id like 'team-%' and owner=? "
+                "and remote=? and kind='call' and created>?",
+                (p["owner"], sid, int(time.time()) - 900),
+            ).fetchone()
+        if not authorized or not p.get("adultTrialConsent"):
+            raise HTTPException(403)
     value = params.get("Digits") or params.get("SpeechResult", "")
     xml = await run_in_threadpool(voice_turn, p, sid, step, turn, value)
     return Response(xml, media_type="application/xml")

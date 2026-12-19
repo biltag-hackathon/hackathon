@@ -8,11 +8,13 @@ from fastapi import FastAPI, Query
 from fastapi.responses import PlainTextResponse
 
 from channels import voice
+from team_calls import router as team_router
 
 
 def create_app(key_path: Path):
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
     app.add_api_route("/webhooks/voice", voice, methods=["POST"])
+    app.include_router(team_router)
 
     @app.get("/_voice/proof")
     def proof(nonce: str = Query(pattern=r"^[a-f0-9]{64}$")):

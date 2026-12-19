@@ -188,8 +188,8 @@ def pilot(owner=None, number=None):
 
 
 def consent(p, kind):
-    # An adult's pilot permission covers inbound trial calls only. It does
-    # not replace guardian consent for a student account or enable SMS.
+    # Adult testers can use the trial voice service. Scheduling and SMS
+    # remain separate from manually initiated team calls.
     adult_trial = (
         kind == "call"
         and os.getenv("TWILIO_TRIAL") == "1"
