@@ -1,5 +1,9 @@
 import { Text, Typography } from "./type";
-import { subjects, swatches } from "@esitai/shared/src/library";
+import {
+  subjects,
+  swatches,
+  learningOverview,
+} from "@esitai/shared/src/library";
 import {
   Games,
   Overview,
@@ -219,6 +223,15 @@ function Student({
     ] as Tab[]
   ).filter(([id]) => !mainTabs.some(([t]) => t === id));
   const [moreOpen, setMoreOpen] = useState(false);
+  // "Senin için" leaves out the topic the hero card already suggests.
+  const heroTopic = learningOverview(
+    s.practice,
+    s.scores,
+    nextIndex,
+    prefs,
+    shelf.grade,
+  ).next?.id;
+  const picks = shelf.picks.filter((t) => t.id !== heroTopic);
   const current =
     screen === "access"
       ? "assistant"
@@ -471,6 +484,7 @@ function Student({
                 r={r}
                 teacher={teacher}
                 progress={progress}
+                part={home && !teacher ? "hero" : "all"}
               />
             )}
             {home || progress ? (
@@ -674,7 +688,7 @@ function Student({
                     })}
                   </>
                 )}
-                {home && !teacher && shelf.picks.length > 0 && (
+                {home && !teacher && picks.length > 0 && (
                   <>
                     <View style={[c.row, { flexWrap: "wrap" }]}>
                       <Text style={[f(19), c.bold]}>Senin için</Text>
@@ -695,20 +709,34 @@ function Student({
                         <ArrowRight size={17} color={pine} />
                       </Pressable>
                     </View>
-                    {shelf.picks.map((t) => (
-                      <Pressable
-                        accessibilityRole="button"
-                        key={t.id}
-                        style={[
-                          c.card,
-                          { padding: 14, gap: 10, alignItems: "center" },
-                        ]}
-                        onPress={() => {
-                          go("library");
-                          shelf.open(t.id);
-                        }}
-                      >
-                        <View style={{ flex: 1, gap: 6 }}>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      style={{ marginHorizontal: -4, flexGrow: 0 }}
+                      contentContainerStyle={{
+                        gap: 10,
+                        paddingHorizontal: 4,
+                        paddingBottom: 4,
+                      }}
+                    >
+                      {picks.map((t) => (
+                        <Pressable
+                          accessibilityRole="button"
+                          key={t.id}
+                          style={[
+                            c.card,
+                            {
+                              flexDirection: "column",
+                              width: Math.min(220, width * 0.58),
+                              padding: 14,
+                              gap: 8,
+                            },
+                          ]}
+                          onPress={() => {
+                            go("library");
+                            shelf.open(t.id);
+                          }}
+                        >
                           <Text
                             style={[
                               f(13),
@@ -717,7 +745,8 @@ function Student({
                                 backgroundColor: swatches[t.subject][0],
                                 color: swatches[t.subject][1],
                                 fontWeight: "700",
-                                padding: 6,
+                                paddingVertical: 4,
+                                paddingHorizontal: 8,
                                 borderRadius: 9,
                                 overflow: "hidden",
                               },
@@ -725,18 +754,30 @@ function Student({
                           >
                             {subjects[t.subject]}
                           </Text>
-                          <Text style={[f(16), c.bold]}>{t.title}</Text>
+                          <Text numberOfLines={2} style={[f(16), c.bold]}>
+                            {t.title}
+                          </Text>
                           <Text style={c.meta}>
                             {s.practice.bookmarks.includes(t.id)
                               ? "Kaydedildi · "
                               : ""}
                             {t.minutes} dk · {t.questions.length} soru
                           </Text>
-                        </View>
-                        <ArrowRight size={18} color={pine} />
-                      </Pressable>
-                    ))}
+                        </Pressable>
+                      ))}
+                    </ScrollView>
                   </>
+                )}
+                {home && !teacher && (
+                  <Overview
+                    s={s}
+                    shelf={shelf}
+                    prefs={prefs}
+                    r={r}
+                    teacher={teacher}
+                    progress={false}
+                    part="explore"
+                  />
                 )}
               </>
             ) : (

@@ -25,6 +25,13 @@ import {
   Search,
   ChevronDown,
   ChevronRight,
+  Calculator,
+  Leaf,
+  Languages,
+  Landmark,
+  Code,
+  Sun,
+  Flag,
 } from "lucide-react-native";
 import { type App, lessons, view } from "@esitai/shared";
 import type { Preferences } from "@esitai/shared/src/learning";
@@ -116,11 +123,14 @@ export function Overview({
   shelf,
   teacher,
   progress,
+  part = "all",
 }: {
   prefs?: Preferences | null;
   shelf: Shelf;
   teacher: boolean;
   progress: boolean;
+  // The student home shows the hero card at the top and Keşfet further down.
+  part?: "all" | "hero" | "explore";
 } & Props) {
   const { font, title, button } = style(r);
   const { width, fontScale } = useWindowDimensions();
@@ -173,161 +183,170 @@ export function Overview({
     );
   return (
     <>
-      <View style={c.hero}>
-        <BannerFill contrast={r.contrast} />
-        <View style={c.row}>
-          <BookOpen size={16} color="#a5f3e0" />
-          <Text
-            style={[
-              font(12, true, "#a5f3e0"),
-              { letterSpacing: 1.1, flexShrink: 1 },
-            ]}
-          >
-            {teacher
-              ? "DERS ÖNİZLEME"
-              : isNew
-                ? "İLK ADIM"
-                : o.pending
-                  ? "KALDIĞIN YER"
-                  : otherGrade
-                    ? "ÖNERİLEN KONU"
-                    : "SIRADAKİ KONU"}
+      {part !== "explore" && (
+        <View style={c.hero}>
+          <BannerFill contrast={r.contrast} />
+          <View style={c.row}>
+            <BookOpen size={16} color="#a5f3e0" />
+            <Text
+              style={[
+                font(12, true, "#a5f3e0"),
+                { letterSpacing: 1.1, flexShrink: 1 },
+              ]}
+            >
+              {teacher
+                ? "DERS ÖNİZLEME"
+                : isNew
+                  ? "İLK ADIM"
+                  : o.pending
+                    ? "KALDIĞIN YER"
+                    : otherGrade
+                      ? "ÖNERİLEN KONU"
+                      : "SIRADAKİ KONU"}
+            </Text>
+          </View>
+          <Text style={[font(24, true, "white"), { letterSpacing: -0.8 }]}>
+            {o.next?.title ?? (isNew ? "Kesirlerle tanış" : l.title)}
           </Text>
-        </View>
-        <Text style={[font(24, true, "white"), { letterSpacing: -0.8 }]}>
-          {o.next?.title ?? (isNew ? "Kesirlerle tanış" : l.title)}
-        </Text>
-        <Text
-          style={[
-            font(14, false, "#e3f8fb"),
-            { maxWidth: illustration ? "56%" : "100%" },
-          ]}
-        >
-          {o.next ? subjects[o.next.subject] : "Matematik"} ·{" "}
-          {o.next ? o.next.level + ". sınıf · " : ""}
-          {o.next?.minutes ?? l.minutes} dk ·{" "}
-          {o.next?.questions.length ?? l.questions.length} soru
-        </Text>
-        {otherGrade && !o.pending && (
           <Text
             style={[
-              font(13, false, "#e3f8fb"),
+              font(14, false, "#e3f8fb"),
               { maxWidth: illustration ? "56%" : "100%" },
             ]}
           >
-            {shelf.grade}. sınıf konuları hazırlanıyor, yakın sınıftan bir konu
-            seçtik.
+            {o.next ? subjects[o.next.subject] : "Matematik"} ·{" "}
+            {o.next ? o.next.level + ". sınıf · " : ""}
+            {o.next?.minutes ?? l.minutes} dk ·{" "}
+            {o.next?.questions.length ?? l.questions.length} soru
           </Text>
-        )}
-        <Pressable
-          accessibilityRole="button"
-          testID="continue-lesson"
-          style={[
-            c.cta,
-            {
-              minHeight: r.targets ? 58 : 47,
-              maxWidth: illustration ? "56%" : "100%",
-            },
-          ]}
-          onPress={() => {
-            if (o.next) {
-              s.go("library");
-              shelf.open(o.next.id);
-            } else s.open(Math.max(0, nextIndex));
-          }}
-        >
-          <Text style={[font(15, true), { flexShrink: 1 }]}>
-            {isNew
-              ? "Derse başla"
-              : nextIndex < 0 && !o.next
-                ? "Tekrarla"
-                : o.pending || s.practice.recent || done
-                  ? "Devam et"
-                  : "Derse başla"}
-          </Text>
-          <ArrowRight size={17} color={ink} />
-        </Pressable>
-        {illustration && (
-          <View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              bottom: 6,
-              right: 0,
-              width: "46%",
-              maxWidth: 225,
-              aspectRatio: 1.59,
-            }}
-          >
-            <SvgXml width="100%" height="100%" xml={vista} />
-          </View>
-        )}
-      </View>
-      <View style={[c.row, { justifyContent: "space-between" }]}>
-        <Text style={font(19, true)}>
-          {teacher ? "Öğretim araçları" : "Keşfet"}
-        </Text>
-        <Text style={font(13, true, pine)}>{tally}</Text>
-      </View>
-      <View
-        style={[
-          c.row,
-          { alignItems: "stretch", flexDirection: stacked ? "column" : "row" },
-        ]}
-      >
-        {(
-          [
-            ["library", "Kütüphane", covers.books, "#ffffff"],
-            ["lab", "Sanal laboratuvar", covers.bench, "#ffffff"],
-            ["games", "Oyun odası", covers.orbit, "#ffffff"],
-          ] as const
-        ).map(([id, label, art, bg]) => (
-          <Pressable
-            key={id}
-            accessibilityRole="button"
-            accessibilityLabel={label}
-            testID={"explore-" + id}
-            onPress={() => {
-              if (id === "library") shelf.back();
-              s.go(id);
-            }}
-            style={({ pressed }) => [
-              c.tile,
-              {
-                backgroundColor: bg,
-                opacity: pressed ? 0.72 : 1,
-                flexDirection: stacked ? "row" : "column",
-                borderWidth: r.contrast ? 2 : 0,
-              },
-              !stacked && { flex: 1 },
-            ]}
-          >
-            {!r.lite && !r.focus && (
-              <Image
-                source={art}
-                style={{
-                  width: stacked ? 90 : "100%",
-                  height: stacked ? 77 : 71,
-                }}
-              />
-            )}
+          {otherGrade && !o.pending && (
             <Text
               style={[
-                font(13, true),
-                {
-                  textAlign: "center",
-                  flexShrink: 1,
-                  paddingHorizontal: 3,
-                  paddingBottom: stacked ? 0 : 10,
-                  paddingTop: r.lite || r.focus ? 8 : 0,
-                },
+                font(13, false, "#e3f8fb"),
+                { maxWidth: illustration ? "56%" : "100%" },
               ]}
             >
-              {label}
+              {shelf.grade}. sınıf konuları hazırlanıyor, yakın sınıftan bir
+              konu seçtik.
             </Text>
+          )}
+          <Pressable
+            accessibilityRole="button"
+            testID="continue-lesson"
+            style={[
+              c.cta,
+              {
+                minHeight: r.targets ? 58 : 47,
+                maxWidth: illustration ? "56%" : "100%",
+              },
+            ]}
+            onPress={() => {
+              if (o.next) {
+                s.go("library");
+                shelf.open(o.next.id);
+              } else s.open(Math.max(0, nextIndex));
+            }}
+          >
+            <Text style={[font(15, true), { flexShrink: 1 }]}>
+              {isNew
+                ? "Derse başla"
+                : nextIndex < 0 && !o.next
+                  ? "Tekrarla"
+                  : o.pending || s.practice.recent || done
+                    ? "Devam et"
+                    : "Derse başla"}
+            </Text>
+            <ArrowRight size={17} color={ink} />
           </Pressable>
-        ))}
-      </View>
+          {illustration && (
+            <View
+              pointerEvents="none"
+              style={{
+                position: "absolute",
+                bottom: 6,
+                right: 0,
+                width: "46%",
+                maxWidth: 225,
+                aspectRatio: 1.59,
+              }}
+            >
+              <SvgXml width="100%" height="100%" xml={vista} />
+            </View>
+          )}
+        </View>
+      )}
+      {part !== "hero" && (
+        <>
+          <View style={[c.row, { justifyContent: "space-between" }]}>
+            <Text style={font(19, true)}>
+              {teacher ? "Öğretim araçları" : "Keşfet"}
+            </Text>
+            <Text style={font(13, true, pine)}>{tally}</Text>
+          </View>
+          <View
+            style={[
+              c.row,
+              {
+                alignItems: "stretch",
+                flexDirection: stacked ? "column" : "row",
+              },
+            ]}
+          >
+            {(
+              [
+                ["library", "Kütüphane", covers.books, "#ffffff"],
+                ["lab", "Sanal laboratuvar", covers.bench, "#ffffff"],
+                ["games", "Oyun odası", covers.orbit, "#ffffff"],
+              ] as const
+            ).map(([id, label, art, bg]) => (
+              <Pressable
+                key={id}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                testID={"explore-" + id}
+                onPress={() => {
+                  if (id === "library") shelf.back();
+                  s.go(id);
+                }}
+                style={({ pressed }) => [
+                  c.tile,
+                  {
+                    backgroundColor: bg,
+                    opacity: pressed ? 0.72 : 1,
+                    flexDirection: stacked ? "row" : "column",
+                    borderWidth: r.contrast ? 2 : 0,
+                  },
+                  !stacked && { flex: 1 },
+                ]}
+              >
+                {!r.lite && !r.focus && (
+                  <Image
+                    source={art}
+                    style={{
+                      width: stacked ? 90 : "100%",
+                      height: stacked ? 77 : 71,
+                    }}
+                  />
+                )}
+                <Text
+                  style={[
+                    font(13, true),
+                    {
+                      textAlign: "center",
+                      flexShrink: 1,
+                      paddingHorizontal: 3,
+                      paddingBottom: stacked ? 0 : 10,
+                      paddingTop: r.lite || r.focus ? 8 : 0,
+                    },
+                  ]}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      )}
     </>
   );
 }
@@ -780,6 +799,17 @@ export function GradeSheet({
     </Modal>
   );
 }
+// Icons in the order of `subjects` in the shared library.
+const subjectIcons = [
+  Calculator,
+  Leaf,
+  BookOpen,
+  Languages,
+  Landmark,
+  Code,
+  Sun,
+  Flag,
+];
 export function CourseCards({
   s,
   r,
@@ -820,56 +850,84 @@ export function CourseCards({
           <ChevronDown size={18} color={pine} />
         </Pressable>
       </View>
-      {shelf.courses.map((course) => {
-        const items = course.units.flatMap((u) => u.items);
-        const done = items.filter(
-          (t) => shelf.finished[t.id] !== undefined,
-        ).length;
-        return (
-          <Pressable
-            key={course.subject}
-            accessibilityRole="button"
-            testID={"course-" + course.subject}
-            style={({ pressed }) => [
-              c.box,
-              c.row,
-              {
-                padding: 14,
-                opacity: pressed ? 0.75 : items.length ? 1 : 0.65,
-              },
-            ]}
-            onPress={() => {
-              shelf.openCourse(course.subject);
-              s.go("library");
-            }}
-          >
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text
-                style={[
-                  font(13, true, swatches[course.subject][1]),
-                  {
-                    backgroundColor: swatches[course.subject][0],
-                    alignSelf: "flex-start",
-                    paddingVertical: 4,
-                    paddingHorizontal: 9,
-                    borderRadius: 9,
-                    overflow: "hidden",
-                  },
-                ]}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+        {shelf.courses.map((course) => {
+          const items = course.units.flatMap((u) => u.items);
+          const done = items.filter(
+            (t) => shelf.finished[t.id] !== undefined,
+          ).length;
+          const [wash, tone] = swatches[course.subject];
+          const Icon = subjectIcons[course.subject] ?? BookOpen;
+          return (
+            <Pressable
+              key={course.subject}
+              accessibilityRole="button"
+              accessibilityLabel={
+                subjects[course.subject] +
+                (items.length
+                  ? ", " + done + " / " + items.length + " konu"
+                  : ", konular hazırlanıyor")
+              }
+              testID={"course-" + course.subject}
+              style={({ pressed }) => [
+                c.box,
+                {
+                  width: "47%",
+                  flexGrow: 1,
+                  padding: 14,
+                  gap: 8,
+                  opacity: pressed ? 0.75 : items.length ? 1 : 0.6,
+                },
+              ]}
+              onPress={() => {
+                shelf.openCourse(course.subject);
+                s.go("library");
+              }}
+            >
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 12,
+                  backgroundColor: wash,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
               >
+                <Icon size={21} color={tone} />
+              </View>
+              <Text numberOfLines={1} style={font(16, true)}>
                 {subjects[course.subject]}
               </Text>
-              <Text style={font(16, true)}>{course.units.length} ünite</Text>
-              <Text style={font(13)}>
-                {items.length
-                  ? done + " / " + items.length + " konu tamamlandı"
-                  : "Konular hazırlanıyor"}
-              </Text>
-            </View>
-            <ArrowRight size={18} color={pine} />
-          </Pressable>
-        );
-      })}
+              {items.length ? (
+                <>
+                  <View
+                    style={{
+                      height: 6,
+                      borderRadius: 3,
+                      backgroundColor: "#e6ece9",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <View
+                      style={{
+                        height: 6,
+                        width: (done / items.length) * 100 + "%",
+                        backgroundColor: tone,
+                      }}
+                    />
+                  </View>
+                  <Text style={font(13, false, "#52697a")}>
+                    {done} / {items.length} konu
+                  </Text>
+                </>
+              ) : (
+                <Text style={font(13, false, "#52697a")}>Hazırlanıyor</Text>
+              )}
+            </Pressable>
+          );
+        })}
+      </View>
     </>
   );
 }
