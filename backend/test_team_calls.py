@@ -378,3 +378,87 @@ def test_provider_never_reposts_after_transport_error(monkeypatch, error, code):
         team_calls.provider("/Calls", form={"To": line})
     assert exc.value.status_code == code
     assert sent == ["POST"]
+
+
+def test_only_final_stop_interrupts_private_lesson(panel, monkeypatch):
+    import trial_gemini
+
+    monkeypatch.setenv("ACCESS_ASSISTANT", "izzet")
+    monkeypatch.setenv("ESITAI_ADULT_DEMO", "1")
+    channels.assistant.engines.cache_clear()
+    questions = []
+
+    def generate(self, messages):
+        questions.append(messages[-1]["content"])
+        return ("Güneşin çekirdeğinde enerji üretilir. " * 13, 0.1)
+
+    monkeypatch.setattr(trial_gemini.AdultDemo, "uret", generate)
+    _, url = trial_start(panel)
+    pin = proxy(next_url(proxy(url)), Digits="1")
+    assert "<Transcription" not in pin.text
+    welcome = proxy(next_url(pin), Digits="4321")
+    reply = proxy(next_url(welcome), SpeechResult="Güneş neden sıcak?")
+    xml = ElementTree.fromstring(reply.text)
+    assert [element.tag for element in xml] == ["Start", "Say", "Stop", "Gather"]
+    assert xml.find("Gather").get("speechTimeout") == "1"
+    assert xml.find("Gather/Say") is None
+    message = xml.find("Say").text
+    assert message.index("devam et") > 300
+    listener = xml.find("Start/Transcription")
+    assert listener.get("track") == "inbound_track"
+    assert listener.get("name") == xml.find("Stop/Transcription").get("name")
+    notify = listener.get("statusCallbackUrl")
+    question = next_url(reply)
+    assert notify != question
+
+    def listen(text, **kwargs):
+        data = {
+            "TranscriptionEvent": "transcription-content",
+            "CallSid": sid,
+            "AccountSid": "ACtest",
+            "Final": "true",
+            "Track": "inbound_track",
+            "TranscriptionData": json.dumps({"transcript": text}),
+        }
+        return proxy(notify, **(data | kwargs))
+
+    for text in [
+        "evet",
+        "durum nedir",
+        "dur ve anlat",
+        "test",
+        "kapat",
+        "dur dedim mi",
+    ]:
+        assert listen(text).status_code == 200
+    assert listen("dur", Final="false").status_code == 200
+    assert listen("dur", Track="outbound_track").status_code == 200
+    assert listen("dur", CallSid="CAother").status_code == 403
+    assert len(panel) == 1 and questions == ["Güneş neden sıcak?"]
+    assert listen("Dur!").status_code == 200
+    assert listen("Dur!").status_code == 200
+    assert len(panel) == 2 and set(panel[1]) == {"Twiml"}
+    paused = ElementTree.fromstring(panel[1]["Twiml"])
+    assert paused.find("Gather").get("action") == question
+    assert "Durdum" in paused.find("Say").text
+    replay = proxy(question, SpeechResult="Devam et")
+    assert "enerji" in replay.text and len(questions) == 1
+    assert listen("dur").status_code == 200 and len(panel) == 2
+    more = proxy(next_url(replay), SpeechResult="Devam et")
+    assert "enerji" in more.text and "devam et" not in more.text
+    stopped = proxy(next_url(more), SpeechResult="Dur.")
+    assert "Durdum" in stopped.text and "Hangup" not in stopped.text
+    assert not action("list").json()["lines"][0]["disabled"]
+    assert "kapatıldı" in proxy(next_url(stopped), Digits="9").text
+
+
+def test_spoken_page_boundaries():
+    from voice_tutor import Tutor, chunks
+
+    assert chunks("a" * 400) == ["a" * 400]
+    text = "Önce kısa bir giriş. " + ("Birer örnek verelim. " * 23).strip()
+    first, last = chunks(text)
+    assert 220 <= len(first) <= 360 and first.endswith(".")
+    assert first + " " + last == text
+    task = Tutor({}).read_homework(text)
+    assert task.text.startswith(first) and "devam et" in task.text

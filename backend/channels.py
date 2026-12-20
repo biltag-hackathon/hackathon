@@ -47,6 +47,7 @@ from access import (
     transaction,
     wire,
 )
+from voice_tutor import MORE
 
 router = APIRouter()
 webhooks = APIRouter()
@@ -389,20 +390,27 @@ def say(response, message):
     response.say(message, language="tr-TR", voice=voice)
 
 
-def ask(message, step, turn):
+def ask(message, step, turn, *, action=None, interrupt=None):
     response = VoiceResponse()
     pin = step == "pin"
+    # During playback only the independent stop listener can act on speech.
+    # Never let ordinary speech recognition cut off a lesson.
+    if interrupt:
+        response.stop().transcription(name=interrupt)
+    if step == "talk":
+        say(response, message)
     gather = response.gather(
         input="dtmf" if pin else "dtmf speech",
         num_digits=4 if pin else 1,
-        action=f"{base()}/webhooks/voice?step={step}&turn={turn}",
+        action=action or f"{base()}/webhooks/voice?step={step}&turn={turn}",
         method="POST",
         language="tr-TR",
         timeout=9 if step == "talk" else 6,
-        speech_timeout=2 if step == "talk" else "auto",
+        speech_timeout=1 if step == "talk" else "auto",
         action_on_empty_result=True,
     )
-    say(gather, message)
+    if step != "talk":
+        say(gather, message)
     return str(response)
 
 
@@ -468,7 +476,7 @@ def dialogue(db, p, sid, step, turn, value, topic, demo=False):
             return finish(
                 "Bir saat sonra tekrar arayacağız." if ok else "Arama ertelenemedi."
             )
-        if command in ("9", "dokuz", "dur", "kapat"):
+        if command in ("9", "dokuz", "kapat"):
             stop(db, owner, "call")
             return finish("Otomatik aramalar kapatıldı.")
         if command not in ("1", "bir", "evet", "uygunum"):
@@ -483,7 +491,9 @@ def dialogue(db, p, sid, step, turn, value, topic, demo=False):
         command = "soru"
     if seen(db, "verified-" + sid) != owner:
         return finish("Kod doğrulanamadı.")
-    if command in ("9", "dokuz", "dur", "kapat"):
+    if step == "talk" and assistant.voice_command(value) == "dur":
+        return prompt("Durdum. Seni dinliyorum.", "talk", turn + 1)
+    if command in ("9", "dokuz", "kapat"):
         stop(db, owner, "call")
         return finish("Otomatik aramalar kapatıldı.")
     if not demo and assistant.selected() and step == "wait":
@@ -641,11 +651,10 @@ def voice_turn(p, sid, step, turn, value, *, adult_demo=False, homework_lookup=N
                         result.sms,
                     )
                 )
-                text += (
-                    " Ayrıntıları SMS sırasına ekledim."
-                    if queued
-                    else " Devamını dinlemek için devam et de veya yediye bas."
-                )
+                if queued:
+                    text += " Ayrıntıları SMS sırasına ekledim."
+                if result.has_more:
+                    text += MORE
             if result.waiting:
                 response = VoiceResponse()
                 if text:

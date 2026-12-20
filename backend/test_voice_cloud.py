@@ -117,3 +117,32 @@ def test_block_and_duplicate(cloud, monkeypatch):
 
 def test_invalid_pin(cloud):
     trial.test_trial_proxy_wrong_pin(cloud)
+
+
+def test_distributed_stop(cloud, monkeypatch):
+    from xml.etree import ElementTree
+
+    _, url = trial.trial_start(cloud)
+    pin = trial.proxy(trial.next_url(trial.proxy(url)), Digits="1")
+    res = trial.proxy(trial.next_url(pin), Digits="4321")
+    question = trial.proxy(trial.next_url(res), SpeechResult="Güneş neden sıcak?")
+    status = (
+        ElementTree.fromstring(question.text)
+        .find("Start/Transcription")
+        .get("statusCallbackUrl")
+    )
+    event = {
+        "TranscriptionEvent": "transcription-content",
+        "CallSid": trial.sid,
+        "AccountSid": "ACtest",
+        "Final": "true",
+        "Track": "inbound_track",
+        "TranscriptionData": json.dumps({"transcript": "dur"}),
+    }
+    with ThreadPoolExecutor(2) as pool:
+        responses = list(pool.map(lambda _: trial.proxy(status, **event), range(2)))
+    assert all(r.status_code == 200 for r in responses)
+    assert len(cloud) == 2 and "Twiml" in cloud[1]
+    channel_assistant.engines.cache_clear()
+    resumed = trial.proxy(trial.next_url(question), SpeechResult="devam et")
+    assert "enerji" in resumed.text
