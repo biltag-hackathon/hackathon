@@ -1,5 +1,6 @@
 import { lessons } from "./lessons";
 import type { Preferences } from "./learning";
+import { gradeContent } from "./content";
 
 // Stable ids keep local progress independent of the sorting and filtering of the catalogue.
 export const subjects = [
@@ -1166,6 +1167,12 @@ export const topics: Topic[] = [
       "dog",
       "Rabbit tavşan demektir.",
     ],
+  ),
+  // Topics for the remaining units, one file per grade under ./content.
+  ...gradeContent.flatMap(([level, rows]) =>
+    rows.map(([id, subject, , title, intro, example, ...cards]) =>
+      lesson(id, subject, title, level, intro, example, ...cards),
+    ),
   ),
 ];
 export const catalogue = [

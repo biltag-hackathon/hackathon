@@ -44,13 +44,13 @@ test("Grades 1–8 have courses and units; 2nd grade has content in every course
 test("A 2nd grader is pointed to 2nd grade topics and progress is counted per grade", () => {
   const first = learningOverview(blankPractice(), {}, 0, null, 2);
   assert.equal(first.next?.level, 2);
-  assert.equal(first.gradeTotal, 21);
+  assert.equal(first.gradeTotal, 25);
   const t = topics.find((x) => x.id === "g2-add")!;
   let p = { ...blankPractice(), grade: 2 };
   for (const q of t.questions) p = respond(p, t, q.correct);
   const after = learningOverview(restorePractice(p), {}, 0, null, 2);
   assert.equal(after.inGrade, 1);
-  assert.equal(after.gradePercentage, 5);
+  assert.equal(after.gradePercentage, 4);
   assert.equal(restorePractice(p).grade, 2);
   assert.equal(restorePractice({ ...p, grade: 40 }).grade, undefined);
   // Without a grade the 5th grade fraction pilot keeps its old behaviour.

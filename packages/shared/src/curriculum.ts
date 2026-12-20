@@ -1,4 +1,5 @@
 import { catalogue } from "./library";
+import { placement } from "./content";
 
 // Grade → course → unit → topic. Unit titles follow the primary and middle
 // school programme loosely; they still need checking against the current MEB
@@ -185,14 +186,23 @@ export const curriculum: Record<number, Course[]> = Object.fromEntries(
         return {
           id: grade + "-" + subject + "-" + i,
           title,
-          items: ids
-            .split(/\s+/)
-            .filter(Boolean)
-            .map((id) => {
-              const item = catalogue.find((t) => t.id === id);
-              if (!item) throw Error("Müfredatta bilinmeyen konu: " + id);
-              return item;
-            }),
+          items: [
+            ...ids
+              .split(/\s+/)
+              .filter(Boolean)
+              .map((id) => {
+                const item = catalogue.find((t) => t.id === id);
+                if (!item) throw Error("Müfredatta bilinmeyen konu: " + id);
+                return item;
+              }),
+            // Topics from ./content name their unit by title.
+            ...catalogue.filter(
+              (t) =>
+                placement[t.id] === title &&
+                t.level === Number(grade) &&
+                t.subject === subject,
+            ),
+          ],
         };
       }),
     })),
