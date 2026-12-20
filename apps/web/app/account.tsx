@@ -1,6 +1,6 @@
 "use client";
 import { mark } from "@esitai/shared/src/art";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -8,6 +8,7 @@ import {
   Eye,
   EyeOff,
   LogOut,
+  UserRound,
   X,
 } from "lucide-react";
 import {
@@ -26,20 +27,42 @@ export const client =
         process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
       );
 
+/** The account button opens a small menu: page settings first, then the account. */
 export function Account({
   profile,
   logout,
+  children,
 }: {
   profile: Profile | null;
   logout: () => Promise<void>;
+  /** Extra menu items, e.g. accessibility settings. */
+  children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const away = (e: Event) => {
+      if (!box.current?.contains(e.target as Node)) setMenu(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(false);
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", key);
+    };
+  }, [menu]);
   return (
-    <>
+    <div className="accountMenuBox" ref={box}>
       <button
         className="accountButton"
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
+        aria-haspopup="menu"
+        aria-expanded={menu}
+        onClick={() => setMenu((m) => !m)}
       >
         {profile ? (
           <>
@@ -50,6 +73,28 @@ export function Account({
           "Giriş yap"
         )}
       </button>
+      {menu && (
+        <div
+          className="accountMenu"
+          role="menu"
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("[role=menuitem]"))
+              setMenu(false);
+          }}
+        >
+          {profile && (
+            <p className="accountMenuName">
+              <strong>{profile.display_name}</strong>
+              {roles[profile.role]}
+            </p>
+          )}
+          {children}
+          <button role="menuitem" onClick={() => setOpen(true)}>
+            <UserRound aria-hidden />
+            {profile ? "Hesabım" : "Giriş yap"}
+          </button>
+        </div>
+      )}
       {open && (
         <AccountDialog
           profile={profile}
@@ -57,7 +102,7 @@ export function Account({
           logout={logout}
         />
       )}
-    </>
+    </div>
   );
 }
 function AccountDialog({

@@ -12,6 +12,7 @@ import {
   Modal,
   AccessibilityInfo,
   BackHandler,
+  Platform,
   useWindowDimensions,
 } from "react-native";
 import { SvgXml } from "react-native-svg";
@@ -50,6 +51,17 @@ import { LabBoundary } from "@esitai/shared/src/lab-boundary";
 import { BannerFill } from "./surface";
 import { grades } from "@esitai/shared/src/curriculum";
 import { renk } from "./theme";
+import { AnswerKey } from "./answer-key";
+import { topicItem, useQuizHelp } from "@esitai/shared/src/use-quiz-help";
+import { client } from "./account";
+
+const quizApi =
+  process.env.EXPO_PUBLIC_API_URL ??
+  (__DEV__
+    ? Platform.OS === "android"
+      ? "http://10.0.2.2:8100"
+      : "http://127.0.0.1:8100"
+    : undefined);
 
 const gl = !!requireOptionalNativeModule("ExpoGL");
 type Shelf = ReturnType<typeof useLibrary>;
@@ -350,9 +362,75 @@ export function Overview({
     </>
   );
 }
-export function Library({ s, r, m }: Props & { m: Shelf }) {
+export function Library({
+  s,
+  r,
+  m,
+  teacher = false,
+}: Props & { m: Shelf; teacher?: boolean }) {
   const { t, index: i, question: q } = m,
     { font, title, button } = style(r);
+  const help = useQuizHelp(
+    client,
+    quizApi,
+    topicItem(t, i),
+    m.grade ?? t?.level ?? 5,
+  );
+  const note = (text: string) => (
+    <Text accessibilityLiveRegion="polite" style={font(14, false, "#5b6b66")}>
+      {text}
+    </Text>
+  );
+  const helper = () => {
+    if (!help.signedIn) return note("Yapay zekâ yardımcısı için giriş yap.");
+    if (!help.rule) return null;
+    if (help.rule.help === "yok")
+      return note(
+        "Öğretmenin bu testlerde yapay zekâ yardımını kapattı. Kendine güven!",
+      );
+    return (
+      <View style={{ gap: 8 }}>
+        {help.hints.map((text, n) => (
+          <View key={n} style={c.hint}>
+            <Text style={font(15, false, "#3d3200")}>
+              {n + 1 + ". ipucu · " + text}
+            </Text>
+          </View>
+        ))}
+        {!!help.explanation && (
+          <View style={c.hint}>
+            <Text style={font(15, false, "#3d3200")}>{help.explanation}</Text>
+          </View>
+        )}
+        {!!help.closedText && note(help.closedText)}
+        {!!help.problem && note(help.problem)}
+        {!m.review &&
+          help.canHint &&
+          button(
+            help.busy
+              ? "Düşünüyor…"
+              : (help.hints.length ? "Bir ipucu daha" : "İpucu iste") +
+                  " (" +
+                  help.left +
+                  " hak)",
+            help.hint,
+            "topic-hint",
+            false,
+            help.busy,
+          )}
+        {m.review &&
+          m.row[i] !== undefined &&
+          help.canExplain &&
+          button(
+            help.busy ? "Düşünüyor…" : "Yapay zekâ ile açıkla",
+            () => help.explain(m.row[i]),
+            "topic-explain",
+            false,
+            help.busy,
+          )}
+      </View>
+    );
+  };
   // Courses the learner folded away on this screen.
   const [folded, fold] = useState<number[]>([]);
   const [gradeOpen, pickGrade] = useState(false);
@@ -387,15 +465,19 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
                 <Text style={font(15, true)}>Bir örnek</Text>
                 <Text style={font(16)}>{t.example}</Text>
               </View>
-              {button(
-                m.complete
-                  ? "Tekrar çöz"
-                  : m.row.length
-                    ? "Teste devam et"
-                    : "Teste başla",
-                m.begin,
-                "topic-begin",
-                true,
+              {teacher ? (
+                <AnswerKey questions={t.questions} large={r.large} />
+              ) : (
+                button(
+                  m.complete
+                    ? "Tekrar çöz"
+                    : m.row.length
+                      ? "Teste devam et"
+                      : "Teste başla",
+                  m.begin,
+                  "topic-begin",
+                  true,
+                )
               )}
             </>
           ) : q ? (
@@ -413,6 +495,7 @@ export function Library({ s, r, m }: Props & { m: Shelf }) {
                   m.review,
                 ),
               )}
+              {helper()}
               {m.review && (
                 <>
                   <Text accessibilityLiveRegion="polite" style={font(16)}>
@@ -1258,6 +1341,13 @@ const c = StyleSheet.create({
     maxWidth: "100%",
   },
   tip: { padding: 14, gap: 6, backgroundColor: "#e1f6ed", borderRadius: 13 },
+  hint: {
+    padding: 12,
+    backgroundColor: "#fff7dc",
+    borderColor: "#f2d98b",
+    borderWidth: 1,
+    borderRadius: 13,
+  },
   hero: {
     borderRadius: 23,
     overflow: "hidden",

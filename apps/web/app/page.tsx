@@ -15,6 +15,7 @@ import {
   FlaskConical,
   ChartNoAxesColumn,
   LayoutDashboard,
+  Accessibility,
   Check,
   Clock3,
   CloudCheck,
@@ -54,7 +55,7 @@ import {
 } from "@esitai/shared/src/learning";
 import { useStudy } from "@esitai/shared/src/use-study";
 import { studyLesson } from "@esitai/shared/src/reader";
-import { ReaderSettings, speaker } from "./reader";
+import { openEvent, ReaderSettings, speaker } from "./reader";
 // Sesli okuma çubuğu yalnız ders ekranında gerekir
 const Guide = lazy(() => import("./guide"));
 // Ana sayfadaki erişilebilirlik önerisi ilk açılışı ağırlaştırmasın diye ayrı yüklenir
@@ -92,6 +93,9 @@ const VisualFeedbackCue = lazy(() =>
 
 import { Courses } from "./courses";
 import { Account, client } from "./account";
+import { lessonItem, useQuizHelp } from "@esitai/shared/src/use-quiz-help";
+import { QuizHelper, quizApi } from "./quiz-help";
+import { AnswerKey } from "./answer-key";
 import {
   useIdentity,
   scoreSync,
@@ -214,6 +218,12 @@ function Student({
   );
   useEffect(() => addScores(useApp, smsEarned), [useApp, smsEarned, s.ready]);
   const m = useStudy(s, model, speaker);
+  const help = useQuizHelp(
+    client,
+    quizApi,
+    q ? lessonItem(lessons[s.index], questionIndex) : undefined,
+    prefs?.grade ?? s.practice.grade ?? 5,
+  );
   const { r, t, l: lesson } = m;
   const large = r.large;
   const current = useRef<HTMLHeadingElement>(null);
@@ -257,6 +267,17 @@ function Student({
     if (q && choice !== undefined) feedback.current?.focus();
   }, [q, choice]);
   const shelf = useLibrary(s, effectivePrefs, () => window.scrollTo(0, 0));
+  // Teachers start on the class panel; students on their lessons.
+  const landed = useRef("");
+  useEffect(() => {
+    if (!teacher || !profile || landed.current === profile.id) return;
+    landed.current = profile.id;
+    if (screen === "home") go("panel");
+    // Tests and own progress are student screens.
+  }, [teacher, profile, screen, go]);
+  useEffect(() => {
+    if (teacher && (q || progress || screen === "result")) go("home");
+  }, [teacher, q, progress, screen, go]);
   const [picking, setPicking] = useState(false);
   // The fraction pilot belongs to 5th grade; other grades see their courses.
   const fractions = teacher || shelf.grade === undefined || shelf.grade === 5;
@@ -311,26 +332,27 @@ function Student({
           <nav className="flex" aria-label="Ana menü">
             {(
               [
-                ["home", "Derslerim", House],
                 ...(teacher
                   ? [
                       ["panel", "Panel", LayoutDashboard] as const,
                       ...(profile
                         ? [["classes", "Sınıflarım", Users] as const]
                         : []),
+                      ["home", "Dersler", House] as const,
+                      ["library", "Kütüphane", LibraryBig] as const,
+                      ["optical", "QR aktar", QrCode] as const,
                     ]
-                  : profile
-                    ? [["assistant", "Asistan", MessagesSquare] as const]
-                    : []),
-                [
-                  "progress",
-                  teacher ? "Sonuçlar" : "İlerlemem",
-                  ChartNoAxesColumn,
-                ],
-                ["library", "Kütüphane", LibraryBig],
-                ["games", "Oyunlar", Gamepad2],
-                ["lab", "Lab", FlaskConical],
-                ["optical", "QR aktar", QrCode],
+                  : [
+                      ["home", "Derslerim", House] as const,
+                      ...(profile
+                        ? [["assistant", "Asistan", MessagesSquare] as const]
+                        : []),
+                      ["progress", "İlerlemem", ChartNoAxesColumn] as const,
+                      ["library", "Kütüphane", LibraryBig] as const,
+                      ["games", "Oyunlar", Gamepad2] as const,
+                      ["lab", "Lab", FlaskConical] as const,
+                      ["optical", "QR aktar", QrCode] as const,
+                    ]),
                 ...(profile && !teacher
                   ? [
                       ["classes", "Sınıflarım", Users] as const,
@@ -368,19 +390,30 @@ function Student({
           <div className="flex items-center readerActions">
             <ReaderSettings
               m={m}
+              button={false}
               activeNeeds={personal.context.needs}
               onSelectNeeds={(needs) => personal.applyNeeds(needs, m)}
             />
-            <button
-              className="size"
-              title="Büyük yazı"
-              aria-label="Büyük yazı"
-              aria-pressed={large}
-              onClick={() => m.toggle("large")}
-            >
-              <Type />
-            </button>
-            <Account profile={profile} logout={logout} />
+            <Account profile={profile} logout={logout}>
+              <button
+                role="menuitem"
+                onClick={() => window.dispatchEvent(new Event(openEvent))}
+              >
+                <Accessibility aria-hidden />
+                Erişilebilirlik
+              </button>
+              <button
+                role="menuitemcheckbox"
+                aria-checked={large}
+                onClick={() => m.toggle("large")}
+              >
+                <Type aria-hidden />
+                Büyük yazı
+                <span className="accountMenuState">
+                  {large ? "Açık" : "Kapalı"}
+                </span>
+              </button>
+            </Account>
           </div>
         </div>
       </header>
@@ -397,7 +430,7 @@ function Student({
           ) : screen === "optical" ? (
             <Optical back={toHome} />
           ) : screen === "library" ? (
-            <Library s={s} m={shelf} reader={r} />
+            <Library s={s} m={shelf} reader={r} teacher={teacher} />
           ) : screen === "games" ? (
             <Games s={s} reader={r} />
           ) : screen === "lab" ? (
@@ -466,7 +499,7 @@ function Student({
                   </span>
                 ) : (
                   <button onClick={() => go("home")}>
-                    <ArrowLeft /> Derslerim
+                    <ArrowLeft /> {teacher ? "Dersler" : "Derslerim"}
                   </button>
                 )}
                 <span
@@ -640,16 +673,18 @@ function Student({
                               : "Kesirlerin dünyası"
                             : "Ders sonuçları"}
                         </h2>
-                        <div className="count">
-                          <span>
-                            {done} / {lessons.length} tamamlandı
-                          </span>
-                          <progress
-                            value={done}
-                            max={lessons.length}
-                            aria-label="Ders ilerlemesi"
-                          />
-                        </div>
+                        {!teacher && (
+                          <div className="count">
+                            <span>
+                              {done} / {lessons.length} tamamlandı
+                            </span>
+                            <progress
+                              value={done}
+                              max={lessons.length}
+                              aria-label="Ders ilerlemesi"
+                            />
+                          </div>
+                        )}
                       </div>
                       <div className="cards">
                         {lessons.map((l, i) => {
@@ -836,6 +871,18 @@ function Student({
                           />
                         </p>
                       )}
+                      {teacher && m.example && (
+                        <AnswerKey
+                          questions={lesson.questions.map(
+                            ([prompt, options, correct, why]) => ({
+                              prompt,
+                              options,
+                              correct,
+                              why,
+                            }),
+                          )}
+                        />
+                      )}
                       <div className="readerNext">
                         {m.step > 0 && (
                           <button onClick={m.back}>
@@ -843,14 +890,24 @@ function Student({
                             {t("Önceki adım", "Previous step")}
                           </button>
                         )}
-                        <button
-                          className="primary"
-                          aria-keyshortcuts="Alt+Enter"
-                          onClick={m.forward}
-                        >
-                          {m.action}
-                          <ArrowRight />
-                        </button>
+                        {teacher && m.example ? (
+                          <button
+                            className="primary"
+                            onClick={() => go("home")}
+                          >
+                            Derslere dön
+                            <ArrowRight />
+                          </button>
+                        ) : (
+                          <button
+                            className="primary"
+                            aria-keyshortcuts="Alt+Enter"
+                            onClick={m.forward}
+                          >
+                            {m.action}
+                            <ArrowRight />
+                          </button>
+                        )}
                       </div>
                     </>
                   ) : q ? (
@@ -890,6 +947,13 @@ function Student({
                           )}
                         </button>
                       ))}
+                      {!teacher && (
+                        <QuizHelper
+                          h={help}
+                          answered={choice !== undefined}
+                          chosen={choice}
+                        />
+                      )}
                       {choice !== undefined && (
                         <div role="status" tabIndex={-1} ref={feedback}>
                           {r.sign && (

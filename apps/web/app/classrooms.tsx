@@ -16,6 +16,7 @@ import {
   useClassrooms,
   type ClassCache,
 } from "@esitai/shared/src/classrooms";
+import { helpLabels } from "@esitai/shared/src/use-quiz-help";
 import type { Profile } from "@esitai/shared/src/account";
 import { Booklets } from "./booklets";
 import { SharedPlans } from "./learner";
@@ -165,6 +166,43 @@ export function Classrooms({ profile }: { profile: Profile }) {
                       <p>Henüz katılan öğrenci yok.</p>
                     ))}
                 </>
+              )}
+              {m.teacher && room.help && (
+                <fieldset className="quizHelpSetting">
+                  <legend>Testlerde yapay zekâ yardımı</legend>
+                  <select
+                    aria-label="Yardım düzeyi"
+                    value={room.help}
+                    onChange={(e) =>
+                      m.setHelp(
+                        room.id,
+                        e.target.value as typeof room.help & string,
+                        room.hints ?? 2,
+                      )
+                    }
+                  >
+                    {(["yok", "ipucu", "cevap"] as const).map((k) => (
+                      <option key={k} value={k}>
+                        {helpLabels[k]}
+                      </option>
+                    ))}
+                  </select>
+                  {room.help !== "yok" && (
+                    <select
+                      aria-label="Soru başına ipucu"
+                      value={room.hints ?? 2}
+                      onChange={(e) =>
+                        m.setHelp(room.id, room.help!, Number(e.target.value))
+                      }
+                    >
+                      {[1, 2, 3].map((n) => (
+                        <option key={n} value={n}>
+                          Soru başına en fazla {n} ipucu
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </fieldset>
               )}
               {m.teacher && <Booklets owner={profile.id} room={room.id} />}
               {m.teacher && open && (

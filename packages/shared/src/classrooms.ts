@@ -9,6 +9,9 @@ export type Classroom = {
   code?: string;
   members?: string[];
   teacher?: string;
+  /** Teacher only: AI help in tests for this class, and hints per question. */
+  help?: "yok" | "ipucu" | "cevap";
+  hints?: number;
 };
 export type ClassCache = {
   read: (key: string) => Promise<Classroom[] | undefined>;
@@ -149,9 +152,32 @@ export function useClassrooms(
       submitting.current = false;
     }
   }
+  async function setHelp(
+    room: string,
+    help: NonNullable<Classroom["help"]>,
+    hints: number,
+  ) {
+    if (!db || !teacher) return;
+    setError("");
+    const before = rooms;
+    setRooms((list) =>
+      list.map((r) => (r.id === room ? { ...r, help, hints } : r)),
+    );
+    const { error } = await db.rpc("set_quiz_help", {
+      expected_user: profile.id,
+      room,
+      help,
+      hints,
+    });
+    if (error) {
+      setRooms(before);
+      setError("Yardım ayarı kaydedilemedi. Bağlantını kontrol et.");
+    } else setNotice("Yapay zekâ yardım ayarı kaydedildi.");
+  }
   return {
     teacher,
     rooms,
+    setHelp,
     input,
     setInput,
     busy,

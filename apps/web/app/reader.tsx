@@ -45,10 +45,13 @@ export function ReaderSettings({
   m,
   activeNeeds = [],
   onSelectNeeds,
+  button = true,
 }: {
   m: Study;
   activeNeeds?: SupportNeed[];
   onSelectNeeds?: (needs: SupportNeed[]) => void;
+  /** False when the settings open from another control (the account menu). */
+  button?: boolean;
 }) {
   const [open, show] = useState(false);
   useEffect(() => {
@@ -61,21 +64,23 @@ export function ReaderSettings({
   }, [m.sound]);
   return (
     <>
-      <button
-        className="size a11yButton"
-        aria-label="Erişilebilirlik"
-        title="Erişilebilirlik"
-        aria-haspopup="dialog"
-        onClick={() => {
-          m.sound.stop();
-          show(true);
-        }}
-      >
-        <Accessibility />
-        <span className="a11yLabel" aria-hidden="true">
-          Erişilebilirlik
-        </span>
-      </button>
+      {button && (
+        <button
+          className="size a11yButton"
+          aria-label="Erişilebilirlik"
+          title="Erişilebilirlik"
+          aria-haspopup="dialog"
+          onClick={() => {
+            m.sound.stop();
+            show(true);
+          }}
+        >
+          <Accessibility />
+          <span className="a11yLabel" aria-hidden="true">
+            Erişilebilirlik
+          </span>
+        </button>
+      )}
       {open && (
         <Suspense fallback={null}>
           <ReaderDialog
