@@ -2,11 +2,15 @@
 import { useRef, useState } from "react";
 import { CheckCircle2, RadioTower, Usb, X } from "lucide-react";
 
-// Seçilen dosyayı USB kablosuyla bağlı LoRa verici karta (ESP32) yollar.
+import { inspect, pqrSize, type Config } from "@esitai/shared/src/optical";
+import type { Mode } from "@esitai/shared/src/use-optical";
+import { buildPqr, webPrepare } from "./optical-media";
+
+// PQR paketini USB kablosuyla bağlı LoRa verici karta (ESP32) yollar.
 // Kart dosyayı LoRa ile yayınlar; aktarıcı üzerinden alıcıya atlayarak ulaşır.
 // Protokol: donanim/lora-atlamali/main/main.cpp (DOSYA / HAZIR / ALINDI / ONAY satırları).
 
-const MAX = 64 * 1024; // kartın bellek sınırı
+const MAX = 64 * 1024 - pqrSize; // kartın bellek sınırı
 const CHUNK = 200;
 
 type SerialPortLike = {
@@ -31,40 +35,56 @@ const hex = (b: ArrayBuffer) =>
   );
 
 // Resim 64 KB'tan büyükse tarayıcıda küçültülür (en fazla 960 px, WebP).
-async function fit(
-  file: File,
-): Promise<{ data: Uint8Array<ArrayBuffer>; name: string }> {
-  if (file.size <= MAX)
-    return { data: new Uint8Array(await file.arrayBuffer()), name: file.name };
+async function fit(file: Blob): Promise<Blob> {
+  if (file.size <= MAX) return file;
   if (!file.type.startsWith("image/"))
     throw Error(
       "LoRa en fazla 64 KB taşır. Videolar QR ya da Wi-Fi ile gönderilmeli.",
     );
   const img = await createImageBitmap(file);
-  for (const [side, q] of [
-    [960, 0.7],
-    [720, 0.6],
-    [560, 0.5],
-    [420, 0.45],
-  ] as const) {
-    const k = Math.min(1, side / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(img.width * k);
-    c.height = Math.round(img.height * k);
-    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-    const blob = await new Promise<Blob | null>((r) =>
-      c.toBlob(r, "image/webp", q),
-    );
-    if (blob && blob.size <= MAX)
-      return {
-        data: new Uint8Array(await blob.arrayBuffer()),
-        name: file.name.replace(/\.[^.]+$/, "") + ".webp",
-      };
+  try {
+    for (const [side, q] of [
+      [960, 0.7],
+      [720, 0.6],
+      [560, 0.5],
+      [420, 0.45],
+    ] as const) {
+      const k = Math.min(1, side / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise<Blob | null>((r) =>
+        c.toBlob(r, "image/webp", q),
+      );
+      if (blob && blob.size <= MAX) return blob;
+    }
+    throw Error("Resim 64 KB'a küçültülemedi.");
+  } finally {
+    img.close();
   }
-  throw Error("Resim 64 KB'a küçültülemedi.");
 }
 
-export function LoraSend({ file }: { file: File }) {
+type Props = { file: File; config: Config; mode: Mode | 3 };
+
+export async function prepareLoraPqr({ file, config, mode }: Props) {
+  const asset = file.type.startsWith("image/")
+    ? await webPrepare(file, mode, new AbortController().signal, () => {})
+    : undefined;
+  try {
+    const blob = await fit(asset?.blob ?? file);
+    const data = new Uint8Array(await blob.arrayBuffer());
+    const info = await inspect({
+      size: data.length,
+      read: async (offset, length) => data.subarray(offset, offset + length),
+    });
+    return buildPqr(blob, info, config);
+  } finally {
+    asset?.release();
+  }
+}
+
+export function LoraSend({ file, config, mode }: Props) {
   const [state, setState] = useState<
     "idle" | "busy" | "live" | "done" | "error"
   >("idle");
@@ -106,11 +126,16 @@ export function LoraSend({ file }: { file: File }) {
     setState("busy");
     setDetail("");
     try {
-      const { data, name } = await fit(file);
-      const safe = name.replace(/\s+/g, "_").slice(0, 40);
-      const sha = hex(await crypto.subtle.digest("SHA-256", data));
       setText("Kart seçiliyor…");
       const p = await serial()!.requestPort();
+      setText("PQR paketi hazırlanıyor…");
+      const packet = await prepareLoraPqr({ file, config, mode });
+      const data = new Uint8Array(await packet.arrayBuffer());
+      const stem = file.name
+        .replace(/\.[^.]+$/, "")
+        .replace(/[^a-zA-Z0-9_-]/g, "_");
+      const safe = (stem.slice(0, 36) || "EsitAI") + ".pqr";
+      const sha = hex(await crypto.subtle.digest("SHA-256", data));
       await p.open({ baudRate: 115200 });
       port.current = p;
       // ESP32 kartları DTR/RTS ile yeniden başlar: bırakıp açılmasını bekle
@@ -215,6 +240,12 @@ export function LoraSend({ file }: { file: File }) {
         <button onClick={() => void stop().then(() => setState("idle"))}>
           <X /> {state === "done" ? "Kapat" : "Durdur"}
         </button>
+      )}
+      {state === "idle" && (
+        <small>
+          Dosya PQR olarak gönderilir. Gerekirse fotoğraf 64 KB sınırına sığacak
+          şekilde küçültülür.
+        </small>
       )}
       {text && (
         <p className={state === "error" ? "oqLoraError" : undefined}>

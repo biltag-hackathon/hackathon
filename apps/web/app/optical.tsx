@@ -479,7 +479,7 @@ export default function Optical({ back }: { back: () => void }) {
                 >
                   <Radio /> Yayını başlat
                 </button>
-                <LoraSend file={choice} />
+                <LoraSend file={choice} config={config} mode={mode} />
                 <button onClick={reset}>Başka dosya seç</button>
               </>
             ) : (
