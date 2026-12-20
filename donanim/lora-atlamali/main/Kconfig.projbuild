@@ -1,0 +1,49 @@
+
+menu "EsitAI LoRa"
+    choice ESITAI_ROLE
+        prompt "Rol"
+        default ESITAI_ROLE_SENDER
+        config ESITAI_ROLE_SENDER
+            bool "Verici"
+        config ESITAI_ROLE_RELAY
+            bool "Aktarici"
+        config ESITAI_ROLE_RECEIVER
+            bool "Alici (Bluetooth ile telefona verir)"
+    endchoice
+    config ESITAI_NODE_ID
+        int "Cihaz numarasi"
+        range 1 254
+        default 1
+    config ESITAI_FORCE_HOP
+        bool "Alici yalniz aktaricidan gelen paketleri kabul etsin (atlama gosterimi)"
+        default y
+    choice ESITAI_BOARD
+        prompt "Kart"
+        default ESITAI_BOARD_TTGO
+        config ESITAI_BOARD_TTGO
+            bool "TTGO / LilyGO LoRa32 V2.1 (SX1278)"
+        config ESITAI_BOARD_HELTEC_V2
+            bool "Heltec WiFi LoRa 32 V2 (SX1278)"
+    endchoice
+    config ESITAI_FREQ_KHZ
+        int "Frekans (kHz), 433 ISM bandi"
+        range 433050 434790
+        default 433500
+    config ESITAI_SF
+        int "Yayilma faktoru SF (7 hizli, 12 uzak)"
+        range 7 12
+        default 7
+    config ESITAI_BW_KHZ
+        int "Bant genisligi kHz (125, 250 ya da 500)"
+        default 125
+    config ESITAI_POWER
+        int "Guc dBm (yasal sinir 10)"
+        range 2 17
+        default 10
+    config ESITAI_MAX_TTL
+        int "Bir paketin en fazla atlama sayisi"
+        default 3
+    config ESITAI_RELAY_COUNT
+        int "Verici ile alici arasindaki aktarici sayisi"
+        default 1
+endmenu
