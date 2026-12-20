@@ -518,6 +518,16 @@ Android ve iOS’ta bu seçenek güncel EsitVideo modülünü içeren uygulama d
 
 ## Twilio ve Android SMS pilotu
 
+### Vercel ile ekip aramaları
+
+[Arama paneli](https://www.tahakaraca.com/esitai/) ve Twilio’nun `POST /webhooks/voice` adresi Vercel’deki `esitai-voice` servisine bağlı. Dört kişilik ekip, bilgisayar ve Cloudflare tüneli kapalıyken de ders yapabilir. **Ara** düğmesi gerçek arama başlatır ve deneme dakikası kullanır. Android SMS geçidi ayrı çalışır.
+
+Supabase’de `backend/voice_cloud.sql` ile tanımlanan şema, ekip profillerini ve ödev özetlerini şifreli tutar. Ders sırasında farklı sunucular aynı görüşmeye devam edebilir. Yerelde değişen ödevler otomatik aktarılmaz. Yerel Supabase çalışırken kurulumun yapıldığı bilgisayarda `backend` klasöründen `uv run --env-file .env.channels python voice_release.py sync` çalıştırın. Dört profilin doğrulandığını kontrol edin.
+
+Servisi güncellerken `backend` klasöründen `uv run python voice_release.py stage /tmp/esitai-yayin` ile boş bir klasöre yalnızca gereken dosyaları hazırlayın. Bu klasörü Vercel’deki `esitai-voice` projesine yayımlayın. `ESITAI_VOICE_CONFIG` yalnızca arama servisinde, eşleşen `ESITAI_RELAY_TOKEN` ise site projesinde gizli üretim ayarı olarak tutulur. Arama servisinde `ESITAI_ALLOW_DIAL=1` yalnızca gerçek aramalar için açılır. `backend/test_voice_cloud.py` testlerini ayrı bir deneme veritabanında çalıştırın.
+
+### Yerel geçit kurulumu
+
 Telefon aramalarını Twilio Voice, SMS gönderimini ayrı Android telefonun SIM kartı üstlenir. Öğrenci normal telefon hattını kullanır. Geçit telefonu ve sunucu için internet gerekir. İlk denemede öğrenci bilgisi içermeyen bir deneme hesabı kullanın.
 
 1. Proje kökünde `npm run channels:init` çalıştırın. `backend/.env.channels` ayarları ve `~/.config/esitai/pilots.json` izin listesi yalnızca dosya sahibinin erişimine açık oluşturulur. Komut mevcut dosyaların üzerine yazmaz. Anahtarları sohbete, Git’e veya istemciye koymayın.

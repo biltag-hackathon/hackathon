@@ -1,6 +1,7 @@
 """Question-first telephone tutoring, using the team's local model and lesson bank."""
 
 import json
+import os
 import re
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from dataclasses import dataclass
@@ -252,9 +253,11 @@ class Tutor:
         text = self.fallback
         if self.future:
             try:
-                text = self.future.result(timeout=1.25) or text
+                # Serverless invocations cannot depend on a background Future surviving.
+                cloud = bool(os.getenv("ESITAI_VOICE_DSN"))
+                text = self.future.result(timeout=4.5 if cloud else 1.25) or text
             except TimeoutError:
-                if self.waits < 2:
+                if not cloud and self.waits < 2:
                     self.waits += 1
                     return Reply(
                         "Bir saniye, düşünelim." if self.waits == 1 else "",

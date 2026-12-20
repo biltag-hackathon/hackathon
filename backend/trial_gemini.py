@@ -20,6 +20,11 @@ def available():
 
 
 def settings():
+    if os.getenv("ESITAI_VOICE_DSN"):
+        return {
+            "GEMINI_API_KEY": os.environ["VOICE_GEMINI_KEY"],
+            "GEMINI_MODEL": os.getenv("VOICE_GEMINI_MODEL"),
+        }
     # Never load these credentials into the general API, quiz or SMS environment.
     path = Path(__file__).with_name(".env.gemini")
     if path.is_symlink() or path.stat().st_mode & 0o077:

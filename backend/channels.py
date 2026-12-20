@@ -82,7 +82,20 @@ def valid_pin(stored, value):
 
 def seen(db, key):
     result = db.execute("select response from callbacks where key=?", (key,)).fetchone()
+    if result and env("ESITAI_VOICE_DSN"):
+        from voice_store import unseal
+
+        return unseal(result[0])
     return result[0] if result else None
+
+
+def save_voice_callback(db, key, value, *, once=False):
+    if env("ESITAI_VOICE_DSN"):
+        from voice_store import seal
+
+        value = seal(value)
+    statement = "insert or ignore" if once else "insert"
+    db.execute(statement + " into callbacks(key,response) values(?,?)", (key, value))
 
 
 @webhooks.post("/webhooks/sms")
@@ -232,7 +245,7 @@ def remember(db, owner, key, topic, text, channel):
         "topic": topic,
         "channel": channel,
         "kind": "lesson",
-        "text": text,
+        "text": "" if env("ESITAI_VOICE_DSN") else text,
         "time": int(time.time() * 1000),
     }
     db.execute(
@@ -466,9 +479,7 @@ def dialogue(db, p, sid, step, turn, value, topic, demo=False):
     if step == "pin":
         if not demo and not valid_pin(p.get("pin", ""), value):
             return finish("Kod doğrulanamadı. Görüşme sona erdi.")
-        db.execute(
-            "insert or ignore into callbacks values(?,?)", ("verified-" + sid, owner)
-        )
+        save_voice_callback(db, "verified-" + sid, owner, once=True)
         command = "soru"
     if seen(db, "verified-" + sid) != owner:
         return finish("Kod doğrulanamadı.")
@@ -593,7 +604,7 @@ def voice_turn(p, sid, step, turn, value, *, adult_demo=False, homework_lookup=N
             topic = job[0] if job else (prev["topic"] if prev else "parts")
             reply = dialogue(db, p, sid, step, turn, value, topic)
             if not isinstance(reply, assistant.VoiceTurn):
-                db.execute("insert into callbacks values(?,?)", (key, reply))
+                save_voice_callback(db, key, reply)
                 return reply
 
         try:
@@ -651,7 +662,7 @@ def voice_turn(p, sid, step, turn, value, *, adult_demo=False, homework_lookup=N
                     else ask(spoken(text), "talk", turn + 1)
                 )
                 remember(db, owner, digest(key), topic, text, "voice")
-            db.execute("insert into callbacks values(?,?)", (key, xml))
+            save_voice_callback(db, key, xml)
         return xml
 
 

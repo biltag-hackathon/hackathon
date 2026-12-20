@@ -27,6 +27,10 @@ PRIVATE = Path.home() / ".config" / "esitai"
 
 
 def read_private(filename):
+    if os.getenv("ESITAI_VOICE_DSN"):
+        from voice_store import registry
+
+        return registry()[filename]
     path = PRIVATE / filename
     try:
         if path.is_symlink() or path.stat().st_mode & 0o077:
@@ -65,10 +69,14 @@ def roster():
 
 
 def team_homework(owner):
-    """Use the verified test student's own classroom permissions, only on local Supabase."""
+    """Use a scoped cloud assignment or the local test student's own classroom permissions."""
     unavailable = (
         "Şu an ödevlerini kontrol edemiyorum. Biraz sonra tekrar sorabilirsin."
     )
+    if os.getenv("ESITAI_VOICE_DSN"):
+        from voice_store import registry
+
+        return registry()["homework"].get(owner, unavailable)
     try:
         row = next((r for _, p, r in roster() if p["owner"] == owner), None)
         url, key = local_auth()
@@ -321,6 +329,8 @@ async def trial_voice(request: Request, x_esitai_ticket: str = Header(default=""
 
 
 def dial(p, job, actor):
+    if os.getenv("ESITAI_VOICE_DSN") and os.getenv("ESITAI_ALLOW_DIAL") != "1":
+        raise HTTPException(503, "dial_disabled")
     account = provider()
     if account.get("type") != "Trial" or account.get("status") != "active":
         raise HTTPException(403, "trial_required")
