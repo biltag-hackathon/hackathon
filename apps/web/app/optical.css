@@ -312,3 +312,11 @@
   background: #5a3a07;
   color: white;
 }
+
+/* LoRa ile gönder (USB'deki verici kart) */
+.oqLora { display: grid; gap: 6px; }
+.oqLora button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.oqLora p, .oqLoraNote { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.9rem; }
+.oqLora small { opacity: 0.8; }
+.oqLora svg, .oqLoraNote svg { width: 18px; height: 18px; flex: none; }
+.oqLoraError { color: #b42318; }

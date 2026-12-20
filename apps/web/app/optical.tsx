@@ -38,6 +38,7 @@ import {
   downloadPqr,
   openPqr,
 } from "./optical-media";
+import { LoraSend } from "./lora-send";
 import "./optical.css";
 
 export default function Optical({ back }: { back: () => void }) {
@@ -478,6 +479,7 @@ export default function Optical({ back }: { back: () => void }) {
                 >
                   <Radio /> Yayını başlat
                 </button>
+                <LoraSend file={choice} config={config} mode={mode} />
                 <button onClick={reset}>Başka dosya seç</button>
               </>
             ) : (

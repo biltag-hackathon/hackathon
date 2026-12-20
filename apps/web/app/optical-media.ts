@@ -37,10 +37,13 @@ export function webJournal(): Journal {
   };
 }
 export type WebMedia = { blob: Blob; url: string };
-export function downloadPqr(media: WebMedia & Info, config: Config) {
-  const blob = new Blob([pqrHeader(media, config), media.blob], {
+export function buildPqr(blob: Blob, info: Info, config: Config) {
+  return new Blob([pqrHeader(info, config), blob], {
     type: "application/octet-stream",
   });
+}
+export function downloadPqr(media: WebMedia & Info, config: Config) {
+  const blob = buildPqr(media.blob, media, config);
   const link = document.createElement("a");
   const url = URL.createObjectURL(blob);
   link.href = url;
