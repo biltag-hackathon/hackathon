@@ -134,3 +134,42 @@ test("SMS results count toward lesson scores only on the first attempt", () => {
     mistakes: { Y03: 1 },
   });
 });
+
+test("SMS conversation: templates go as plain text, answers fit the question", async () => {
+  const { outgoing, smsAnswer, smsThread, smsTemplates, empty } = await import(
+    "./src/access"
+  );
+  assert.ok(smsTemplates.length >= 4);
+  assert.equal(
+    outgoing({ id: "abcdefgh", topic: "parts", text: "İpucu ver", plain: true }),
+    "İpucu ver",
+  );
+  assert.equal(
+    outgoing({ id: "abcdefgh", topic: "parts", text: "soru" }),
+    "EAI abcdefgh parts soru",
+  );
+  const quiz = {
+    id: "q1234567",
+    time: 2,
+    topic: "parts" as const,
+    channel: "sms" as const,
+    kind: "quiz" as const,
+    text: "1/2 mi 1/3 mü büyük?",
+    options: ["1/2", "1/3"],
+  };
+  // İzzet's questions take the bare letter; app cards an EAI answer command.
+  assert.deepEqual(smsAnswer({ ...quiz, question: "k1" }, 1), {
+    text: "B",
+    plain: true,
+  });
+  assert.deepEqual(smsAnswer(quiz, 0), { text: "yanit q1234567 A", plain: false });
+  const thread = smsThread({
+    ...empty,
+    events: [quiz, { ...quiz, id: "w1234567", channel: "web", time: 1 }],
+    sent: [{ id: "s", text: "Bana bir soru sor", time: 1, topic: "parts" }],
+  });
+  assert.deepEqual(
+    thread.map((t) => t.side),
+    ["out", "in"],
+  );
+});

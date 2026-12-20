@@ -41,6 +41,8 @@ const api =
 export function Assistant(
   props: AssistantProps & {
     access: () => void;
+    /** Opens the SMS questions conversation. */
+    sms?: () => void;
     large: boolean;
     top: () => void;
     /** Scrolls to the newest message. */
@@ -313,6 +315,7 @@ export function Assistant(
                 "eval-due",
                 coach.due,
               )}
+            {props.sms && chip("SMS soruları", "assistant-sms", props.sms)}
             {chip("SMS ve telefon", "access-open", props.access)}
           </View>
           <View style={c.chat}>

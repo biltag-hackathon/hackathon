@@ -234,7 +234,20 @@ export function useAccess(
         await save({
           ...current,
           draft: undefined,
-          waiting: [...current.waiting, draft].slice(-30),
+          waiting: draft.plain
+            ? current.waiting
+            : [...current.waiting, draft].slice(-30),
+          sent: [
+            ...(current.sent ?? []),
+            {
+              id: draft.id,
+              text: draft.plain
+                ? draft.text
+                : draft.text.replace(/^yanit \S+ /, "Cevap: "),
+              time: Date.now(),
+              topic: draft.topic,
+            },
+          ].slice(-80),
         });
         setMessage("Gönderim başlatıldı. Teslim henüz doğrulanmadı.");
       } else setMessage("Gönderim iptal edildi.");
@@ -244,6 +257,22 @@ export function useAccess(
       lock.current = false;
       setBusy(false);
     }
+  }
+  /** Sends one SMS right away (the student already chose it), in SMS mode. */
+  async function text(
+    value: string,
+    sendVia: Device["compose"],
+    plain = true,
+    subject = topic,
+  ) {
+    const body = value.trim().replace(/\s+/g, " ").slice(0, 180);
+    if (!body || lock.current || !ready || busy) return;
+    await save({
+      ...state.current,
+      mode: "sms",
+      draft: { id: device.id(), topic: subject, text: body, plain },
+    });
+    await openSms(sendVia);
   }
   function ingest(value = paste) {
     if (!owner || !ready || !value.trim()) return false;
@@ -347,7 +376,7 @@ export function useAccess(
   const rows = saved.events
     .filter((r) => !r.link || !saved.events.some((q) => q.id === r.link))
     .reverse();
-  const text = saved.draft ? outgoing(saved.draft) : "";
+  const draftText = saved.draft ? outgoing(saved.draft) : "";
   return {
     ready,
     busy,
@@ -383,8 +412,9 @@ export function useAccess(
       grade.current = value;
     },
     summary: smsSummary(saved.events),
-    text,
-    parts: segments(text),
+    text: draftText,
+    sendText: text,
+    parts: segments(draftText),
     answerFor: (id: string) => saved.events.find((e) => e.link === id),
     waitingFor: (id: string) =>
       [...saved.pending, ...saved.waiting].some((c) =>

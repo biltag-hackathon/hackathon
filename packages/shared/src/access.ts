@@ -26,7 +26,42 @@ export type Command = {
   topic: Topic;
   text: string;
   simulate?: boolean;
+  /** Sent as written, to the SMS assistant, instead of as an EAI command. */
+  plain?: boolean;
 };
+/** Ready-made SMS messages; the SMS assistant answers each with a signed card. */
+export const smsTemplates = [
+  "Bana bir soru sor",
+  "İpucu ver",
+  "Konuyu anlat",
+  "Farklı anlat",
+  "Bir örnek ver",
+  "Tekrar et",
+];
+export type Sent = { id: string; text: string; time: number; topic: Topic };
+export type ThreadItem =
+  | { side: "in"; time: number; event: AccessEvent }
+  | { side: "out"; time: number; sent: Sent };
+/** The SMS conversation in time order, like a messaging app. */
+export function smsThread(saved: Saved): ThreadItem[] {
+  return [
+    ...saved.events
+      .filter((e) => e.channel === "sms")
+      .map((event) => ({ side: "in" as const, time: event.time, event })),
+    ...(saved.sent ?? []).map((sent) => ({
+      side: "out" as const,
+      time: sent.time,
+      sent,
+    })),
+  ].sort((a, b) => a.time - b.time);
+}
+/** What to text back for a question card: İzzet's questions take the bare letter. */
+export function smsAnswer(e: AccessEvent, choice: number) {
+  const letter = "ABCD"[choice];
+  return e.question
+    ? { text: letter, plain: true }
+    : { text: "yanit " + e.id + " " + letter, plain: false };
+}
 export const modes = { net: "İnternet", sms: "SMS", offline: "Çevrimdışı" };
 export const channels = {
   web: "İnternet",
@@ -62,6 +97,8 @@ export type Saved = Feed & {
   draft?: Command;
   waiting: Command[];
   fragment?: string;
+  /** SMS the student sent, for the conversation view. */
+  sent?: Sent[];
 };
 export const empty: Saved = {
   events: [],
@@ -79,6 +116,7 @@ export function mergeEvents(old: AccessEvent[], fresh: AccessEvent[]) {
   return [...rows.values()].sort((a, b) => a.time - b.time).slice(-80);
 }
 export function outgoing(q: Command) {
+  if (q.plain) return q.text;
   return "EAI " + q.id + " " + q.topic + " " + q.text;
 }
 export function segments(text: string) {

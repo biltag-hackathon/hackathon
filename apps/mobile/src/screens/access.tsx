@@ -32,7 +32,7 @@ import {
   planLabels,
   type Mode,
 } from "@esitai/shared/src/access";
-import { useAccess, type AccessModel } from "@esitai/shared/src/use-access";
+import { useAccess } from "@esitai/shared/src/use-access";
 import { client } from "./account";
 import { renk } from "./theme";
 
@@ -56,6 +56,56 @@ export function useStudentAccess(owner: string | null, active: boolean) {
   const m = useAccess(owner, active, client, device);
   const ingest = useRef(m.ingest);
   ingest.current = m.ingest;
+  // SMS listening stays on across screens and restarts until the student turns it off.
+  const [listening, setListening] = useState(false);
+  const listenKey = "sms-listen-" + owner;
+  useEffect(() => {
+    if (!owner || !inbox) return;
+    void Storage.getItem(listenKey).then(async (v) => {
+      if (v !== "1") return;
+      const ok = await PermissionsAndroid.check(
+        PermissionsAndroid.PERMISSIONS.RECEIVE_SMS,
+      );
+      setListening(ok);
+    });
+  }, [owner, listenKey]);
+  const number = m.saved.number;
+  useEffect(() => {
+    if (!inbox || !listening || !number) return;
+    const sub = inbox.addListener("onCard", ({ body }) => ingest.current(body));
+    try {
+      if (!inbox.start(number)) setListening(false);
+    } catch {
+      setListening(false);
+    }
+    return () => sub.remove();
+  }, [listening, number]);
+  async function toggleListen() {
+    if (!inbox) return;
+    if (listening) {
+      inbox.stop();
+      setListening(false);
+      void Storage.setItem(listenKey, "0");
+      return;
+    }
+    const granted = await PermissionsAndroid.requestMultiple([
+      PermissionsAndroid.PERMISSIONS.RECEIVE_SMS,
+      PermissionsAndroid.PERMISSIONS.SEND_SMS,
+    ]);
+    if (granted[PermissionsAndroid.PERMISSIONS.RECEIVE_SMS] === "granted") {
+      setListening(true);
+      void Storage.setItem(listenKey, "1");
+      // Cards that came before listening was on.
+      if (number)
+        void missed(number, Date.now() - 7 * 864e5)
+          .then((cards) => cards?.length && ingest.current(cards.join("\n")))
+          .catch(() => {});
+    } else
+      Alert.alert(
+        "SMS izni verilmedi",
+        "Gelen soruları Mesajlar'dan EşitAI'ye paylaşarak da ekleyebilirsin.",
+      );
+  }
   useEffect(() => {
     if (!m.ready) return;
     // Cards kept while the app was closed, and SMS text shared from Messages.
@@ -83,59 +133,23 @@ export function useStudentAccess(owner: string | null, active: boolean) {
     });
     return () => sub.remove();
   }, [m.sync, m.saved.pending.length, active]);
-  return m;
+  return { ...m, listening, toggleListen, composeVia: device.compose };
 }
+export type StudentAccess = ReturnType<typeof useStudentAccess>;
 const pine = renk.pine,
   ink = renk.ink;
-export function Access({
-  m,
-  back,
-  large,
-  spaced,
-}: {
-  m: AccessModel;
+export function Access(props: {
+  m: StudentAccess;
   back: () => void;
   large: boolean;
   spaced?: boolean;
+  /** Opens the SMS conversation. */
+  inbox: () => void;
 }) {
-  const { saved: s, busy, call } = m;
-  const [listening, setListening] = useState(false);
-  const importCard = useRef(m.ingest);
-  importCard.current = m.ingest;
-  useEffect(() => {
-    if (!inbox || !listening) return;
-    if (s.mode !== "sms" || !s.number) {
-      setListening(false);
-      return;
-    }
-    const sub = inbox.addListener("onCard", ({ body }) =>
-      importCard.current(body),
-    );
-    try {
-      if (!inbox.start(s.number)) setListening(false);
-    } catch {
-      setListening(false);
-    }
-    return () => {
-      sub.remove();
-      inbox?.stop();
-    };
-  }, [listening, s.number, s.mode]);
-  async function toggleReceiver() {
-    if (listening) {
-      setListening(false);
-      return;
-    }
-    const ok = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.RECEIVE_SMS,
-    );
-    if (ok === "granted") setListening(true);
-    else
-      Alert.alert(
-        "SMS izni verilmedi",
-        "Yanıtı SMS kartına yapıştırabilirsin.",
-      );
-  }
+  const { m, back, large, spaced } = props;
+  const { saved: s, busy, call, listening } = m;
+  const toggleReceiver = m.toggleListen;
+  const openInbox = props.inbox;
   useEffect(
     () => () => {
       void Speech.stop().catch(() => {});
@@ -199,6 +213,7 @@ export function Access({
         {b("access-sync", "Eşitle", () => m.sync(), false, s.mode !== "net")}
       </View>
       {title("Eğitim erişim asistanı")}
+      {b("access-sms-inbox", "SMS soruları · yazışma ekranı", openInbox, true)}
       <View style={c.row}>
         {Object.entries(modes).map(([mode, label]) =>
           b(

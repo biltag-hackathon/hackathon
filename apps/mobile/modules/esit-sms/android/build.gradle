@@ -9,8 +9,11 @@ android {
   buildFeatures { buildConfig true }
   def pilot = providers.environmentVariable("ESITAI_SMS_PILOT").orNull == "1"
   defaultConfig { buildConfigField "boolean", "PILOT", "false" }
+  // SMS listening is built in only on request, for the debug and the signed release APK alike.
   if (pilot) {
     sourceSets.debug.manifest.srcFile("src/pilot/AndroidManifest.xml")
+    sourceSets.release.manifest.srcFile("src/pilot/AndroidManifest.xml")
     buildTypes.debug.buildConfigField "boolean", "PILOT", "true"
+    buildTypes.release.buildConfigField "boolean", "PILOT", "true"
   }
 }

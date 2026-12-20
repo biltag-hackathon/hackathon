@@ -296,6 +296,7 @@ function Student({
         profile: "Profilim",
         assistant: "Asistan",
         access: "SMS ve telefon",
+        sms: "SMS soruları",
         panel: "Öğretmen paneli",
         progress: teacher ? "Sonuçlar" : "İlerlemem",
         lesson: "Ders",

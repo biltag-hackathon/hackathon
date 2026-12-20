@@ -61,6 +61,7 @@ import { smsScores } from "@esitai/shared/src/access";
 import BookStorage from "expo-sqlite/kv-store";
 import { useBookHistory } from "@esitai/shared/src/use-books";
 import { Access, useStudentAccess } from "./access";
+import { SmsInbox } from "./sms-inbox";
 import { useLearning } from "@esitai/shared/src/use-learning";
 import { useStudy } from "@esitai/shared/src/use-study";
 import { studyLesson } from "@esitai/shared/src/reader";
@@ -207,7 +208,7 @@ function Student({
     progress = screen === "progress";
   const reach = useStudentAccess(
     profile && !teacher ? profile.id : null,
-    screen === "access",
+    screen === "access" || screen === "sms",
   );
   const books = useBookHistory(
     client,
@@ -306,7 +307,7 @@ function Student({
   ).next?.id;
   const picks = shelf.picks.filter((t) => t.id !== heroTopic);
   const current =
-    screen === "access"
+    screen === "access" || screen === "sms"
       ? "assistant"
       : [...mainTabs, ...moreTabs].some(([t]) => t === screen)
         ? screen
@@ -370,7 +371,7 @@ function Student({
   // The bottom menu steps aside for the keyboard; in the chat the field stays in view.
   const keyboard = useKeyboardHeight();
   useEffect(() => {
-    if (keyboard && screen === "assistant")
+    if (keyboard && (screen === "assistant" || screen === "sms"))
       setTimeout(() => ref.current?.scrollToEnd({ animated: true }), 60);
   }, [keyboard, screen]);
   return (
@@ -463,10 +464,14 @@ function Student({
             large={large}
             spaced={spaced}
             back={() => go("assistant")}
+            inbox={() => go("sms")}
           />
+        ) : screen === "sms" && profile && !teacher ? (
+          <SmsInbox m={reach} large={large} back={() => go("access")} />
         ) : screen === "assistant" && profile && !teacher ? (
           <Assistant
             access={() => go("access")}
+            sms={() => go("sms")}
             owner={profile.id}
             prefs={prefs}
             scores={s.scores}

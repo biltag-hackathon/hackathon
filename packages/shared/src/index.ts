@@ -22,6 +22,7 @@ export type Screen =
   | "lab"
   | "panel"
   | "access"
+  | "sms"
   | "assistant"
   | "profile"
   | "classes"

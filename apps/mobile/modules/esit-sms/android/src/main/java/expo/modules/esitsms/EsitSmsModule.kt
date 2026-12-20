@@ -108,7 +108,8 @@ class EsitSmsModule : Module() {
     AsyncFunction("sendApproved") { line: String, text: String ->
       val context = requireNotNull(appContext.reactContext)
       require(BuildConfig.PILOT && line == gateway && registered != null && number.matches(line))
-      require(text.startsWith("EAI ") && text.length <= 250)
+      // An EAI command, or a short plain message for the SMS assistant.
+      require(text.isNotBlank() && text.length <= 250)
       require(context.checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED)
       @Suppress("DEPRECATION")
       val sms = if (Build.VERSION.SDK_INT >= 31) context.getSystemService(SmsManager::class.java) else SmsManager.getDefault()
