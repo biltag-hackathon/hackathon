@@ -29,7 +29,11 @@ import {
   mediaTypes,
 } from "@esitai/shared/src/optical";
 import type { Pixels } from "@esitai/shared/src/optical-display";
-import { modes, useOptical, type Mode } from "@esitai/shared/src/use-optical";
+import {
+  mediaModes,
+  useOptical,
+  type Mode,
+} from "@esitai/shared/src/use-optical";
 import {
   reader,
   webPrepare,
@@ -38,6 +42,7 @@ import {
   downloadPqr,
   openPqr,
 } from "./optical-media";
+import { LoraSend } from "./lora-send";
 import "./optical.css";
 
 export default function Optical({ back }: { back: () => void }) {
@@ -68,7 +73,7 @@ export default function Optical({ back }: { back: () => void }) {
   const t = useOptical(webSink, paint, webJournal),
     { media, config, change } = t;
   const [wide, expand] = useState(false),
-    [mode, setMode] = useState<Mode | 3>(0);
+    [mode, setMode] = useState<Mode>(0);
   const [choice, choose] = useState<File>();
   const [starting, start] = useState(false);
   const receiving = t.scanning || !!t.reading;
@@ -444,18 +449,17 @@ export default function Optical({ back }: { back: () => void }) {
                 <fieldset>
                   <legend>Aktarım biçimi</legend>
                   <div>
-                    {(choice.type.startsWith("video/")
-                      ? [...modes, "Ders videosu"]
-                      : modes
-                    ).map((name, i) => (
-                      <button
-                        key={i}
-                        aria-pressed={mode === i}
-                        onClick={() => setMode(i as Mode | 3)}
-                      >
-                        {name}
-                      </button>
-                    ))}
+                    {mediaModes(choice.type.startsWith("video/")).map(
+                      (name, i) => (
+                        <button
+                          key={i}
+                          aria-pressed={mode === i}
+                          onClick={() => setMode(i as Mode)}
+                        >
+                          {name}
+                        </button>
+                      ),
+                    )}
                   </div>
                 </fieldset>
                 <p>
@@ -478,6 +482,7 @@ export default function Optical({ back }: { back: () => void }) {
                 >
                   <Radio /> Yayını başlat
                 </button>
+                <LoraSend file={choice} config={config} mode={mode} />
                 <button onClick={reset}>Başka dosya seç</button>
               </>
             ) : (

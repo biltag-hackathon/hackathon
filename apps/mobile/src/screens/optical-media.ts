@@ -57,6 +57,7 @@ export function nativeJournal(): Journal {
 import type { Asset, Mode } from "@esitai/shared/src/use-optical";
 export const encoder = requireOptionalNativeModule<{
   binaryQR?: boolean;
+  lessonVideo?: boolean;
   convert: (uri: string, id: string) => Promise<string>;
   cancel: (id: string) => void;
 }>("EsitVideo");
@@ -190,11 +191,18 @@ export async function nativePrepare(
   if (choice.type === "video") {
     if (!encoder)
       throw Error("Video sıkıştırmak için EşitAI cihaz sürümünü kullan.");
-    const id = (small ? "compact-" : "") + randomUUID(),
+    if (mode === 3 && !encoder.lessonVideo)
+      throw Error("Ders videosu için güncel EşitAI cihaz sürümünü kullan.");
+    const id =
+        (mode === 3 ? "lesson-" : small ? "compact-" : "") + randomUUID(),
       cancel = () => encoder.cancel(id);
     signal.addEventListener("abort", cancel, { once: true });
     try {
       output = new File(await encoder.convert(choice.uri, id));
+      if (!output.exists || !output.size) {
+        if (output.exists) output.delete();
+        throw Error("Video hazırlanamadı. Orijinal modunu dene.");
+      }
     } finally {
       signal.removeEventListener("abort", cancel);
     }

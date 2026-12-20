@@ -59,7 +59,11 @@ import {
   payload,
   mediaTypes,
 } from "@esitai/shared/src/optical";
-import { useOptical, modes, type Mode } from "@esitai/shared/src/use-optical";
+import {
+  useOptical,
+  mediaModes,
+  type Mode,
+} from "@esitai/shared/src/use-optical";
 import type { Pixels } from "@esitai/shared/src/optical-display";
 import type { Reader } from "@esitai/shared/src/reader";
 const MultiCamera =
@@ -643,6 +647,11 @@ export default function Optical({
                 {label(
                   "Dosya boyutu " +
                     bytes(media.size) +
+                    (choice?.fileSize && choice.fileSize > media.size
+                      ? " (%" +
+                        Math.round((1 - media.size / choice.fileSize) * 100) +
+                        " küçüldü)"
+                      : "") +
                     ". Ekranı gören herkes dosyayı alabilir.",
                 )}
               </>
@@ -740,26 +749,33 @@ export default function Optical({
             2,
             "Boyut",
             <>
-              <View style={[c.row, one]}>
-                {modes.map((m, i) =>
+              <View style={movie ? c.row : [c.row, one]}>
+                {mediaModes(movie).map((m, i) =>
                   button(
                     m,
                     () => setMode(i as Mode),
                     "mode-" + i,
                     mode === i,
-                    !canCompress && i !== 1,
+                    (!canCompress && i !== 1) ||
+                      (i === 3 && !encoder?.lessonVideo),
                   ),
                 )}
               </View>
               {label(
                 !canCompress
                   ? "Expo Go videoyu orijinal boyutta gönderir."
-                  : mode === 1
-                    ? "Dosya aynen gönderilir."
-                    : mode === 2
-                      ? "En küçük kopya, en hızlı aktarım."
-                      : "Önerilen: dosya küçültülür, aktarım hızlanır.",
+                  : mode === 3
+                    ? "Tahta ve slayt videoları için: çok küçülür, hızlı hareketler kesik görünebilir."
+                    : mode === 1
+                      ? "Dosya aynen gönderilir."
+                      : mode === 2
+                        ? "En küçük kopya, en hızlı aktarım."
+                        : "Önerilen: dosya küçültülür, aktarım hızlanır.",
               )}
+              {movie &&
+                encoder &&
+                !encoder.lessonVideo &&
+                label("Ders videosu için EşitAI uygulamasını güncelle.")}
             </>,
           )}
           {step(3, "Ekran türü", presets)}
