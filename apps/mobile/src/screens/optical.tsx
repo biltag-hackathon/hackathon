@@ -48,7 +48,11 @@ import {
   payload,
   mediaTypes,
 } from "@esitai/shared/src/optical";
-import { useOptical, modes, type Mode } from "@esitai/shared/src/use-optical";
+import {
+  useOptical,
+  mediaModes,
+  type Mode,
+} from "@esitai/shared/src/use-optical";
 import type { Pixels } from "@esitai/shared/src/optical-display";
 import type { Reader } from "@esitai/shared/src/reader";
 const MultiCamera =
@@ -523,6 +527,11 @@ export default function Optical({
               )}
               {label(
                 bytes(media.size) +
+                  (choice?.fileSize && choice.fileSize > media.size
+                    ? " · %" +
+                      Math.round((1 - media.size / choice.fileSize) * 100) +
+                      " küçüldü"
+                    : "") +
                   " · İlk tur ≈ " +
                   eta(t.stats.seconds) +
                   " · Yayın " +
@@ -554,25 +563,31 @@ export default function Optical({
           {title(choice.fileName || "Seçilen dosya")}
           {!!choice.fileSize && label(bytes(choice.fileSize))}
           <View style={c.row}>
-            {modes.map((m, i) =>
+            {mediaModes(movie).map((m, i) =>
               button(
                 m,
                 () => setMode(i as Mode),
                 "mode-" + i,
                 mode === i,
-                !canCompress && i !== 1,
+                (!canCompress && i !== 1) || (i === 3 && !encoder?.lessonVideo),
               ),
             )}
           </View>
           {label(
             !canCompress
               ? "Expo Go videonun tamamını orijinal biçimde gönderir. Sıkıştırma EşitAI cihaz sürümünde kullanılabilir."
-              : mode === 1
-                ? "Dosya içeriği aynen korunur."
-                : mode === 2
-                  ? "Daha küçük kopya için çözünürlük düşürülür. Süre ve ses korunur."
-                  : "Dosya bu cihazda sıkıştırılır. Alıcı sıkıştırılmış kopyayı alır.",
+              : mode === 3
+                ? "Tahta ve slaytlar için 5 kare/sn ve tek kanallı ses kullanır. Hızlı hareketler kesik görünebilir. Daha küçükse orijinal dosya korunur."
+                : mode === 1
+                  ? "Dosya içeriği aynen korunur."
+                  : mode === 2
+                    ? "Daha küçük kopya için çözünürlük düşürülür. Süre ve ses korunur."
+                    : "Dosya bu cihazda sıkıştırılır. Alıcı sıkıştırılmış kopyayı alır.",
           )}
+          {movie &&
+            encoder &&
+            !encoder.lessonVideo &&
+            label("Ders videosu için EşitAI uygulamasını güncelle.")}
           {button(
             "Yayını başlat",
             () => {

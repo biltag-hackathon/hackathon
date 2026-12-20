@@ -22,6 +22,7 @@ class EsitVideoModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("EsitVideo")
     Constant("binaryQR") { true }
+    Constant("lessonVideo") { true }
     View(OpticalCamera::class) {
       Events("onCodes","onFailure")
       OnViewDestroys { view -> view.stop() }
@@ -33,8 +34,10 @@ class EsitVideoModule : Module() {
       val metadata = MediaMetadataRetriever()
       val small = id.startsWith("compact-")
       val duration: Long
+      val lesson: LessonVideo?
       val audio = try {
         metadata.setDataSource(context, input)
+        lesson = if (id.startsWith("lesson-")) LessonVideo(metadata) else null
         duration = metadata.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0
         metadata.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO) == "yes"
       } finally { metadata.release() }
@@ -51,19 +54,21 @@ class EsitVideoModule : Module() {
           val fps = if (small) 12f else if (longClip) 15f else 18f
           val bitrate = if (small) 135000 else if (longClip) 225000 else 360000
           val item = MediaItem.Builder().setUri(input)
-          val video = EditedMediaItem.Builder(item.build()).setEffects(Effects(emptyList(), listOf(
+          val video = EditedMediaItem.Builder(item.build()).setEffects(lesson?.effects ?: Effects(emptyList(), listOf(
             Presentation.createForShortSide(height), FrameDropEffect.createDefaultFrameDropEffect(fps)
           ))).build()
-          val encoder = DefaultEncoderFactory.Builder(context)
+          val encoder = lesson?.encoder(context) ?: DefaultEncoderFactory.Builder(context)
             .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(bitrate).build()).build()
           val transformer = Transformer.Builder(context)
+            .apply { if (lesson != null) setMuxerFactory(FrameworkMuxer.Factory()) }
             .setEncoderFactory(encoder)
             .setVideoMimeType(MimeTypes.VIDEO_H264)
             .setAudioMimeType(MimeTypes.AUDIO_AAC)
             .addListener(object : Transformer.Listener {
               override fun onCompleted(composition: Composition, result: ExportResult) {
                 if (jobs.remove(id) == null) return
-                if (result.videoFrameCount < 1 || (audio && result.audioMimeType == null)) {
+                if (result.videoFrameCount < 1 || (audio && result.audioMimeType == null) ||
+                  (lesson != null && (result.approximateDurationMs + 1000 < duration || (audio && result.channelCount != 1)))) {
                   fail(IllegalStateException("Eksik medya izi"))
                 } else promise.resolve(Uri.fromFile(output).toString())
               }

@@ -18,8 +18,10 @@ import {
   type Pqr,
 } from "./optical";
 import { broadcast, type Pixels } from "./optical-display";
-export const modes = ["Sıkıştır", "Orijinal", "En küçük"] as const;
-export type Mode = 0 | 1 | 2;
+const modes = ["Sıkıştır", "Orijinal", "En küçük"] as const;
+const videoModes = [...modes, "Ders videosu"] as const;
+export const mediaModes = (video: boolean) => (video ? videoModes : modes);
+export type Mode = 0 | 1 | 2 | 3;
 export type Asset<T> = T & Source & { release: () => void; pqr?: Pqr };
 type Engine<T> = {
   prepare: (
