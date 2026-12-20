@@ -13,10 +13,11 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
-import llm
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
+
+import llm
 
 router = APIRouter()
 TOPICS = ("parts", "equal", "compare")
@@ -73,6 +74,12 @@ QUESTIONS = {
 
 @contextmanager
 def transaction():
+    if os.getenv("ESITAI_VOICE_DSN"):
+        from voice_store import transaction as cloud_transaction
+
+        with cloud_transaction() as db:
+            yield db
+        return
     path = Path(os.getenv("ACCESS_DB", Path(__file__).with_name("access.sqlite")))
     path.touch(mode=0o600, exist_ok=True)
     db = sqlite3.connect(path, timeout=8)
@@ -191,13 +198,19 @@ def require_role(authorization: str, expected: str):
 def pilot(owner=None, number=None):
     # Pre-enrolled test lines only. A web request can never choose an arbitrary recipient.
     config = os.getenv("ACCESS_PILOTS")
-    if not config:
+    if os.getenv("ESITAI_VOICE_DSN"):
+        from voice_store import registry
+
+        pilots = registry()["pilots"]
+    elif not config:
         return None
+    else:
+        pilots = json.loads(Path(config).read_text())
     if owner is None and not number:
         return None
     matches = [
         p
-        for p in json.loads(Path(config).read_text())
+        for p in pilots
         if (owner is None or p["owner"] == owner)
         and (number is None or p["number"] == number)
         and p.get("verified") is True
@@ -289,6 +302,12 @@ def profile(db, owner):
 
 
 def latest(db, owner, kind=None):
+    if kind is None:
+        row = db.execute(
+            "select record from events where owner=? order by rowid desc limit 1",
+            (owner,),
+        ).fetchone()
+        return json.loads(row[0]) if row else None
     row = db.execute(
         "select record from events where owner=? and (? is null or json_extract(record,'$.kind')=?) order by rowid desc limit 1",
         (owner, kind, kind),

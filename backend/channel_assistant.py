@@ -165,6 +165,15 @@ def voice_command(value):
 
 def voice_reply(pilot, sid, turn, *, adult_demo=False, homework_lookup=None):
     _, phone = engines()
+    if os.getenv("ESITAI_VOICE_DSN"):
+        from voice_store import conversation
+
+        with conversation(phone, sid, pilot, Tutor) as isolated:
+            return _reply(isolated, pilot, sid, turn, adult_demo, homework_lookup)
+    return _reply(phone, pilot, sid, turn, adult_demo, homework_lookup)
+
+
+def _reply(phone, pilot, sid, turn, adult_demo, homework_lookup):
     for key, session in list(phone.aramalar.items()):
         if time.time() - session.baslangic > 660:
             phone.aramalar.pop(key, None)
