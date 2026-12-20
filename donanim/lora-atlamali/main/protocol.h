@@ -30,7 +30,7 @@ struct __attribute__((packed)) Header {
   uint8_t origin;   // paketi ilk üreten cihaz
   uint8_t last;     // paketi son yayınlayan cihaz
   uint8_t flags;
-  uint32_t fileId;  // SHA-256'nın ilk 4 baytı
+  uint32_t fileId;  // gönderim kimliği, tüm turlarda aynı
   uint32_t seq;     // kaynağa göre benzersiz sıra numarası
 };
 

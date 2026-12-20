@@ -141,7 +141,8 @@ static void loadFile(uint32_t size, const char* name) {
   strncpy(fileName, name, NAME_LEN);
   fileName[NAME_LEN] = 0;
   sha256(fileBuf, fileSize, fileSha);
-  memcpy(&fileId, fileSha, 4);
+  // Aynı dosyanın yeni gönderiminde de alıcı yeniden onay üretmeli.
+  fileId = esp_random();
   chunkCount = (fileSize + CHUNK - 1) / CHUNK;
   cursor = rounds = sentInFile = 0;
   acknowledged = false;
@@ -199,6 +200,8 @@ static void receiveFromComputer() {
 
 // Verici dosyasız başlar: dosya siteden ("LoRa ile gönder") ya da gonder.py ile USB'den gelir.
 static void roleSetup() {
+  // USB resetinden sonra aktarıcının eski paketleriyle sıra numarası çakışmasın.
+  seqNo = esp_random();
   fileBuf = (uint8_t*)malloc(MAX_FILE);
   printf("DOSYA BEKLENIYOR: QR aktar sayfasinda 'LoRa ile gonder' ile USB'den gonderin\n");
 }
@@ -225,7 +228,12 @@ static void roleLoop() {
     }
   }
 
+  if (sending && now() >= nextTx && rounds >= MAX_ROUNDS) {
+    sending = false;
+    printf("BITTI onay gelmedi, yayin durdu (TEKRAR yazarak yeniden baslatin)\n");
+  }
   if (sending && now() >= nextTx) {
+    const uint32_t previousRound = rounds;
     uint8_t pkt[256];
     size_t len;
     if (sentInFile % 16 == 0) {
@@ -241,9 +249,10 @@ static void roleLoop() {
     uint32_t toa = transmit(pkt, len);
     // Aktarıcıların bu paketi tekrar yayınlayabilmesi için kanalı boş bırak.
     nextTx = now() + (toa + RELAY_JITTER_MS) * CONFIG_ESITAI_RELAY_COUNT + rnd(20, 60);
-    if (rounds >= MAX_ROUNDS) {
-      sending = false;
-      printf("BITTI onay gelmedi, yayin durdu (TEKRAR yazarak yeniden baslatin)\n");
+    if (rounds != previousRound) {
+      // İlk DONE ve aktarıcı dönüşü için kanalı boş tut.
+      // Son turda alıcının üç denemesini de bekle.
+      nextTx += rounds >= MAX_ROUNDS ? 5500 : 800;
     }
   }
 
@@ -254,7 +263,7 @@ static void roleLoop() {
   }
   if (sending && now() - logged > 2000) {
     logged = now();
-    printf("VERICI tur=%lu parca=%u/%u gonderilen=%lu\n", (unsigned long)rounds + 1, cursor,
+    printf("VERICI tur=%lu parca=%u/%u gonderilen=%lu\n", (unsigned long)(rounds < MAX_ROUNDS ? rounds + 1 : rounds), cursor,
            chunkCount, (unsigned long)txPackets);
   }
 }
@@ -275,7 +284,8 @@ static void drawScreen() {
     displayText(0, 2, fileName);
     snprintf(a, sizeof(a), "%lu B, %u parca", (unsigned long)fileSize, chunkCount);
     displayText(0, 3, a);
-    snprintf(b, sizeof(b), sending ? "Yayin: tur %lu" : "Durdu (onay yok)", (unsigned long)rounds + 1);
+    if (sending && rounds >= MAX_ROUNDS) snprintf(b, sizeof(b), "Onay bekleniyor");
+    else snprintf(b, sizeof(b), sending ? "Yayin: tur %lu" : "Durdu (onay yok)", (unsigned long)rounds + 1);
     displayText(0, 4, b);
     displayBar(0, 5, 128, chunkCount ? (float)cursor / chunkCount : 0);
     snprintf(a, sizeof(a), "Gonderilen %lu", (unsigned long)txPackets);
