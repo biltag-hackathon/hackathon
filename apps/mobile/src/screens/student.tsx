@@ -60,18 +60,12 @@ import { smsScores } from "@esitai/shared/src/access";
 
 import BookStorage from "expo-sqlite/kv-store";
 import { useBookHistory } from "@esitai/shared/src/use-books";
-import { Laboratory } from "./lab";
-import { TeacherPanel } from "./radar";
-import { KnowledgeMap } from "./knowledge-map";
 import { Access, useStudentAccess } from "./access";
-import { Assistant } from "./assistant";
-import { LearnerProfile } from "./learner";
 import { useLearning } from "@esitai/shared/src/use-learning";
 import { useStudy } from "@esitai/shared/src/use-study";
 import { studyLesson } from "@esitai/shared/src/reader";
 import { ReaderSettings, LessonPanel, speaker } from "./reader";
 import { Courses } from "./courses";
-import { Classrooms } from "./classrooms";
 import { Account, client, storage } from "./account";
 import {
   useIdentity,
@@ -94,6 +88,49 @@ function Optical(
 ) {
   const module: typeof import("./optical") = require("./optical");
   const Screen = module.default;
+  return <Screen {...props} />;
+}
+// Screens below load on first visit, so the home screen opens faster.
+function Laboratory(
+  props: React.ComponentProps<typeof import("./lab").Laboratory>,
+) {
+  const module: typeof import("./lab") = require("./lab");
+  const Screen = module.Laboratory;
+  return <Screen {...props} />;
+}
+function TeacherPanel(
+  props: React.ComponentProps<typeof import("./radar").TeacherPanel>,
+) {
+  const module: typeof import("./radar") = require("./radar");
+  const Screen = module.TeacherPanel;
+  return <Screen {...props} />;
+}
+function KnowledgeMap(
+  props: React.ComponentProps<typeof import("./knowledge-map").KnowledgeMap>,
+) {
+  const module: typeof import("./knowledge-map") = require("./knowledge-map");
+  const Screen = module.KnowledgeMap;
+  return <Screen {...props} />;
+}
+function Assistant(
+  props: React.ComponentProps<typeof import("./assistant").Assistant>,
+) {
+  const module: typeof import("./assistant") = require("./assistant");
+  const Screen = module.Assistant;
+  return <Screen {...props} />;
+}
+function LearnerProfile(
+  props: React.ComponentProps<typeof import("./learner").LearnerProfile>,
+) {
+  const module: typeof import("./learner") = require("./learner");
+  const Screen = module.LearnerProfile;
+  return <Screen {...props} />;
+}
+function Classrooms(
+  props: React.ComponentProps<typeof import("./classrooms").Classrooms>,
+) {
+  const module: typeof import("./classrooms") = require("./classrooms");
+  const Screen = module.Classrooms;
   return <Screen {...props} />;
 }
 export default function App() {
