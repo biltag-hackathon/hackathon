@@ -31,6 +31,15 @@
           "savePhotosPermission": "Aldığın fotoğraf ve videoları galerine kaydet.",
           "granularPermissions": []
         }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": false,
+          "modes": [],
+          "neverForLocation": true,
+          "bluetoothAlwaysPermission": "Evdeki LoRa alıcıdan ders paketini almak için Bluetooth kullan."
+        }
       ]
     ],
     "android": {

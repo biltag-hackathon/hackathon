@@ -35,11 +35,13 @@ import {
   ChevronRight,
   FileImage,
   Images,
+  RadioTower,
   Settings,
   ShieldCheck,
   X,
 } from "lucide-react-native";
 import { Text } from "./type";
+import { LoraReceive } from "./lora";
 import {
   encoder,
   nativeSink,
@@ -141,7 +143,8 @@ export default function Optical({
   const [mode, setMode] = useState<Mode>(0),
     [wide, expand] = useState(false),
     [advanced, showAdvanced] = useState(false),
-    [liveSettings, showLive] = useState(false);
+    [liveSettings, showLive] = useState(false),
+    [lora, showLora] = useState(false);
   const [message, note] = useState("");
   const [saving, setSaving] = useState<number>();
   const [permission, request] = useCameraPermissions();
@@ -792,6 +795,18 @@ export default function Optical({
             <Text style={font(18, true, "white")}>Yayını başlat</Text>
           </Pressable>
         </>
+      ) : lora ? (
+        <LoraReceive
+          close={() => showLora(false)}
+          open={async (uri) => {
+            showLora(false);
+            reset();
+            await t.prepare((signal, progress) =>
+              nativeOpenPqr(uri, signal, progress),
+            );
+          }}
+          ui={{ font, button, progress, ink, pine }}
+        />
       ) : (
         <>
           {label(
@@ -818,6 +833,14 @@ export default function Optical({
               silinir.
             </Text>
             {button("Kamerayı aç", scan, "scan")}
+          </View>
+          <View style={c.panel}>
+            <RadioTower color={pine} size={30} />
+            {title("LoRa alıcıdan al")}
+            {label(
+              "Öğretmenin LoRa ile gönderdiği dersi evdeki alıcı karttan Bluetooth ile telefona al.",
+            )}
+            {button("LoRa alıcıya bağlan", () => showLora(true), "lora-open")}
           </View>
           {label("Ekranı gören herkes dosyayı alabilir.")}
         </>
