@@ -4,7 +4,7 @@ import { CheckCircle2, RadioTower, Usb, X } from "lucide-react";
 
 import { inspect, pqrSize, type Config } from "@esitai/shared/src/optical";
 import type { Mode } from "@esitai/shared/src/use-optical";
-import { buildPqr, webPrepare } from "./optical-media";
+import { buildPqr, decodePhoto, webPrepare } from "./optical-media";
 
 // PQR paketini USB kablosuyla bağlı LoRa verici karta (ESP32) yollar.
 // Kart dosyayı LoRa ile yayınlar; aktarıcı üzerinden alıcıya atlayarak ulaşır.
@@ -41,7 +41,7 @@ async function fit(file: Blob): Promise<Blob> {
     throw Error(
       "LoRa en fazla 64 KB taşır. Videolar QR ya da Wi-Fi ile gönderilmeli.",
     );
-  const img = await createImageBitmap(file);
+  const img = await decodePhoto(file);
   try {
     for (const [side, q] of [
       [960, 0.7],

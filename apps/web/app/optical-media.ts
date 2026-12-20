@@ -127,6 +127,31 @@ export async function webSink(info: Info): Promise<Sink<Asset<WebMedia>>> {
     };
   }
 }
+export async function decodePhoto(file: Blob): Promise<ImageBitmap> {
+  if (!file.size) throw Error("Görsel boş. Ekran görüntüsünü yeniden kaydet.");
+  try {
+    return await createImageBitmap(file);
+  } catch {
+    // Retry with a stable, in-memory copy and the browser's image element decoder.
+    const bytes = await file.arrayBuffer().catch(() => {
+      throw Error("Dosya okunamadı. Bilgisayara kaydet ve yeniden seç.");
+    });
+    const url = URL.createObjectURL(new Blob([bytes], { type: file.type }));
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return await createImageBitmap(image);
+    } catch {
+      throw Error(
+        "Görsel açılamadı. Önizleme’de açıp Dosya → Dışa Aktar ile PNG veya JPEG olarak kaydet ve tekrar seç.",
+      );
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+}
+
 export async function webPrepare(
   file: File,
   mode: Mode | 3,
@@ -138,7 +163,7 @@ export async function webPrepare(
   if (mode === 1) return source(file);
   const small = mode === 2;
   if (file.type.startsWith("image/")) {
-    const bitmap = await createImageBitmap(file);
+    const bitmap = await decodePhoto(file);
     const canvas = document.createElement("canvas"),
       scale = Math.min(
         1,
