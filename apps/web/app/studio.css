@@ -3222,3 +3222,172 @@
 .studio.calm :is(button, .card, article):hover {
   transform: none !important;
 }
+
+/* AI helper under topic tests */
+.quizHelp {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.quizHint {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff7dc;
+  border: 1px solid #f2d98b;
+  color: #3d3200;
+  line-height: 1.5;
+}
+.quizHint svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: #9a6b00;
+}
+.quizHelp > button {
+  justify-self: start;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #e5c55d;
+  background: #fffbea;
+  color: #6b4a00;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quizHelp > button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.quizHelpNote {
+  margin: 12px 0 0;
+  color: #5b6b66;
+  font-size: 0.95em;
+}
+
+/* Teacher answer key in place of a test */
+.answerKey {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.answerKey h2 {
+  margin: 0;
+}
+.answerKeyNote {
+  margin: 0;
+  color: #5b6b66;
+}
+.answerKey > ol {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 22px;
+}
+.answerKey > ol > li > p {
+  margin: 6px 0 0;
+  color: #39504a;
+}
+.answerKey ul {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.answerKey ul li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid #dbe5eb;
+  border-radius: 12px;
+}
+.answerKey ul li.right {
+  border-color: #078979;
+  background: #e1f6ed;
+  font-weight: 700;
+}
+.answerKey ul li span {
+  font-weight: 800;
+  color: #5b6b66;
+}
+.answerKey ul li svg {
+  margin-left: auto;
+  color: #078979;
+}
+
+/* Account menu: page settings and the account in one place */
+.studio .accountMenuBox {
+  position: relative;
+}
+.studio .accountMenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 50;
+  display: grid;
+  gap: 2px;
+  min-width: 230px;
+  padding: 8px;
+  border: 1px solid #dbe5eb;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 14px 34px #0b2d3a26;
+}
+.studio .accountMenuName {
+  display: grid;
+  margin: 0 0 4px;
+  padding: 6px 10px 10px;
+  border-bottom: 1px solid #e7eef1;
+  color: #5b6b66;
+  font-size: 0.85em;
+}
+.studio .accountMenuName strong {
+  color: #12313b;
+  font-size: 1.1em;
+}
+.studio .accountMenu > button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #12313b;
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+.studio.targets .accountMenu > button {
+  min-height: 52px;
+}
+.studio .accountMenu > button:hover,
+.studio .accountMenu > button:focus-visible {
+  background: #eef6f3;
+}
+.studio .accountMenu > button svg {
+  width: 20px;
+  height: 20px;
+  color: #078979;
+}
+.studio .accountMenuState {
+  margin-left: auto;
+  color: #5b6b66;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+.studio.contrast .accountMenu {
+  border: 2px solid black;
+}

@@ -4064,3 +4064,24 @@ progress::-webkit-progress-value {
     transform: none !important;
   }
 }
+
+.quizHelpSetting {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #e3e8e6;
+  border-radius: 14px;
+}
+.quizHelpSetting legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+.quizHelpSetting select {
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid #b2c7d4;
+  background: white;
+  font: inherit;
+}

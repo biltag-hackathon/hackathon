@@ -13,6 +13,7 @@ from channels import router as channels_router, webhooks
 from paper import router as paper_router
 from lab import router as lab_router
 from tid import router as tid_router
+from quiz_help import router as quiz_help_router
 import llm
 
 app = FastAPI(title="EşitAI yerel demo")
@@ -23,6 +24,7 @@ app.include_router(webhooks)
 app.include_router(paper_router)
 app.include_router(lab_router)
 app.include_router(tid_router)
+app.include_router(quiz_help_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[

@@ -42,7 +42,7 @@ export default function AccessWelcome({
           <h2 id="access-welcome">Sana nasıl kolaylık sağlayalım?</h2>
           <p>
             Destek profilini seç — arayüz anında uyarlansın (sağ üstteki
-            Erişilebilirlik düğmesinden
+            hesap menüsünden, Erişilebilirlik’e basarak
             {onPersonalize ? " veya Profilim’den" : ""} her zaman
             değiştirebilirsin).
           </p>

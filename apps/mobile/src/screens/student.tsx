@@ -67,6 +67,9 @@ import { studyLesson } from "@esitai/shared/src/reader";
 import { ReaderSettings, LessonPanel, speaker } from "./reader";
 import { Courses } from "./courses";
 import { Account, client, storage } from "./account";
+import { lessonItem, useQuizHelp } from "@esitai/shared/src/use-quiz-help";
+import { QuizHelper, quizApi } from "./quiz-help";
+import { AnswerKey } from "./answer-key";
 import {
   useIdentity,
   scoreSync,
@@ -215,6 +218,12 @@ function Student({
   );
   useEffect(() => addScores(useApp, smsEarned), [useApp, smsEarned, s.ready]);
   const m = useStudy(s, model, speaker);
+  const help = useQuizHelp(
+    client,
+    quizApi,
+    screen === "quiz" ? lessonItem(lessons[index], questionIndex) : undefined,
+    prefs?.grade ?? s.practice.grade ?? 5,
+  );
   const { r } = m;
   const { width, fontScale } = useWindowDimensions();
   const devMenu = __DEV__;
@@ -231,10 +240,10 @@ function Student({
   type Tab = readonly [Parameters<typeof go>[0], string, typeof House];
   const mainTabs: Tab[] = teacher
     ? [
-        ["home", "Derslerim", House],
         ["panel", "Panel", LayoutDashboard],
         ["classes", "Sınıflarım", Users],
-        ["progress", "Sonuçlar", ChartNoAxesColumn],
+        ["home", "Dersler", House],
+        ["library", "Kütüphane", LibraryBig],
       ]
     : profile
       ? [
@@ -258,8 +267,27 @@ function Student({
         ? [["profile", "Profilim", UserRound] as const]
         : []),
     ] as Tab[]
-  ).filter(([id]) => !mainTabs.some(([t]) => t === id));
+  ).filter(
+    // Teachers reach the lab and games from "Öğretim araçları" on Dersler;
+    // QR transfer stays in their menu.
+    ([id]) =>
+      (!teacher || id === "optical") && !mainTabs.some(([t]) => t === id),
+  );
   const [moreOpen, setMoreOpen] = useState(false);
+  // Teachers start on the class panel; tests and own progress are student screens.
+  const landed = useRef("");
+  useEffect(() => {
+    if (!teacher || !profile || landed.current === profile.id) return;
+    landed.current = profile.id;
+    if (screen === "home") go("panel");
+  }, [teacher, profile, screen, go]);
+  useEffect(() => {
+    if (
+      teacher &&
+      (screen === "quiz" || screen === "progress" || screen === "result")
+    )
+      go("home");
+  }, [teacher, screen, go]);
   // "Senin için" leaves out the topic the hero card already suggests.
   const heroTopic = learningOverview(
     s.practice,
@@ -404,7 +432,7 @@ function Student({
             top={() => ref.current?.scrollTo({ y: 0, animated: false })}
           />
         ) : screen === "library" ? (
-          <Library s={s} r={r} m={shelf} />
+          <Library s={s} r={r} m={shelf} teacher={teacher} />
         ) : screen === "lab" ? (
           <Laboratory
             owner={profile?.id ?? "guest"}
@@ -521,7 +549,7 @@ function Student({
                 r={r}
                 teacher={teacher}
                 progress={progress}
-                part={home && !teacher ? "hero" : "all"}
+                part={teacher ? "explore" : home ? "hero" : "all"}
               />
             )}
             {home || progress ? (
@@ -619,29 +647,31 @@ function Student({
                             : "Kesirlerin dünyası"
                           : "Kesir sonuçları"}
                       </Text>
-                      <View style={{ gap: 5, alignItems: "flex-end" }}>
-                        <Text style={[c.meta, { fontSize: 12 }]}>
-                          {done} / {lessons.length} tamamlandı
-                        </Text>
-                        <View
-                          style={{
-                            width: 94,
-                            height: 6,
-                            borderRadius: 3,
-                            backgroundColor: "#dbe6e9",
-                          }}
-                        >
+                      {!teacher && (
+                        <View style={{ gap: 5, alignItems: "flex-end" }}>
+                          <Text style={[c.meta, { fontSize: 12 }]}>
+                            {done} / {lessons.length} tamamlandı
+                          </Text>
                           <View
                             style={{
-                              width: ((done / lessons.length) * 100 +
-                                "%") as `${number}%`,
+                              width: 94,
                               height: 6,
                               borderRadius: 3,
-                              backgroundColor: "#0b967f",
+                              backgroundColor: "#dbe6e9",
                             }}
-                          />
+                          >
+                            <View
+                              style={{
+                                width: ((done / lessons.length) * 100 +
+                                  "%") as `${number}%`,
+                                height: 6,
+                                borderRadius: 3,
+                                backgroundColor: "#0b967f",
+                              }}
+                            />
+                          </View>
                         </View>
-                      </View>
+                      )}
                     </View>
                     {lessons.map((l, i) => {
                       const label = studyLesson(i, r, prefs).title,
@@ -827,6 +857,31 @@ function Student({
                 index={index}
                 answer={s.answer}
                 retry={s.retry}
+                answerKey={
+                  teacher ? (
+                    <AnswerKey
+                      large={r.large}
+                      questions={lessons[index].questions.map(
+                        ([prompt, options, correct, why]) => ({
+                          prompt,
+                          options,
+                          correct,
+                          why,
+                        }),
+                      )}
+                    />
+                  ) : undefined
+                }
+                helper={
+                  !teacher && screen === "quiz" ? (
+                    <QuizHelper
+                      h={help}
+                      answered={choice !== undefined}
+                      chosen={choice}
+                      large={!!prefs?.reading?.includes("large")}
+                    />
+                  ) : undefined
+                }
               />
             )}
           </Courses>
@@ -845,54 +900,57 @@ function Student({
           },
         ]}
       >
-        {[...mainTabs, ["more", "Daha fazla", Ellipsis] as const].map(
-          ([id, name, Icon]) => {
-            const active =
-              id === "more"
-                ? moreTabs.some(([t]) => t === current) || moreOpen
-                : id === current;
-            return (
-              <Pressable
-                testID={"tab-" + id}
-                accessibilityRole="tab"
-                accessibilityLabel={name}
-                accessibilityState={{ selected: active }}
-                style={{
-                  flex: 1,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  paddingVertical: 6,
-                  gap: 3,
-                  minHeight: r.targets ? 62 : 52,
-                  backgroundColor: active ? "#d5f7ef" : "white",
-                  borderRadius: 14,
-                }}
-                key={id}
-                onPress={() => (id === "more" ? setMoreOpen(true) : visit(id))}
+        {[
+          ...mainTabs,
+          ...(moreTabs.length
+            ? [["more", "Daha fazla", Ellipsis] as const]
+            : []),
+        ].map(([id, name, Icon]) => {
+          const active =
+            id === "more"
+              ? moreTabs.some(([t]) => t === current) || moreOpen
+              : id === current;
+          return (
+            <Pressable
+              testID={"tab-" + id}
+              accessibilityRole="tab"
+              accessibilityLabel={name}
+              accessibilityState={{ selected: active }}
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                paddingVertical: 6,
+                gap: 3,
+                minHeight: r.targets ? 62 : 52,
+                backgroundColor: active ? "#d5f7ef" : "white",
+                borderRadius: 14,
+              }}
+              key={id}
+              onPress={() => (id === "more" ? setMoreOpen(true) : visit(id))}
+            >
+              <Icon
+                size={22}
+                strokeWidth={active ? 2.5 : 2}
+                color={active ? pine : "#536778"}
+              />
+              <Text
+                maxFontSizeMultiplier={1.4}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={[
+                  f(13),
+                  {
+                    color: active ? "#00594f" : "#516475",
+                    fontWeight: active ? "800" : "600",
+                  },
+                ]}
               >
-                <Icon
-                  size={22}
-                  strokeWidth={active ? 2.5 : 2}
-                  color={active ? pine : "#536778"}
-                />
-                <Text
-                  maxFontSizeMultiplier={1.4}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  style={[
-                    f(13),
-                    {
-                      color: active ? "#00594f" : "#516475",
-                      fontWeight: active ? "800" : "600",
-                    },
-                  ]}
-                >
-                  {name}
-                </Text>
-              </Pressable>
-            );
-          },
-        )}
+                {name}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
       <Modal
         visible={moreOpen}

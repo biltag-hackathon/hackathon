@@ -38,6 +38,10 @@ import { LabBoundary } from "@esitai/shared/src/lab-boundary";
 import type { Preferences } from "@esitai/shared/src/learning";
 import type { Reader } from "@esitai/shared/src/reader";
 import { studyLesson } from "@esitai/shared/src/reader";
+import { topicItem, useQuizHelp } from "@esitai/shared/src/use-quiz-help";
+import { client } from "./account";
+import { QuizHelper, quizApi } from "./quiz-help";
+import { AnswerKey } from "./answer-key";
 import { labs } from "@esitai/shared/src/lab";
 import { grades } from "@esitai/shared/src/curriculum";
 // İşaret dili bileşenleri yalnız işitme desteği açıkken gerekir: sonradan yüklenir
@@ -173,52 +177,54 @@ export function Overview({
     );
   return (
     <>
-      <div className="overviewGrid">
-        <section className="hero studioHero">
-          <div>
-            <p className="eyebrow">
-              <BookOpen />
-              {teacher
-                ? "DERS ÖNİZLEME"
-                : isNew
-                  ? "İLK ADIM"
-                  : o.pending
-                    ? "KALDIĞIN YER"
-                    : learner
-                      ? "BUGÜNKÜ DERSİN"
-                      : "SIRADAKİ KONU"}
-            </p>
-            <h1>{name}</h1>
-            <p>
-              {o.next ? subjects[o.next.subject] : "Matematik"} ·{" "}
-              {o.next ? o.next.level + ". sınıf · " : ""}
-              {o.next?.minutes ?? l.minutes} dk ·{" "}
-              {o.next?.questions.length ?? l.questions.length} soru
-            </p>
-            <button className="primary" onClick={start}>
-              {isNew
-                ? "Derse başla"
-                : nextIndex < 0 && !o.next
-                  ? "Dersleri tekrarla"
-                  : o.pending || s.practice.recent || done
-                    ? "Devam et"
-                    : "Derse başla"}
-              <ArrowRight />
-            </button>
-            {learner && (
-              <div className="heroExtras">
-                {prefs && <span>Günlük hedefin · {prefs.minutes} dk</span>}
-                <button onClick={() => s.go("assistant")}>
-                  <MessagesSquare />
-                  Takıldım, asistana sor
-                </button>
-              </div>
-            )}
-          </div>
-          {!reader.lite && !reader.focus && <img alt="" src={img(vista)} />}
-        </section>
-        {stats}
-      </div>
+      {!teacher && (
+        <div className="overviewGrid">
+          <section className="hero studioHero">
+            <div>
+              <p className="eyebrow">
+                <BookOpen />
+                {teacher
+                  ? "DERS ÖNİZLEME"
+                  : isNew
+                    ? "İLK ADIM"
+                    : o.pending
+                      ? "KALDIĞIN YER"
+                      : learner
+                        ? "BUGÜNKÜ DERSİN"
+                        : "SIRADAKİ KONU"}
+              </p>
+              <h1>{name}</h1>
+              <p>
+                {o.next ? subjects[o.next.subject] : "Matematik"} ·{" "}
+                {o.next ? o.next.level + ". sınıf · " : ""}
+                {o.next?.minutes ?? l.minutes} dk ·{" "}
+                {o.next?.questions.length ?? l.questions.length} soru
+              </p>
+              <button className="primary" onClick={start}>
+                {isNew
+                  ? "Derse başla"
+                  : nextIndex < 0 && !o.next
+                    ? "Dersleri tekrarla"
+                    : o.pending || s.practice.recent || done
+                      ? "Devam et"
+                      : "Derse başla"}
+                <ArrowRight />
+              </button>
+              {learner && (
+                <div className="heroExtras">
+                  {prefs && <span>Günlük hedefin · {prefs.minutes} dk</span>}
+                  <button onClick={() => s.go("assistant")}>
+                    <MessagesSquare />
+                    Takıldım, asistana sor
+                  </button>
+                </div>
+              )}
+            </div>
+            {!reader.lite && !reader.focus && <img alt="" src={img(vista)} />}
+          </section>
+          {stats}
+        </div>
+      )}
       <div className="discoverTitle">
         <h2>{teacher ? "Öğretim araçları" : "Keşfet"}</h2>
       </div>
@@ -265,13 +271,21 @@ export function Library({
   s,
   m,
   reader,
+  teacher = false,
 }: {
   s: App;
   m: Shelf;
   reader?: Reader;
+  teacher?: boolean;
 }) {
   const { t, question: q, index: i } = m;
   const focus = useRef<HTMLHeadingElement>(null);
+  const help = useQuizHelp(
+    client,
+    quizApi,
+    topicItem(t, i),
+    m.grade ?? t?.level ?? 5,
+  );
   useEffect(() => {
     if (t) focus.current?.focus();
   }, [t, i, m.testing]);
@@ -328,14 +342,18 @@ export function Library({
                 <strong>Bir örnek</strong>
                 <p>{t.example}</p>
               </div>
-              <button className="primary" onClick={m.begin}>
-                {m.complete
-                  ? "Tekrar çöz"
-                  : m.row.length
-                    ? "Teste devam et"
-                    : "Teste başla"}
-                <ArrowRight />
-              </button>
+              {teacher ? (
+                <AnswerKey questions={t.questions} />
+              ) : (
+                <button className="primary" onClick={m.begin}>
+                  {m.complete
+                    ? "Tekrar çöz"
+                    : m.row.length
+                      ? "Teste devam et"
+                      : "Teste başla"}
+                  <ArrowRight />
+                </button>
+              )}
             </>
           ) : q ? (
             <>
@@ -369,6 +387,7 @@ export function Library({
                   {m.review && j === q.correct && <Check />}
                 </button>
               ))}
+              <QuizHelper h={help} answered={m.review} chosen={m.row[i]} />
               {m.review && (
                 <div role="status">
                   {reader?.sign && (

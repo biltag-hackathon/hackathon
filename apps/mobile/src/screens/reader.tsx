@@ -170,6 +170,10 @@ type Props = {
   index: number;
   answer: (n: number) => void;
   retry: () => void;
+  /** AI helper shown under the options. */
+  helper?: React.ReactNode;
+  /** Teachers see this in place of the button that starts the test. */
+  answerKey?: React.ReactNode;
 };
 export function LessonPanel({
   m,
@@ -180,6 +184,8 @@ export function LessonPanel({
   index,
   answer,
   retry,
+  helper,
+  answerKey,
 }: Props) {
   const { l, r, t, en, sound, lines } = m,
     { b, font, language, color } = ui(m);
@@ -357,8 +363,9 @@ export function LessonPanel({
             </View>
           )}
           {m.example && p(l.example)}
+          {m.example && answerKey}
           {m.step > 0 && b("back", t("Önceki adım", "Previous step"), m.back)}
-          {b("advance", m.action, m.forward, true)}
+          {!(m.example && answerKey) && b("advance", m.action, m.forward, true)}
         </>
       ) : quiz ? (
         <>
@@ -423,6 +430,7 @@ export function LessonPanel({
               </Pressable>
             );
           })}
+          {helper}
           {choice !== undefined && (
             <>
               <Text

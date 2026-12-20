@@ -26,6 +26,7 @@ import {
   useClassrooms,
   type ClassCache,
 } from "@esitai/shared/src/classrooms";
+import { helpLabels } from "@esitai/shared/src/use-quiz-help";
 import type { Profile } from "@esitai/shared/src/account";
 import { Booklets } from "./booklets";
 import { SharedPlans } from "./learner";
@@ -242,6 +243,64 @@ export function Classrooms({
                     <Text>Henüz katılan öğrenci yok.</Text>
                   ))}
               </>
+            )}
+            {m.teacher && room.help && (
+              <View style={[s.panel, { gap: 6 }]}>
+                <Text style={[s.bold, size(15)]}>
+                  Testlerde yapay zekâ yardımı
+                </Text>
+                {(["yok", "ipucu", "cevap"] as const).map((k) => (
+                  <Pressable
+                    key={k}
+                    testID={"quizHelp-" + k}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: room.help === k }}
+                    style={{ minHeight: 40, justifyContent: "center" }}
+                    onPress={() => m.setHelp(room.id, k, room.hints ?? 2)}
+                  >
+                    <Text
+                      style={[
+                        size(14),
+                        room.help === k ? s.bold : { color: ink },
+                      ]}
+                    >
+                      {(room.help === k ? "● " : "○ ") + helpLabels[k]}
+                    </Text>
+                  </Pressable>
+                ))}
+                {room.help !== "yok" && (
+                  <View style={s.row}>
+                    <Text style={[size(14), { flex: 1 }]}>
+                      Soru başına ipucu
+                    </Text>
+                    {[1, 2, 3].map((n) => (
+                      <Pressable
+                        key={n}
+                        testID={"quizHints-" + n}
+                        accessibilityRole="radio"
+                        accessibilityLabel={n + " ipucu"}
+                        accessibilityState={{ checked: room.hints === n }}
+                        style={{
+                          minWidth: 40,
+                          minHeight: 40,
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                        onPress={() => m.setHelp(room.id, room.help!, n)}
+                      >
+                        <Text
+                          style={[
+                            size(16),
+                            room.hints === n ? s.bold : { color: ink },
+                          ]}
+                        >
+                          {n}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                )}
+              </View>
             )}
             {m.teacher && (
               <Booklets owner={profile.id} room={room.id} large={large} />
