@@ -76,6 +76,7 @@ import {
   type Profile,
 } from "@esitai/shared/src/account";
 import { renk } from "./theme";
+import { useKeyboardHeight } from "./keyboard";
 
 const db = openDatabaseAsync("esitai.sqlite").then(async (conn) => {
   await conn.execAsync(
@@ -136,13 +137,20 @@ function Classrooms(
   const Screen = module.Classrooms;
   return <Screen {...props} />;
 }
+/** Lifts the whole screen above the Android keyboard. */
+function KeyboardRoom({ children }: { children: React.ReactNode }) {
+  const keyboard = useKeyboardHeight();
+  return <View style={{ flex: 1, paddingBottom: keyboard }}>{children}</View>;
+}
 export default function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={{ flex: 1, backgroundColor: "#f2f5fc" }}>
         <StatusBar barStyle="dark-content" />
         <Typography>
-          <Session />
+          <KeyboardRoom>
+            <Session />
+          </KeyboardRoom>
         </Typography>
       </SafeAreaView>
     </SafeAreaProvider>
@@ -359,6 +367,12 @@ function Student({
     () => ref.current?.scrollTo({ y: 0, animated: false }),
     [screen, questionIndex, m.step],
   );
+  // The bottom menu steps aside for the keyboard; in the chat the field stays in view.
+  const keyboard = useKeyboardHeight();
+  useEffect(() => {
+    if (keyboard && screen === "assistant")
+      setTimeout(() => ref.current?.scrollToEnd({ animated: true }), 60);
+  }, [keyboard, screen]);
   return (
     <>
       <View
@@ -459,6 +473,7 @@ function Student({
             study={open}
             large={large}
             top={() => ref.current?.scrollTo({ y: 0, animated: false })}
+            end={() => ref.current?.scrollToEnd({ animated: true })}
           />
         ) : screen === "profile" && profile && !teacher ? (
           <LearnerProfile
@@ -890,6 +905,7 @@ function Student({
       <View
         style={[
           c.row,
+          keyboard > 0 && { display: "none" },
           {
             backgroundColor: "white",
             paddingVertical: 6,

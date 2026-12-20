@@ -40,7 +40,8 @@
           "neverForLocation": true,
           "bluetoothAlwaysPermission": "Evdeki LoRa alıcıdan ders paketini almak için Bluetooth kullan."
         }
-      ]
+      ],
+      "./plugins/cleartext.js"
     ],
     "android": {
       "package": "org.esitai.app",
