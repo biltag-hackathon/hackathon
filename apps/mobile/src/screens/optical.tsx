@@ -6,6 +6,7 @@ import {
   Image,
   StyleSheet,
   Modal,
+  ScrollView,
   useWindowDimensions,
   Platform,
 } from "react-native";
@@ -34,7 +35,9 @@ import {
   ChevronRight,
   FileImage,
   Images,
+  Settings,
   ShieldCheck,
+  X,
 } from "lucide-react-native";
 import { Text } from "./type";
 import {
@@ -472,7 +475,7 @@ export default function Optical({
         {!t.playing
           ? "Duraklatıldı"
           : t.head.index >= t.stats.first
-            ? "İlk tur bitti, eksikler tamamlanıyor"
+            ? "Gönderildi, eksik parçalar tamamlanıyor"
             : "≈ " +
               eta(
                 (t.stats.first - t.head.index) /
@@ -480,16 +483,36 @@ export default function Optical({
               ) +
               " kaldı"}
       </Text>
-      <Text style={font(13, false, wide ? "#c9d6f0" : "#52697a")}>
-        {t.note}
-      </Text>
-      <View style={c.row}>
+      <View style={[c.row, one]}>
         {button(
           t.playing ? "Duraklat" : "Devam et",
           () => t.play(!t.playing),
           "pause",
         )}
         {button(wide ? "Küçült" : "Büyüt", () => expand(!wide), "expand")}
+        {!wide && (
+          <Pressable
+            testID="qr-live-settings"
+            accessibilityRole="button"
+            accessibilityLabel="Yayın ayarları"
+            onPress={() => showLive(true)}
+            style={({ pressed }) => [
+              c.button,
+              c.row,
+              one,
+              {
+                gap: 6,
+                minHeight: r.targets ? 58 : 46,
+                backgroundColor: "#e1f6ed",
+                borderColor: "#e1f6ed",
+                opacity: pressed ? 0.8 : 1,
+              },
+            ]}
+          >
+            <Settings size={18} color={pine} />
+            <Text style={font(14, true, pine)}>Ayarlar</Text>
+          </Pressable>
+        )}
       </View>
     </>
   );
@@ -618,11 +641,9 @@ export default function Optical({
                   show
                 )}
                 {label(
-                  bytes(media.size) +
-                    " · İlk tur ≈ " +
-                    eta(t.stats.seconds) +
-                    " · Yayın " +
-                    t.throughput,
+                  "Dosya boyutu " +
+                    bytes(media.size) +
+                    ". Ekranı gören herkes dosyayı alabilir.",
                 )}
               </>
             )}
@@ -645,35 +666,46 @@ export default function Optical({
               )}
             </View>
           </View>
-          {!t.received && (
-            <Pressable
-              testID="qr-live-settings"
-              accessibilityRole="button"
-              accessibilityState={{ expanded: liveSettings }}
-              onPress={() => showLive(!liveSettings)}
-              style={[c.row, one, { minHeight: 44, paddingHorizontal: 4 }]}
-            >
-              <Text style={[font(15, true, "#52697a"), { flex: 1 }]}>
-                Yayın ayarları
-              </Text>
-              {liveSettings ? (
-                <ChevronDown size={20} color="#52697a" />
-              ) : (
-                <ChevronRight size={20} color="#52697a" />
-              )}
-            </Pressable>
-          )}
-          {!t.received && liveSettings && (
-            <>
-              <View style={c.panel}>
-                <Text accessibilityRole="header" style={font(18, true)}>
-                  Ekran türü
-                </Text>
-                {presets}
+          <Modal
+            visible={!t.received && liveSettings}
+            transparent
+            animationType="fade"
+            onRequestClose={() => showLive(false)}
+          >
+            <View style={c.dim}>
+              <Pressable
+                accessibilityLabel="Kapat"
+                style={StyleSheet.absoluteFill}
+                onPress={() => showLive(false)}
+              />
+              <View accessibilityViewIsModal style={c.dialog}>
+                <View style={[c.row, one]}>
+                  <Settings size={22} color={pine} />
+                  <Text
+                    accessibilityRole="header"
+                    style={[font(19, true), { flex: 1 }]}
+                  >
+                    Yayın ayarları
+                  </Text>
+                  <Pressable
+                    testID="qr-live-close"
+                    accessibilityRole="button"
+                    accessibilityLabel="Kapat"
+                    onPress={() => showLive(false)}
+                    style={c.close}
+                  >
+                    <X size={20} color={ink} />
+                  </Pressable>
+                </View>
+                <ScrollView contentContainerStyle={{ gap: 12 }}>
+                  <Text style={font(15, true)}>Ekran türü</Text>
+                  {presets}
+                  {controls}
+                </ScrollView>
+                {button("Tamam", () => showLive(false), "live-done", true)}
               </View>
-              {controls}
-            </>
-          )}
+            </View>
+          </Modal>
         </>
       ) : choice ? (
         <>
@@ -827,6 +859,30 @@ const c = StyleSheet.create({
     borderWidth: 1,
   },
   note: { backgroundColor: "#e0f6ee", padding: 14, borderRadius: 12 },
+  dim: {
+    flex: 1,
+    backgroundColor: "rgba(10,30,28,0.5)",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
+  },
+  dialog: {
+    width: "100%",
+    maxWidth: 440,
+    maxHeight: "85%",
+    backgroundColor: "white",
+    borderRadius: 24,
+    padding: 18,
+    gap: 14,
+  },
+  close: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#eef2f0",
+  },
   badge: {
     width: 30,
     height: 30,
