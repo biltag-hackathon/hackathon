@@ -20,6 +20,12 @@ import {
   type FileData,
 } from "./src/optical";
 import { drawCodes } from "./src/optical-display";
+import { mediaModes } from "./src/use-optical";
+
+test("Lesson mode is video-only and preserves the existing mode indexes", () => {
+  assert.deepEqual(mediaModes(false), ["Sıkıştır", "Orijinal", "En küçük"]);
+  assert.deepEqual(mediaModes(true), [...mediaModes(false), "Ders videosu"]);
+});
 
 function source(bytes: Uint8Array) {
   return {

@@ -512,7 +512,9 @@ Yayında veya bir dosyayı aldıktan sonra web’de **PQR indir**, mobilde **PQR
 
 EşitAI’nin PQR1 dosyasında medya bir kez saklanır. 64 baytlık başlıkta yayın ayarları, boyut ve medya özeti bulunur. QR kareleri açılışta üretilir. Dosya şifrelenmez. Pakete erişebilen herkes medyayı görebilir.
 
-Web’de **Ders videosu** seçeneği tahta ve slaytlar için uzun kenarı en fazla 512 piksel, kare hızını 5 kare/sn olarak ayarlar. Konuşma için tek kanal ses hedeflenir. Tarayıcı desteklediğinde sesli video WebM (VP9 ve Opus) olarak hazırlanır. WebM oynatamayan alıcılar için MP4 destekli tarayıcıda **Sıkıştır** veya kaynak MP4 ise **Orijinal** seçin. Sıkıştırılmış boyut videoya ve tarayıcıya bağlıdır.
+Web, Android ve iOS’ta video seçtikten sonra **Ders videosu** ile tahta ve slayt ağırlıklı dersleri küçültebilirsiniz. Bu seçenek uzun kenarda en çok 512 piksel, saniyede 5 kare ve konuşma için tek kanallı ses hedefler. Dersin süresi korunur. Hızlı hareketlerde **Sıkıştır** veya **Orijinal** daha akıcı görüntü verir. Dönüştürülen kopya daha büyükse desteklenen kaynak dosya kullanılır.
+
+Android ve iOS’ta bu seçenek güncel EsitVideo modülünü içeren uygulama derlemesi gerektirir. Expo Go’da videolar **Orijinal** seçeneğiyle gönderilir. Mobil çıktı MP4 (H.264 ve varsa AAC) olur. Bazı Android cihazlarda kodlayıcının dosyayı büyütmesini önlemek için çözünürlük otomatik düşer. Web’de tarayıcı desteklediğinde sesli video WebM (VP9 ve Opus) olarak hazırlanır. WebM oynatamayan alıcılar için MP4 destekli tarayıcıda **Sıkıştır** veya kaynak MP4 ise **Orijinal** seçin. Dosya boyutu içeriğe ve cihazın kodlayıcısına bağlıdır.
 
 ## Twilio ve Android SMS pilotu
 

@@ -129,7 +129,7 @@ export async function webSink(info: Info): Promise<Sink<Asset<WebMedia>>> {
 }
 export async function webPrepare(
   file: File,
-  mode: Mode | 3,
+  mode: Mode,
   signal: AbortSignal,
   progress: (n: number) => void,
 ) {
