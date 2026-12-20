@@ -7,7 +7,9 @@
 Öğretmen (QR aktar → "LoRa ile gönder") → Verici kart → Aktarıcı kart → Alıcı kart ──Bluetooth──> [BU GÖREV] Telefon
 ```
 
-Kart tarafı hazır ve derleniyor: `donanim/lora-atlamali` (ESP-IDF). Kartın davranışı aşağıda; telefon tarafı yazılacak.
+**Ana akış PQR üzerinden çalışır.** Öğretmen fotoğrafı seçip “LoRa ile gönder” düğmesine basınca web uygulaması fotoğrafı gerekirse küçültür ve otomatik olarak `.pqr` oluşturur. Öğretmenin ayrıca PQR indirmesi gerekmez. Webdeki teslim onayı alıcı kartın dosyayı doğruladığını gösterir. Telefona indirme ayrı bir adımdır.
+
+[Alıcı kartın kaynak kodu](https://github.com/biltag-hackathon/hackathon/tree/musa-mesh/donanim/lora-atlamali/main) `musa-mesh` dalında. Mobil Bluetooth bağlantısı ve fiziksel cihaz testleri henüz tamamlanmadı.
 
 ---
 
@@ -19,14 +21,14 @@ Kart tarafı hazır ve derleniyor: `donanim/lora-atlamali` (ESP-IDF). Kartın da
 | Servis | Nordic UART Service `6E400001-B5A3-F393-E0A9-E50E24DCCA9E` |
 | Telefondan karta (yazma) | `6E400002-B5A3-F393-E0A9-E50E24DCCA9E` (write / write without response) |
 | Karttan telefona (bildirim) | `6E400003-B5A3-F393-E0A9-E50E24DCCA9E` (notify) |
-| MTU | Kart 247'ye kadar destekler; bağlanınca **MTU 247 iste**, yoksa parçalar 20 bayta düşer ve aktarım yavaşlar |
+| MTU | Android’de 247 iste. Gerçek bildirim boyutunu sabit varsayma. MTU 23 ise veri alanı 20 bayttır. |
 
 ### Kart kendiliğinden ne gönderir
 
 Bağlı olduğun sürece **her saniye** bir satır JSON (satır sonu `\n`):
 
 ```json
-{"durum":"aliniyor","ad":"ders.webp","boyut":20480,"alinan":61,"toplam":103,"atlama":1,"rssi":-71,"snr":9.5}
+{"durum":"aliniyor","ad":"ders.pqr","boyut":20480,"alinan":61,"toplam":103,"atlama":1,"rssi":-71,"snr":9.5}
 ```
 
 | Alan | Anlamı |
@@ -46,30 +48,38 @@ Bağlı olduğun sürece **her saniye** bir satır JSON (satır sonu `\n`):
   3. `\nBITTI\n`
   - Dosya hazır değilse: `HATA dosya henuz tamamlanmadi\n`
 
-**Dikkat:** Aktarım sırasında da her saniyelik durum satırı gelebilir. `BASLA` satırını aldıktan sonra **sayıyla** tam `<boyut>` bayt topla; ham baytların içini satır ya da JSON diye ayrıştırmaya çalışma. Ham bayt aşamasında gelen bildirimleri sırayla ekle; boyuta ulaşınca sonraki `BITTI` satırını bekle.
+**Bildirimleri bayt akışı olarak işle.** Mevcut alıcı kodu `sendFileOverBle()` tamamlanınca periyodik durum bildirimlerine döner. Başlık ve bitiş satırı birkaç bildirime bölünebilir. Satır sonuna kadar başlığı biriktir, ardından tam olarak bildirilen sayıda ham bayt oku. Bu bölümde satır sonu, JSON veya `BITTI` arama. Sonraki `\nBITTI\n` işaretini doğrula ve durum okumaya dön. Eksik veya geçersiz aktarımı kaydetme.
 
 ---
 
 ## 2. Yapılacaklar
 
-1. **Bluetooth kütüphanesi:** `react-native-ble-plx` ekle (Expo config plugin ile). Uygulama zaten kendi yerel modüllerini derlediği için dev build hazır. İzinler:
+1. **Bluetooth kütüphanesi:** `react-native-ble-plx` ekle (Expo config plugin ile). Uygulama zaten kendi yerel modüllerini derlediği için eklenti eklendikten sonra geliştirme sürümünü yeniden derle. İzinler:
    - Android 12+: `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`; eski Android: konum izni.
    - iOS: `NSBluetoothAlwaysUsageDescription` ("Evdeki LoRa alıcıdan ders paketini almak için").
 2. **Ekran:** QR ile aktar ekranının yanına **"LoRa alıcıdan al"** girişi (aynı "Al" akışının bir seçeneği gibi).
    - Tara: adı `EsitAI-LoRa-` ile başlayan ya da NUS servisini yayınlayan cihazları listele.
-   - Bağlan, MTU 247 iste, 6E400003'e abone ol.
+   - Bağlan, Android’de MTU 247 iste, 6E400003 bildirimlerine abone ol ve DURUM gönder.
 3. **Canlı durum kartı:** Dosya adı, ilerleme çubuğu (alinan/toplam), "N atlama", sinyal (rssi/snr), durum metni:
    - bekliyor → "Öğretmenin yayını bekleniyor"
    - aliniyor → "LoRa ile geliyor… %X"
    - dogrulandi → "Hazır: telefona al" düğmesi
    - bozuk → "Paket bozuk geldi, kart yeniden topluyor"
 4. **Dosyayı al:** "Telefona al" düğmesi `AL` yazar. Yukarıdaki sırayla baytları topla, ilerlemeyi göster.
-5. **Doğrula:** SHA-256'yı telefonda hesapla (`@noble/hashes/sha2` projede zaten var) ve `BASLA` satırındaki değerle karşılaştır. Tutmazsa kaydetme, "Tekrar dene" göster.
-6. **Aç / kaydet:**
-   - `.pqr` uzantılı ise QR alıcısındaki mevcut **PQR açma** akışına ver (Taha'nın `openPqr` / `parsePqr` kodu); medya oradan çıkar.
-   - Resim (webp/jpg/png) ise önizle ve cihaza kaydet.
-   - Metin (`.txt`) ise ekranda göster.
-   - Kitaplığa "LoRa ile geldi · 1 atlama · 42 sn" etiketiyle ekle.
+5. **Paketin tamamını doğrula.** Boyut en fazla 65.536 bayt olmalı. Başlık dahil tüm PQR baytlarının SHA-256 özetini `BASLA` satırındaki onaltılık değerle karşılaştır. Eşleşmezse geçici veriyi sil ve “Tekrar dene” göster.
+6. **PQR içindeki medyayı doğrula ve aç.** Paketi uygulama önbelleğine geçici bir `.pqr` dosyası olarak yaz. `apps/mobile/src/screens/optical.tsx` içindeki mevcut dosya seçme akışını kullan. Dosya seçicinin verdiği adres yerine geçici dosyanın URI’sini geçir.
+
+   ```ts
+   reset();
+   await t.prepare((signal, progress) =>
+     nativeOpenPqr(uri, signal, progress),
+   );
+   ```
+
+   - `apps/mobile/src/screens/optical-media.ts` içindeki `nativeOpenPqr`, başlığı ayrıştırır ve medyayı çıkarır. `packages/shared/src/use-optical.ts` içindeki `prepare`, medyanın özetini PQR başlığındaki özetle karşılaştırır. Bu özet yalnızca medyaya aittir.
+   - Yalnızca iki doğrulama da başarılı olduğunda önizleme ve kaydetmeyi etkinleştir. Hata durumunda geçici dosyaları temizle. Kitaplık etiketinde ölçülen atlama sayısını ve süreyi kullan.
+   - USB araçlarından gelen ham resim veya metin desteğini ayrı tut. Bozuk PQR’yi ham medya olarak açma.
+
 7. **Hatalar:** Bluetooth kapalı, izin yok, cihaz bulunamadı, bağlantı koptu (otomatik yeniden bağlan ve `AL`'ı baştan iste), zaman aşımı (30 sn bayt gelmezse).
 8. **Erişilebilirlik:** Durum değişiklikleri ekran okuyucuya okunsun (accessibilityLiveRegion / announce); düğmeler en az 48 px; ilerleme yüzde olarak da yazılsın.
 
@@ -77,8 +87,11 @@ Bağlı olduğun sürece **her saniye** bir satır JSON (satır sonu `\n`):
 
 - [ ] Telefon `EsitAI-LoRa-3`'ü bulur, bağlanır, saniyelik durumu ekranda gösterir.
 - [ ] QR aktar sayfasından "LoRa ile gönder" ile bir dosya yollanırken ilerleme çubuğu dolar; "1 atlama" görünür.
-- [ ] `dogrulandi` olunca "Telefona al" ile dosya iner, SHA-256 eşleşir; metin dosyası ekranda açılır.
-- [ ] QR aktar sayfasından gönderilen 20–60 KB'lık bir WebP resim telefonda açılır ve kaydedilir.
+- [ ] Webden fotoğraf gönderildiğinde kartta `.pqr` adı görünür. `dogrulandi` sonrasında “Telefona al” ile 20–60 KB paket indirilir, iki özet doğrulanır, fotoğraf açılır ve kaydedilir.
+- [ ] 65.536 baytlık geçerli paket kabul edilir. Daha büyük boyut bildirilirse indirme reddedilir.
+- [ ] Yanlış paket özeti ve dış özeti doğru olup iç medya özeti yanlış olan PQR ayrı ayrı denenir. İkisi de kitaplığa eklenmez.
+- [ ] 20 baytlık bildirimlere bölünmüş başlık ve içerikte geçen satır sonları aktarımı bozmaz.
+
 - [ ] Aktarım sırasında bağlantı koparsa uygulama çökmez, yeniden bağlanıp alır.
 - [ ] Android'de (ve mümkünse iPhone'da) denendi.
 
@@ -90,8 +103,9 @@ Bağlı olduğun sürece **her saniye** bir satır JSON (satır sonu `\n`):
 
 ## 5. Bilinen sınırlar
 
-- Dosya en fazla 64 KB (kart belleği). Videolar LoRa ile değil QR/Wi-Fi ile gider.
-- LoRa hızı: 20 KB dosya, 1 atlamayla SF7'de yaklaşık 70 sn. Bluetooth aktarımı bunun yanında anlık (1–3 sn).
+- 64 KiB sınırına 64 baytlık PQR başlığı dahildir. Medyaya en fazla 65.472 bayt kalır. Sınırı aşan videolar için QR veya Wi-Fi kullanın.
+- LoRa ve Bluetooth sürelerini ayrı ölçün. Dosya boyutu, radyo ayarları ve yeniden iletimler süreyi etkiler.
+
 - Kart aynı anda tek telefona bağlanır.
 
 Sorular için: Musa (LoRa kart yazılımı, `donanim/lora-atlamali`).
