@@ -1,5 +1,6 @@
 """Authenticated, manually initiated Twilio trial calls for the adult demo group."""
 
+import base64
 import hashlib
 import hmac
 import json
@@ -17,10 +18,12 @@ import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
+from twilio.twiml.voice_response import VoiceResponse
 
 import trial_gemini
 from access import blocked, consent, enabled, enqueue, local_auth, pilot, transaction
-from channels import base, digest, valid_pin, voice_turn
+from channel_assistant import voice_command
+from channels import ask, base, digest, save_voice_callback, seen, valid_pin, voice_turn
 
 router = APIRouter(prefix="/team")
 PRIVATE = Path.home() / ".config" / "esitai"
@@ -212,9 +215,20 @@ def call_status(job, owner):
     return {"state": info.get("status", "unknown")}
 
 
-def trial_url(db, job, step, turn):
+def gather_token(listener):
+    # The transcription and ordinary speech callbacks must never redeem each
+    # other's capabilities, even when the trial proxy omits the signed headers.
+    raw = hmac.digest(
+        os.environ["TWILIO_AUTH_TOKEN"].encode(),
+        b"esitai-listen-v1:" + listener.encode(),
+        "sha256",
+    )
+    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+
+def trial_url(db, job, step, turn, listener=None):
     # A new opaque capability for each Gather. No phone, PIN or account secret in URLs.
-    token = secrets.token_urlsafe(32)
+    token = gather_token(listener) if listener else secrets.token_urlsafe(32)
     now = int(time.time())
     db.execute("delete from trial_turns where expires<=?", (now,))
     db.execute(
@@ -224,7 +238,95 @@ def trial_url(db, job, step, turn):
     return base() + "/webhooks/voice?ticket=" + token
 
 
+def listener_name(token):
+    return "stop-" + hashlib.sha256(token.encode()).hexdigest()[:16]
+
+
+def protect_speech(response, listener):
+    # Only listen to the caller while Say is playing. Gather starts afterwards.
+    # Do not send any of this track to Gemini or persist its transcript.
+    name = listener_name(listener)
+    commands = VoiceResponse()
+    commands.start().transcription(
+        name=name,
+        track="inbound_track",
+        language_code="tr-TR",
+        transcription_engine="google",
+        speech_model="short",
+        partial_results=False,
+        status_callback_url=base() + "/webhooks/voice?ticket=" + listener,
+    )
+    commands.stop().transcription(name=name)
+    start, stop = ElementTree.fromstring(str(commands))
+    response.insert(0, start)
+    response.insert(list(response).index(response.find("Gather")), stop)
+
+
+def stop_event(listener, params):
+    # A final, isolated command only. Interim "dur..." might become "durum".
+    if (
+        params.get("TranscriptionEvent") != "transcription-content"
+        or params.get("Track") != "inbound_track"
+        or str(params.get("Final")).lower() != "true"
+        or not trial_gemini.available()
+    ):
+        return
+    try:
+        data = json.loads(params.get("TranscriptionData", ""))
+    except (ValueError, TypeError):
+        return
+    if not isinstance(data, dict) or not isinstance(data.get("transcript"), str):
+        return
+    if voice_command(data["transcript"]) != "dur":
+        return
+    token = gather_token(listener)
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    key = "interrupted-" + token_hash
+    now = int(time.time())
+    with transaction() as db:
+        row = db.execute(
+            "select j.remote,j.owner from trial_turns t join jobs j on j.id=t.job "
+            "where t.token_hash=? and t.expires>? and t.step='talk' "
+            "and j.state='accepted' and j.kind='call' and j.id like 'team-%' "
+            "and j.created>?",
+            (token_hash, now, now - 630),
+        ).fetchone()
+        if not row or seen(db, key):
+            return
+        sid, owner = row["remote"], row["owner"]
+        p = pilot(owner=owner)
+        if (
+            not sid
+            or params.get("CallSid") != sid
+            or params.get("AccountSid") != os.environ["TWILIO_ACCOUNT_SID"]
+            or seen(db, "verified-" + sid) != owner
+            or not consent(p, "call")
+            or not p.get("adultTrialConsent")
+            or blocked(db, owner, "call")
+        ):
+            raise HTTPException(403)
+        save_voice_callback(db, key, "paused", once=True)
+    # Modify only this call. Preserve the pending one-use question ticket.
+    xml = ask(
+        "Durdum. Seni dinliyorum.",
+        "talk",
+        0,
+        action=base() + "/webhooks/voice?ticket=" + token,
+        interrupt=listener_name(listener),
+    )
+    provider("/Calls/" + sid, form={"Twiml": xml}, realtime=True)
+
+
 def trial_turn(token, params):
+    if os.getenv("ESITAI_VOICE_DSN"):
+        from voice_store import call_connection
+
+        with call_connection():
+            return handle_turn(token, params)
+    return handle_turn(token, params)
+
+
+def handle_turn(token, params):
     token_hash = hashlib.sha256(token.encode()).hexdigest()
     with transaction() as db:
         row = db.execute(
@@ -236,7 +338,7 @@ def trial_turn(token, params):
         ).fetchone()
         if not row or blocked(db, row["owner"], "call"):
             raise HTTPException(403)
-    p = pilot(owner=row["owner"])
+        p = pilot(owner=row["owner"])
     sid = row["remote"]
     if not consent(p, "call") or p.get("adultTrialConsent") is not True or not sid:
         raise HTTPException(403)
@@ -273,7 +375,12 @@ def trial_turn(token, params):
             ).rowcount
         ):
             raise HTTPException(403)
+        interrupted = row["step"] == "talk" and seen(db, "interrupted-" + token_hash)
     value = params.get("Digits") or params.get("SpeechResult", "")
+    # The TTS engine does not report an exact word offset. Replay the current
+    # passage on resume instead of skipping its unheard ending.
+    if interrupted and voice_command(value) in ("7", "yedi"):
+        value = "5"
     adult_demo = trial_gemini.available() and row["owner"] in read_private(
         "arama-ekibi.json"
     )
@@ -293,8 +400,19 @@ def trial_turn(token, params):
     if gather is not None or redirect is not None:
         target = gather.attrib["action"] if gather is not None else redirect.text
         action = parse_qs(urlsplit(target).query)
+        listener = None
+        if (
+            adult_demo
+            and gather is not None
+            and action["step"] == ["talk"]
+            and response.find("Say") is not None
+        ):
+            listener = secrets.token_urlsafe(32)
+            protect_speech(response, listener)
         with transaction() as db:
-            url = trial_url(db, row["job"], action["step"][0], int(action["turn"][0]))
+            url = trial_url(
+                db, row["job"], action["step"][0], int(action["turn"][0]), listener
+            )
         if gather is not None:
             gather.set("action", url)
         else:
@@ -325,6 +443,10 @@ async def trial_voice(request: Request, x_esitai_ticket: str = Header(default=""
     params = dict(pairs)
     if len(params) != len(pairs):
         raise HTTPException(403)
+    if "TranscriptionEvent" in params:
+        await run_in_threadpool(stop_event, x_esitai_ticket, params)
+        # The portfolio relay accepts only TwiML responses on this route.
+        return Response("<Response/>", media_type="application/xml")
     return await run_in_threadpool(trial_turn, x_esitai_ticket, params)
 
 

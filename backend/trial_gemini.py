@@ -2,12 +2,14 @@
 
 import os
 import re
+import ssl
+from functools import lru_cache
 from pathlib import Path
 
 import certifi
 import httpx
 
-PROMPT = "Google Gemini ile konuşuyorsun. Kişisel bilgi paylaşma. Dersle ilgili ne sormak istersin?"
+PROMPT = "Google Gemini ile konuşuyorsun. Kişisel bilgi paylaşma. Beni durdurmak için dur de. Sorun ne?"
 
 
 def available():
@@ -37,33 +39,36 @@ def settings():
     return settings
 
 
+@lru_cache(maxsize=1)
+def gemini_client():
+    return httpx.Client(
+        verify=ssl.create_default_context(cafile=certifi.where()),
+        timeout=httpx.Timeout(4, connect=1.3),
+        limits=httpx.Limits(max_keepalive_connections=4, keepalive_expiry=60),
+        trust_env=False,
+    )
+
+
 class AdultDemo:
     def uret(self, messages):
-        import ssl
-
         if not available():
             raise PermissionError("adult demo disabled")
         config = settings()
         model = config.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
         if not re.fullmatch(r"gemini-[\w.-]+", model):
             raise ValueError("invalid demo model")
-        with httpx.Client(
-            verify=ssl.create_default_context(cafile=certifi.where()),
-            timeout=httpx.Timeout(5, connect=1.5),
-            trust_env=False,
-        ) as client:
-            res = client.post(
-                "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-                headers={"Authorization": "Bearer " + config["GEMINI_API_KEY"]},
-                json={
-                    "model": model,
-                    "messages": messages,
-                    "max_tokens": 512,
-                    "temperature": 0.25,
-                    "reasoning_effort": "minimal",
-                },
-            )
-            res.raise_for_status()
-            return res.json()["choices"][0]["message"][
-                "content"
-            ], res.elapsed.total_seconds()
+        res = gemini_client().post(
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+            headers={"Authorization": "Bearer " + config["GEMINI_API_KEY"]},
+            json={
+                "model": model,
+                "messages": messages,
+                "max_tokens": 512,
+                "temperature": 0.25,
+                "reasoning_effort": "minimal",
+            },
+        )
+        res.raise_for_status()
+        return res.json()["choices"][0]["message"][
+            "content"
+        ], res.elapsed.total_seconds()

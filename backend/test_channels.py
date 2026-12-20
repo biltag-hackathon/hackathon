@@ -454,7 +454,7 @@ def test_long_voice_explanation_uses_existing_sms_queue_only_once(
     result = call("talk", 3, speech="Pay ve paydayı adım adım anlat").text
     assert result == call("talk", 3, speech="tekrar").text
     assert ("SMS sırasına" in result) == sms_ready
-    assert ("yediye" in result) != sms_ready
+    assert "Bir kesirde" in result and "devam et" not in result
     assert "Gather" in call("talk", 4, "7").text
     with access.transaction() as db:
         rows = db.execute(
@@ -593,9 +593,9 @@ def test_spoken_controls_keep_quiz_and_tutor_context(monkeypatch):
     assert "şut" in call("talk", 5, speech="Tekrar et.").text
     assert "dinliyorum" in call("talk", 6, speech="Soru sor!").text
     answer = call("talk", 7, speech="Pay ve paydayı adım adım anlat.").text
-    assert "Payda" in answer
+    assert "Payda" in answer and "Bir kesirde" in answer
     continuation = call("talk", 8, speech="Açıklamanın devamını anlatır mısın?").text
-    assert "Bir kesirde" in continuation
+    assert "Açıklama bitti" in continuation
     assert "Bir kesirde" in call("talk", 9, speech="Tekrar").text
     assert "şut" in call("talk", 10, speech="Teste dön").text
 

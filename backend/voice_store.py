@@ -4,7 +4,7 @@ import copy
 import json
 import os
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from dataclasses import asdict
 
@@ -14,6 +14,7 @@ from fastapi import HTTPException
 
 _request = ContextVar("voice_request", default=None)
 _active = ContextVar("voice_db", default=None)
+_line = ContextVar("voice_connection", default=None)
 
 
 @contextmanager
@@ -66,16 +67,32 @@ class Database:
 
 
 @contextmanager
-def connect():
+def call_connection():
+    """One TLS connection per webhook, separate transactions around provider I/O."""
     with psycopg.connect(
         os.environ["ESITAI_VOICE_DSN"],
+        autocommit=True,
         prepare_threshold=None,
         connect_timeout=4,
         row_factory=rows,
     ) as conn:
-        conn.execute("set local search_path = pg_catalog, esitai_voice")
-        conn.execute("set local statement_timeout = '3500ms'")
-        conn.execute("set local lock_timeout = '2500ms'")
+        token = _line.set(conn)
+        try:
+            yield conn
+        finally:
+            _line.reset(token)
+
+
+@contextmanager
+def connect():
+    conn = _line.get()
+    scope = call_connection() if conn is None else nullcontext(conn)
+    with scope as conn, conn.transaction():
+        conn.execute(
+            "set local search_path = pg_catalog, esitai_voice;"
+            "set local statement_timeout = '3500ms';"
+            "set local lock_timeout = '2500ms'"
+        )
         yield conn
 
 
