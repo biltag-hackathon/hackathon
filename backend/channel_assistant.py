@@ -11,7 +11,7 @@ from threading import Lock
 
 import trial_gemini
 from access import normalize
-from voice_tutor import LISTEN, WELCOME, Reply, Tutor
+from voice_tutor import LISTEN, MORE, WELCOME, Reply, Tutor
 
 
 def selected():
@@ -212,7 +212,7 @@ def _reply(phone, pilot, sid, turn, adult_demo, homework_lookup):
         tutor.asking = True
         return Reply(LISTEN)
     if tutor.asking and command in ("5", "bes"):
-        return Reply(tutor.last or LISTEN)
+        return Reply((tutor.last or LISTEN) + (MORE if tutor.rest else ""))
     if command in ("4", "dort"):
         if not session.soru:
             return Reply("İpucu almak için önce ödevini sor veya teste geç.")
